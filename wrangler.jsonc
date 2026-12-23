@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "discord-yappers-2026",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{"binding":"MINT_DB","database_name":"discord-yappers-2026-mints","database_id":"d71f2fbb-70cf-477f-9045-c90b95dba8ac"}],
+  "kv_namespaces": [
+    {
+      "binding": "YAPPERS_KV",
+      "id": "82c364c837114729814bdd9ecfcfa8ba"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "vars": {
+    "MIN_ACCOUNT_AGE_DAYS": "365",
+    "MINT_CHAIN_ID": "1",
+    "CHAIN_NAME": "Ethereum",
+    "RPC_URL": "https://ethereum-rpc.publicnode.com",
+    "EXPLORER_URL": "https://etherscan.io",
+    "MAX_SUPPLY": "10000"
+  }
+}

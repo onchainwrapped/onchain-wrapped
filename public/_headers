@@ -1,0 +1,17 @@
+/
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/index.html
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/wallet.js
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/viewer3d.js
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/music.js
+  Cache-Control: no-store, no-cache, must-revalidate
+
+/assets/*
+  Cache-Control: public, max-age=3600, must-revalidate

@@ -1,0 +1,22 @@
+{
+  "name": "discord-yappers-mint",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test:contract": "forge test -vv",
+    "cf:dev": "wrangler pages dev",
+    "cf:deploy": "wrangler pages deploy"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "ethers": "^6.13.5"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.2"
+  }
+}

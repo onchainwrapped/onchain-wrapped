@@ -1,0 +1,2384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onchain Wrapped — Discord &amp; Web3</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #04090f;
+      color: #e2e8f0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+    .pixel-font {
+      font-family: 'Pixelify Sans', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: 0.02em;
+    }
+    .cyan-dot-bg {
+      background-color: #030e14;
+      background-image: radial-gradient(rgba(34, 211, 238, 0.23) 1.2px, transparent 1.2px);
+      background-size: 6px 6px;
+    }
+    .purple-dot-bg {
+      background-color: #090512;
+      background-image: radial-gradient(rgba(167, 139, 250, 0.24) 1.2px, transparent 1.2px);
+      background-size: 6px 6px;
+    }
+    .lab-room-bg {
+      background-color: #08101a;
+      background-image: url('/assets/bg/lab-chamber.jpg');
+      background-size: cover;
+      background-position: center bottom;
+      background-repeat: no-repeat;
+    }
+    .summary-card-bg {
+      background-color: #bfb2f3;
+      background-image: radial-gradient(rgba(109, 40, 217, 0.26) 1px, transparent 1px);
+      background-size: 5px 5px;
+    }
+    .chamfer-tile {
+      clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+    }
+    .chamfer-box {
+      clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+    }
+    .rarity-triangle {
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+    .cw-original { filter: none; }
+    .cw-shadow   { filter: brightness(0.76) hue-rotate(195deg) saturate(1.25); }
+    .cw-dusk     { filter: hue-rotate(255deg) saturate(1.35) brightness(0.95); }
+    .cw-wildwood { filter: hue-rotate(95deg) saturate(1.2) brightness(0.90); }
+    .cw-winter   { filter: brightness(1.35) saturate(0.45) contrast(1.06); }
+    @keyframes bodyBreathe {
+      0%, 100% { transform: scale(1, 1); }
+      50%      { transform: scale(1.016, 0.984); }
+    }
+    @keyframes headBob {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50%      { transform: translateY(-2px) rotate(0.7deg); }
+    }
+    @keyframes faceBlink {
+      0%, 44%, 48%, 92%, 96%, 100% { transform: scaleY(1); }
+      46%, 94%                     { transform: scaleY(0.14); }
+    }
+    @keyframes wingsFlutter {
+      0%, 100% { transform: scale(1, 1) translateY(0px) rotate(0deg); }
+      50%      { transform: scale(1.06, 0.91) translateY(-6px) rotate(-1.2deg); }
+    }
+    @keyframes auraFloat {
+      0%, 100% { transform: translate(0px, 0px) scale(0.97) rotate(-2deg); opacity: 0.86; }
+      50%      { transform: translate(0px, -8px) scale(1.045) rotate(2deg); opacity: 1; }
+    }
+    @keyframes equipBounce {
+      0%   { transform: scale(0.91) translateY(6px); filter: drop-shadow(0 0 28px rgba(34,211,238,0.95)); }
+      55%  { transform: scale(1.045) translateY(-6px); filter: drop-shadow(0 0 14px rgba(34,211,238,0.55)); }
+      100% { transform: scale(1) translateY(0px); filter: none; }
+    }
+    @keyframes spinRing {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0px); }
+    }
+    @keyframes holoBeam {
+      0%, 100% { opacity: 0.14; transform: scaleX(0.96); }
+      50%      { opacity: 0.28; transform: scaleX(1.04); }
+    }
+    @keyframes moteRise {
+      0%   { transform: translateY(0px) scale(0.7); opacity: 0; }
+      25%  { opacity: 0.85; }
+      100% { transform: translateY(-210px) scale(1.15); opacity: 0; }
+    }
+    @keyframes holoPulse {
+      0%, 100% { transform: scale(0.96); opacity: 0.45; }
+      50%      { transform: scale(1.06); opacity: 0.85; }
+    }
+    .anim-body    { transform-origin: 50% 93%; animation: bodyBreathe 2.6s ease-in-out infinite; }
+    .anim-head    { transform-origin: 50% 60%; animation: headBob 2.6s ease-in-out infinite; }
+    .anim-blink   { transform-origin: 50% 40%; animation: faceBlink 4.6s ease-in-out infinite; }
+    .anim-wings   { transform-origin: 50% 62%; animation: wingsFlutter 1.9s ease-in-out infinite; }
+    .anim-aura    { transform-origin: 50% 54%; animation: auraFloat 3.6s ease-in-out infinite; }
+    .anim-equip   { animation: equipBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-ring    { animation: spinRing 48s linear infinite; }
+    .anim-slideup { animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
+    .anim-beam    { animation: holoBeam 3.2s ease-in-out infinite; }
+    .anim-pedestal{ animation: holoPulse 2.8s ease-in-out infinite; }
+  </style>
+<style>
+.depth-frame{perspective:900px;isolation:isolate}
+.depth-frame>div{transform-style:preserve-3d;animation:depthTilt 8s ease-in-out infinite alternate}
+.depth-frame .anim-head{translate:0 0 22px}
+.depth-frame .anim-wings{translate:0 0 -28px}
+.depth-frame .anim-aura{translate:0 0 -45px}
+@keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
+@media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
+</style></head>
+<body class="select-none">
+  <div id="appRoot" class="relative w-full min-h-screen flex flex-col justify-between overflow-hidden">
+
+    <!-- CAMADA DE FUNDO DINÂMICA -->
+    <div id="stageBackdrop" class="fixed inset-0 z-0 lab-room-bg transition-all duration-300"></div>
+    <div id="stageVignette" class="fixed inset-0 z-0 pointer-events-none bg-gradient-to-r from-[#040a10]/85 via-[#040a10]/25 to-transparent"></div>
+
+    <header class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pt-3.5 pb-1">
+      <div class="flex items-center gap-2">
+        <button id="btnOpenConnectModal" class="flex items-center gap-2 px-3 py-1.5 rounded border border-cyan-400/35 bg-slate-950/70 hover:bg-slate-900/90 text-cyan-200 text-xs font-semibold backdrop-blur-sm transition">
+          <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
+          </svg>
+          <span id="topUserBadge">1. Connect Discord</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnConnectWallet" class="flex items-center gap-2 px-3 py-1.5 rounded border border-emerald-400/45 bg-slate-950/70 hover:bg-slate-900 text-emerald-200 text-xs font-bold backdrop-blur-sm transition">
+          <span id="walletDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span id="topWalletBadge">Connect Wallet</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="mainStage" class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-10 py-2"></main>
+
+    <footer class="relative z-20 flex items-center justify-between px-4 sm:px-6 pb-4 pt-1">
+      <div class="flex items-center gap-2">
+        <button id="btnPrevScreen" class="w-9 h-9 flex items-center justify-center rounded-sm border border-cyan-400/55 bg-slate-950/75 hover:bg-cyan-500/20 text-cyan-200 text-sm font-bold transition" aria-label="Previous">←</button>
+        <button id="btnReplay" class="hidden w-9 h-9 flex items-center justify-center rounded-sm border border-violet-400/55 bg-slate-950/75 hover:bg-violet-500/20 text-violet-200 text-sm font-bold transition" aria-label="Replay">↻</button>
+        <button id="btnToggleMusic" class="px-2.5 h-9 flex items-center gap-1.5 rounded-sm border border-cyan-400/40 bg-slate-950/75 hover:bg-cyan-500/20 text-cyan-200 text-[11px] font-bold transition" aria-label="Toggle Music">
+          <span id="musicStatusText">♪ Music On</span>
+        </button>
+      </div>
+
+      <div id="bottomProgressDots" class="flex items-center gap-2.5 flex-wrap justify-center"></div>
+
+      <div class="flex items-center gap-2">
+        <button id="btnNextScreen" class="min-w-[36px] h-9 px-2.5 flex items-center justify-center rounded-sm border border-cyan-400/65 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-100 text-sm font-bold transition" aria-label="Next">→</button>
+      </div>
+    </footer>
+
+    <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-[#0b121b] border border-cyan-500/40 rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white" id="modalTitle">Connect Discord</h2>
+            <p class="text-xs text-slate-400 hidden" id="modalSubtitle"></p>
+          </div>
+          <button id="btnCloseModal" class="w-8 h-8 rounded border border-slate-700 hover:bg-slate-800 text-slate-300 text-xs font-bold">✕</button>
+        </div>
+
+        <div id="modalBody" class="space-y-4 text-xs"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { Yapper3DStage } from '/viewer3d.js?v=2026v9';
+    import { siteMusic } from '/music.js?v=2026v8';
+    import { discoverProviders, normalizeAccount, parseChainId, shortAddr, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=2026v8b';
+    // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
+    const PROFILES = [
+      {
+        id: 'preview', label: 'OG Showcase', handle: '@yapper_demo', discordId: '450000000000000001',
+        accountYear: 2018, ageDays: 2920, eligible: true, nitro: false, hasAvatar: true,
+        badges: ['Early Supporter', 'Bravery'], hasBadge: true, ogBadgeBonus: true, clanTag: 'YAP', hasDecoration: true,
+        guildsCount: 92, ownedGuildsCount: 2, adminGuildsCount: 5,
+        topServers: [
+          { name: 'Community HQ', owner: true, badge: 'CH' },
+          { name: 'Gaming Hub', owner: true, badge: 'GH' },
+          { name: 'Creators Club', owner: false, badge: 'CC' }
+        ],
+        topServer: 'Community HQ',
+        connectionsCount: 4, gamingConnectionsCount: 3,
+        connections: ['twitch', 'steam', 'spotify', 'twitter'], topConnection: 'twitch',
+        yapperTier: 'OG Legend',
+        onchain: {
+          topChain: 'base', topChainName: 'Base', topChainTxs: 142, totalTxs: 248, activeChainsCount: 5,
+          chains: { ethereum: { txCount: 52 }, base: { txCount: 142 }, arbitrum: { txCount: 28 }, optimism: { txCount: 16 }, polygon: { txCount: 10 }, zora: { txCount: 4 } },
+          topChains: [{ id: 'base', name: 'Base', txCount: 142 }, { id: 'ethereum', name: 'Ethereum', txCount: 52 }, { id: 'arbitrum', name: 'Arbitrum', txCount: 28 }],
+          nftCount: 38, erc20Count: 14, topCollections: ['Pudgy Penguins', 'Base Gods', 'Zora Energy'],
+          osUsername: 'yapper_demo', osDisplayName: 'yapper.eth', osVerified: false, osJoinedYear: 2022, osEventsCount: 12,
+          osFollowers: 48, efpFollowers: 22, farcasterFollowers: 214, lensFollowers: 34, totalFollowers: 318
+        }
+      }
+    ];
+
+    const RARITY_BADGE = RARITY_META;
+
+    const checkSlot = (slot, id) => (p) => isTraitUnlocked(slot, id, p);
+
+    const BACKGROUNDS = [
+      { id: 'lab-chamber', name: 'Checkpoint Chamber', rarity: 'DEFAULT', req: 'Starter Checkpoint backdrop.', check: checkSlot('bg', 'lab-chamber') },
+      { id: 'opensea-dark', name: 'OpenSea Slate', rarity: 'DEFAULT', req: 'OpenSea 2026 Wrapped dark theme.', check: checkSlot('bg', 'opensea-dark') },
+      { id: 'ethereum', name: 'Ethereum', rarity: 'DEFAULT', req: 'Default or most-used Ethereum network.', check: checkSlot('bg', 'ethereum') },
+      { id: 'base', name: 'Base', rarity: 'COMMON', req: 'Transact on Base or make it your #1 network.', check: checkSlot('bg', 'base') },
+      { id: 'polygon', name: 'Polygon', rarity: 'COMMON', req: 'Transact on Polygon or make it your #1 network.', check: checkSlot('bg', 'polygon') },
+      { id: 'bnb', name: 'BNB Chain', rarity: 'COMMON', req: 'Transact on BNB Chain or make it your #1 network.', check: checkSlot('bg', 'bnb') },
+      { id: 'arbitrum', name: 'Arbitrum', rarity: 'RARE', req: 'Active on Arbitrum One.', check: checkSlot('bg', 'arbitrum') },
+      { id: 'optimism', name: 'Optimism', rarity: 'RARE', req: 'Active on Optimism Superchain.', check: checkSlot('bg', 'optimism') },
+      { id: 'avalanche', name: 'Avalanche', rarity: 'RARE', req: 'Active on Avalanche C-Chain.', check: checkSlot('bg', 'avalanche') },
+      { id: 'scroll', name: 'Scroll / Linea', rarity: 'RARE', req: 'Active on Scroll or Linea.', check: checkSlot('bg', 'scroll') },
+      { id: 'abstract', name: 'Abstract', rarity: 'EPIC', req: 'Active on Abstract consumer chain.', check: checkSlot('bg', 'abstract') },
+      { id: 'apechain', name: 'ApeChain', rarity: 'EPIC', req: 'Active on ApeChain.', check: checkSlot('bg', 'apechain') },
+      { id: 'zora', name: 'Zora', rarity: 'EPIC', req: 'Active on Zora, 5+ NFTs, or 3+ OpenSea events.', check: checkSlot('bg', 'zora') },
+      { id: 'omnichain', name: 'Omnichain Nexus', rarity: 'ULTRA', req: 'Active across 3+ networks (30+ txs).', check: checkSlot('bg', 'omnichain') },
+      { id: 'opensea-whale', name: 'OpenSea Whale', rarity: 'ULTRA', req: '35+ NFTs, 300+ txs, 10+ OS events, or 500+ followers.', check: checkSlot('bg', 'opensea-whale') }
+    ];
+
+    const BASES = [
+      { id: 'icy', name: 'Icy', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'crimson', name: 'Crimson', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'chrome', name: 'Chrome', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'galactic', name: 'Galactic', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'forest', name: 'Forest', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'midnight', name: 'Midnight', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'glacier', name: 'Glacier', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'orange', name: 'Orange', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'purple', name: 'Purple', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'red', name: 'Red', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'cobalt', name: 'Cobalt', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'xray', name: 'X-Ray', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'liquid', name: 'Liquid', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'butter', name: 'Butter', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'iridescent', name: 'Iridescent', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true }
+    ];
+
+    const COLORWAYS = [
+      { id: 'original', name: 'Original', rarity: 'DEFAULT', cls: 'cw-original', req: 'Original palette.', check: () => true },
+      { id: 'shadow', name: 'Shadow', rarity: 'COMMON', cls: 'cw-shadow', req: 'Shadow colorway.', check: () => true },
+      { id: 'dusk', name: 'Dusk', rarity: 'RARE', cls: 'cw-dusk', req: 'Dusk colorway.', check: () => true },
+      { id: 'wildwood', name: 'Wildwood', rarity: 'EPIC', cls: 'cw-wildwood', req: 'Wildwood colorway.', check: () => true },
+      { id: 'winter', name: 'Winter', rarity: 'ULTRA', cls: 'cw-winter', req: 'Winter colorway.', check: () => true }
+    ];
+
+    const EXPRESSIONS = [
+      { id: 'chill', name: 'Chill', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'crybaby', name: 'Cry Baby', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'bored', name: 'Bored', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'lockedin', name: 'Locked In', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'smitten', name: 'Smitten', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'confused', name: 'Confused', rarity: 'COMMON', req: 'Discord account >= 1 year (365+ days).', check: checkSlot('expressions', 'confused') },
+      { id: 'anxious', name: 'Anxious', rarity: 'COMMON', req: 'Discord account >= 1 year (365+ days).', check: checkSlot('expressions', 'anxious') },
+      { id: 'sparkly', name: 'Sparkly', rarity: 'RARE', req: 'Veteran Discord account (>= 2 years / 730d).', check: checkSlot('expressions', 'sparkly') },
+      { id: 'rage', name: 'Rage', rarity: 'RARE', req: 'Veteran Discord account (>= 2 years / 730d).', check: checkSlot('expressions', 'rage') },
+      { id: 'sus', name: 'Sus', rarity: 'EPIC', req: 'Senior Discord account (>= 4 years / 1,460d).', check: checkSlot('expressions', 'sus') },
+      { id: 'spellbound', name: 'Spellbound', rarity: 'EPIC', req: 'Senior Discord account (>= 4 years / 1,460d).', check: checkSlot('expressions', 'spellbound') },
+      { id: 'cursed', name: 'Cursed', rarity: 'ULTRA', req: 'OG Veteran account (>= 6 years / 2,190d).', check: checkSlot('expressions', 'cursed') },
+      { id: 'freefall', name: 'Free Fall', rarity: 'ULTRA', req: 'OG Veteran account (>= 6 years / 2,190d).', check: checkSlot('expressions', 'freefall') },
+      { id: 'possessed', name: 'Possessed', rarity: 'NITRO', req: 'Reserved for Nitro members.', check: checkSlot('expressions', 'possessed') },
+      { id: 'awkward', name: 'Awkward', rarity: 'NITRO', req: 'Reserved for Nitro members.', check: checkSlot('expressions', 'awkward') }
+    ];
+
+    const OUTFITS = [
+      { id: 'baddie', name: 'Baddie', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'streamer', name: 'Streamer', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'camper', name: 'Camper', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'trashcan', name: 'Trash Can', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'athlete', name: 'Athlete', rarity: 'COMMON', req: 'Member of at least 5 Discord servers.', check: checkSlot('outfits', 'athlete') },
+      { id: 'cowpoke', name: 'Cowpoke', rarity: 'COMMON', req: 'Member of at least 5 Discord servers.', check: checkSlot('outfits', 'cowpoke') },
+      { id: 'goth', name: 'Goth', rarity: 'RARE', req: 'Member of 20+ Discord servers.', check: checkSlot('outfits', 'goth') },
+      { id: 'astronaut', name: 'Astronaut', rarity: 'RARE', req: 'Member of 20+ Discord servers.', check: checkSlot('outfits', 'astronaut') },
+      { id: 'traveler', name: 'Traveler', rarity: 'EPIC', req: 'Community hopper in 45+ Discord servers.', check: checkSlot('outfits', 'traveler') },
+      { id: 'jester', name: 'Jester', rarity: 'EPIC', req: 'Community hopper in 45+ Discord servers.', check: checkSlot('outfits', 'jester') },
+      { id: 'mage', name: 'Mage', rarity: 'ULTRA', req: 'Mega collector in 80+ Discord servers.', check: checkSlot('outfits', 'mage') },
+      { id: 'mech', name: 'Mech', rarity: 'ULTRA', req: 'Mega collector in 80+ Discord servers.', check: checkSlot('outfits', 'mech') },
+      { id: 'knight', name: 'Knight', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('outfits', 'knight') },
+      { id: 'magical', name: 'Magical', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('outfits', 'magical') },
+      { id: 'diamond', name: 'Diamond Suit', rarity: 'EPIC', req: '45+ Discord servers, 15+ NFTs, 3+ chains, or 50+ followers.', check: checkSlot('outfits', 'diamond') },
+      { id: 'whale', name: 'OpenSea Admiral', rarity: 'ULTRA', req: '75+ servers, 45+ NFTs, 300+ txs, or 500+ followers.', check: checkSlot('outfits', 'whale') },
+      { id: 'cyberknight', name: 'Zero-G Cyber', rarity: 'EPIC', req: '35+ servers, 12+ NFTs, 3+ chains, or 120+ followers.', check: checkSlot('outfits', 'cyberknight') },
+      { id: 'nitrosuit', name: 'Nitro Nebula', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('outfits', 'nitrosuit') },
+      { id: 'wumpusfit', name: 'Wumpus Cozy', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('outfits', 'wumpusfit') },
+      { id: 'none', name: 'None', rarity: 'NONE', req: "Doesn't equip any outfit.", check: () => true }
+    ];
+
+    const HEADWEARS = [
+      { id: 'elven', name: 'Elven Headpiece', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'headphones', name: 'Headphones', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'piercings', name: 'Piercings', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'banana', name: 'Banana Peel', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'headband', name: 'Headband', rarity: 'COMMON', req: 'Discord account >= 1 year.', check: checkSlot('headwear', 'headband') },
+      { id: 'sunglasses', name: 'Sunglasses', rarity: 'COMMON', req: 'Discord account >= 1 year.', check: checkSlot('headwear', 'sunglasses') },
+      { id: 'cap', name: 'Cap', rarity: 'RARE', req: '15+ Discord servers or 2+ years on Discord.', check: checkSlot('headwear', 'cap') },
+      { id: 'leaf', name: 'Leaf', rarity: 'RARE', req: '15+ Discord servers or 2+ years on Discord.', check: checkSlot('headwear', 'leaf') },
+      { id: 'fire', name: 'Fire', rarity: 'EPIC', req: 'Server Admin/Mod or 40+ Discord servers.', check: checkSlot('headwear', 'fire') },
+      { id: 'halo', name: 'Halo', rarity: 'EPIC', req: 'Server Admin/Mod or 40+ Discord servers.', check: checkSlot('headwear', 'halo') },
+      { id: 'brain', name: 'Brain', rarity: 'ULTRA', req: 'Server Owner (Founder) or 75+ Discord servers.', check: checkSlot('headwear', 'brain') },
+      { id: 'cone', name: 'Traffic Cone', rarity: 'ULTRA', req: 'Server Owner (Founder) or 75+ Discord servers.', check: checkSlot('headwear', 'cone') },
+      { id: 'teddy', name: 'Teddy Beanie', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('headwear', 'teddy') },
+      { id: 'crown', name: 'Crown', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('headwear', 'crown') },
+      { id: 'ledger', name: 'Cyber Visor', rarity: 'EPIC', req: 'Server Admin, 4+ OS events, OpenSea <= 2023, or 50+ followers.', check: checkSlot('headwear', 'ledger') },
+      { id: 'sailcrown', name: 'OpenSea Crown', rarity: 'ULTRA', req: 'Server Owner+25, OG Badge, 45+ NFTs, or 500+ followers.', check: checkSlot('headwear', 'sailcrown') },
+      { id: 'diamondhalo', name: 'Diamond Halo', rarity: 'EPIC', req: 'Admin, 35+ servers, OS <= 2023, or 120+ followers.', check: checkSlot('headwear', 'diamondhalo') },
+      { id: 'lasereyes', name: 'Laser Eyes', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('headwear', 'lasereyes') },
+      { id: 'wumpusears', name: 'Nitro Plush Ears', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('headwear', 'wumpusears') },
+      { id: 'none', name: 'None', rarity: 'NONE', req: "Doesn't equip any headwear.", check: () => true }
+    ];
+
+    const SHOES = [
+      { id: 'sneakers', name: 'Sneakers', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'socks', name: 'Socks', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'wumpus', name: 'Wumpus Slippers', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'bionic', name: 'Bionic', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'platforms', name: 'Platforms', rarity: 'COMMON', req: 'Custom Discord avatar & account >= 1 year.', check: checkSlot('shoes', 'platforms') },
+      { id: 'boots', name: 'Western Boots', rarity: 'COMMON', req: 'Custom Discord avatar & account >= 1 year.', check: checkSlot('shoes', 'boots') },
+      { id: 'kitty', name: 'Kitty Paws', rarity: 'RARE', req: '1+ linked Discord connection or 2+ years.', check: checkSlot('shoes', 'kitty') },
+      { id: 'skates', name: 'Roller Skates', rarity: 'RARE', req: '1+ linked Discord connection or 2+ years.', check: checkSlot('shoes', 'skates') },
+      { id: 'snow', name: 'Snow Shoes', rarity: 'EPIC', req: '2+ linked connections or 4+ years on Discord.', check: checkSlot('shoes', 'snow') },
+      { id: 'icarus', name: 'Icarus Sandals', rarity: 'EPIC', req: '2+ linked connections or 4+ years on Discord.', check: checkSlot('shoes', 'icarus') },
+      { id: 'clown', name: 'Clown', rarity: 'ULTRA', req: '3+ linked connections or OG 6+ years.', check: checkSlot('shoes', 'clown') },
+      { id: 'heels', name: 'Fancy Heels', rarity: 'ULTRA', req: '3+ linked connections or OG 6+ years.', check: checkSlot('shoes', 'heels') },
+      { id: 'ballet', name: 'Ballet', rarity: 'NITRO', req: 'Reserved for Nitro members.', check: checkSlot('shoes', 'ballet') },
+      { id: 'cyber', name: 'Cyber Stompers', rarity: 'NITRO', req: 'Reserved for Nitro members.', check: checkSlot('shoes', 'cyber') },
+      { id: 'none', name: 'None', rarity: 'NONE', req: "Doesn't equip any shoes.", check: () => true }
+    ];
+
+    const WEARABLES = [
+      { id: 'angel', name: 'Angel Wings', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'stickers', name: 'Stickers', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'tote', name: 'Tote', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'skateboard', name: 'Skateboard', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'dragon', name: 'Dragon Wings', rarity: 'COMMON', req: '1+ linked account or 10+ Discord servers.', check: checkSlot('wearable', 'dragon') },
+      { id: 'takeout', name: 'Take Out Bag', rarity: 'COMMON', req: '1+ linked account or 10+ Discord servers.', check: checkSlot('wearable', 'takeout') },
+      { id: 'wizstaff', name: 'Wizard Staff', rarity: 'RARE', req: 'Gaming/Creator link (Steam, Twitch, YT...) or 3+ yrs.', check: checkSlot('wearable', 'wizstaff') },
+      { id: 'wrench', name: 'Pixel Wrench', rarity: 'RARE', req: 'Gaming/Creator link (Steam, Twitch, YT...) or 3+ yrs.', check: checkSlot('wearable', 'wrench') },
+      { id: 'mechwings', name: 'Mech Wings', rarity: 'EPIC', req: '2+ Gaming/Creator links or 5+ years on Discord.', check: checkSlot('wearable', 'mechwings') },
+      { id: 'sword', name: 'Sword', rarity: 'EPIC', req: '2+ Gaming/Creator links or 5+ years on Discord.', check: checkSlot('wearable', 'sword') },
+      { id: 'tail', name: 'Deviant Tail', rarity: 'ULTRA', req: '3+ Gaming/Creator links or OG 6+ years.', check: checkSlot('wearable', 'tail') },
+      { id: 'magstaff', name: 'Magical Staff', rarity: 'ULTRA', req: '3+ Gaming/Creator links or OG 6+ years.', check: checkSlot('wearable', 'magstaff') },
+      { id: 'butterfly', name: 'Butterfly Wings', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('wearable', 'butterfly') },
+      { id: 'catpack', name: 'Cat Backpack', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('wearable', 'catpack') },
+      { id: 'orbshield', name: 'Orbital Holo', rarity: 'EPIC', req: '2+ Gaming links, 3+ chains, 5+ OS events, or 50+ followers.', check: checkSlot('wearable', 'orbshield') },
+      { id: 'trident', name: 'OpenSea Trident', rarity: 'ULTRA', req: '45+ NFTs, 300+ txs, 500+ followers, or 3+ Gaming / OG 6y.', check: checkSlot('wearable', 'trident') },
+      { id: 'ethhalos', name: 'Crystal Wings', rarity: 'ULTRA', req: '45+ NFTs, 300+ txs, 500+ followers, or OG Badge.', check: checkSlot('wearable', 'ethhalos') },
+      { id: 'phoenix', name: 'Phoenix Wings', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('wearable', 'phoenix') },
+      { id: 'nitrobot', name: 'Nitro Buddy', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('wearable', 'nitrobot') },
+      { id: 'none', name: 'None', rarity: 'NONE', req: "Doesn't equip any wearable.", check: () => true }
+    ];
+
+    const AURAS = [
+      { id: 'blaze', name: 'Blaze', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'blossom', name: 'Blossom', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'prism', name: 'Prism', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'shock', name: 'Shock', rarity: 'DEFAULT', req: 'Included in your starter kit.', check: () => true },
+      { id: 'fated', name: 'Fated', rarity: 'COMMON', req: 'Verified Discord account >= 1 year.', check: checkSlot('aura', 'fated') },
+      { id: 'luster', name: 'Luster', rarity: 'COMMON', req: 'Verified Discord account >= 1 year.', check: checkSlot('aura', 'luster') },
+      { id: 'bubbles', name: 'Bubbles', rarity: 'RARE', req: '2+ years on Discord & 15+ servers.', check: checkSlot('aura', 'bubbles') },
+      { id: 'spooky', name: 'Spooky', rarity: 'RARE', req: '2+ years on Discord & 15+ servers.', check: checkSlot('aura', 'spooky') },
+      { id: 'cursed', name: 'Cursed', rarity: 'EPIC', req: '4+ years & 30+ servers (or Nitro + 2+ years).', check: checkSlot('aura', 'cursed') },
+      { id: 'magnetic', name: 'Magnetic', rarity: 'EPIC', req: '4+ years & 30+ servers (or Nitro + 2+ years).', check: checkSlot('aura', 'magnetic') },
+      { id: 'radioactive', name: 'Radioactive', rarity: 'ULTRA', req: 'OG 6+ years & 50+ servers (or Nitro + 4+ years).', check: checkSlot('aura', 'radioactive') },
+      { id: 'elemental', name: 'Elemental', rarity: 'ULTRA', req: 'OG 6+ years & 50+ servers (or Nitro + 4+ years).', check: checkSlot('aura', 'elemental') },
+      { id: 'shimmer', name: 'Shimmer', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('aura', 'shimmer') },
+      { id: 'witchy', name: 'Witchy', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('aura', 'witchy') },
+      { id: 'superchain', name: 'Superchain Orbit', rarity: 'EPIC', req: '3+ active chains, 75+ followers, or 4y+30 Discord servers.', check: checkSlot('aura', 'superchain') },
+      { id: 'openseapulse', name: 'OpenSea Wave', rarity: 'ULTRA', req: '45+ NFTs, 300+ txs, 500+ followers, or OG 6y Legend.', check: checkSlot('aura', 'openseapulse') },
+      { id: 'whalevault', name: 'Whale Halo', rarity: 'ULTRA', req: '45+ NFTs, 300+ txs, 500+ followers, or OG Badge.', check: checkSlot('aura', 'whalevault') },
+      { id: 'hyperdrive', name: 'Nitro Warp', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('aura', 'hyperdrive') },
+      { id: 'godlightning', name: 'Nitro Lightning', rarity: 'NITRO', req: 'Reserved for Nitro VIP members.', check: checkSlot('aura', 'godlightning') },
+      { id: 'none', name: 'None', rarity: 'NONE', req: "Doesn't equip any aura.", check: () => true }
+    ];
+
+    // Sequência completa: Discord Checkpoint + OpenSea 2026 Wrapped & Top Chain Backdrops
+    const SCREENS = [
+      { id: 'voice-intro', kind: 'intro', group: 0, icon: 'mic' },
+      { id: 'expressions-lab', kind: 'lab', group: 0, layerKey: 'expressions', slotTitle: 'Expressions Earned:', metricLabel: 'DAYS ON DISCORD', pct: (p) => p.oauthVerified ? `SINCE ${p.accountYear}` : 'PREVIEW', val: (p) => Number(p.ageDays || 0).toLocaleString('en-US'), items: EXPRESSIONS },
+      { id: 'messages-intro', kind: 'intro', group: 1, icon: 'chat' },
+      { id: 'outfits-lab', kind: 'lab', group: 1, layerKey: 'outfits', slotTitle: 'Outfits Earned:', metricLabel: 'SERVERS JOINED', pct: (p) => `${p.guildsCount || 0} GUILDS`, val: (p) => String(p.guildsCount || 0), items: OUTFITS },
+      { id: 'servers-intro', kind: 'intro', group: 2, icon: 'server' },
+      { id: 'servers-days', kind: 'intro', group: 2, icon: 'server' },
+      { id: 'headwear-lab', kind: 'lab', group: 2, layerKey: 'headwear', slotTitle: 'Headwear Earned:', metricLabel: 'OWNED / ADMIN', pct: (p) => `${p.ownedGuildsCount || 0} OWNED`, val: (p) => String(p.adminGuildsCount || 0), items: HEADWEARS },
+      { id: 'emoji-intro', kind: 'intro', group: 3, icon: 'emoji' },
+      { id: 'shoes-lab', kind: 'lab', group: 3, layerKey: 'shoes', slotTitle: 'Shoes Earned:', metricLabel: 'LINKED ACCOUNTS', pct: (p) => p.hasAvatar ? 'AVATAR SET' : 'DEFAULT AVATAR', val: (p) => String(p.connectionsCount || 0), items: SHOES },
+      { id: 'games-intro', kind: 'intro', group: 4, icon: 'game' },
+      { id: 'wearable-lab', kind: 'lab', group: 4, layerKey: 'wearable', slotTitle: 'Wearables Earned:', metricLabel: 'GAMING / CREATOR', pct: (p) => String(p.topConnection || 'DISCORD').toUpperCase(), val: (p) => String(p.gamingConnectionsCount || 0), items: WEARABLES },
+      { id: 'gamedays-intro', kind: 'intro', group: 5, icon: 'cal' },
+      { id: 'aura-lab', kind: 'lab', group: 5, layerKey: 'aura', slotTitle: 'Auras Earned:', metricLabel: 'OG LEGACY', pct: (p) => String(p.yapperTier || 'YAPPER').toUpperCase(), val: (p) => String(p.accountYear || 2024), items: AURAS },
+      { id: 'opensea-intro', kind: 'intro', group: 6, icon: 'sail' },
+      { id: 'bg-lab', kind: 'lab', group: 6, layerKey: 'bg', slotTitle: 'Backdrops Earned:', metricLabel: 'TOP NETWORK', pct: (p) => `${p.onchain?.activeChainsCount || 0} CHAINS · ${p.onchain?.nftCount || 0} NFTs`, val: (p) => String(p.onchain?.topChainName || 'Ethereum').toUpperCase(), items: BACKGROUNDS },
+      { id: 'squad-intro', kind: 'intro', group: 7, icon: 'friends' },
+      { id: 'finalize-lab', kind: 'finalize', group: 8, icon: 'palette' },
+      { id: 'summary', kind: 'summary', group: 9, icon: 'flag' }
+    ];
+
+    const state = {
+      viewMode: '2d',
+      animMode: 'idle',
+      stage3d: null,
+      profileId: 'preview',
+      accountConfirmed: false,
+      screenIdx: 1, // Começa no Expressions Lab
+      finalizeTab: 'bg',
+      previewLockedId: null,
+      walletAddress: '',
+      walletName: '',
+      walletChainId: 0,
+      walletProvider: null,
+      onchain: null,
+      onchainLoading: false,
+      manualBgPicked: false,
+      disclaimerAccepted: false,
+      mintStatusMsg: '',
+      mintBusy: false,
+      web3: null,
+      minted: false,
+      lastMintRecord: null,
+      oauthConfigured: false,
+      guildGateRequired: false,
+      ocrConfigured: false,
+      minAccountAgeDays: 365,
+      totalMints: 0,
+      customAssets: {},
+      liveUser: null,
+      equipped: {
+        bg: 'base',
+        base: 'iridescent',
+        colorway: 'original',
+        expressions: 'freefall',
+        outfits: 'mage',
+        headwear: 'brain',
+        shoes: 'icarus',
+        wearable: 'mechwings',
+        aura: 'bubbles'
+      }
+    };
+
+    function getProfile() {
+      const baseP = (state.profileId === 'live' && state.liveUser)
+        ? state.liveUser
+        : (PROFILES.find(p => p.id === state.profileId) || PROFILES[0]);
+      if (state.onchain) {
+        return { ...baseP, onchain: state.onchain, totalFollowers: state.onchain.totalFollowers || 0 };
+      }
+      return baseP;
+    }
+
+    const DISCORD_EPOCH_MS = 1420070400000;
+    function getSnowflakeEligibility(discordId) {
+      const minAgeDays = Math.max(0, Number(state.minAccountAgeDays ?? state.web3?.minAccountAgeDays ?? 365));
+      try {
+        const raw = String(discordId || '').trim();
+        if (!/^\d+$/.test(raw)) return { eligible: false, createdAt: '—', ageDays: 0, minAgeDays, reason: 'Invalid Discord ID.' };
+        const sf = BigInt(raw);
+        if (sf <= 0n) return { eligible: false, createdAt: '—', ageDays: 0, minAgeDays, reason: 'Invalid Discord ID.' };
+        const createdAtMs = Number((sf >> 22n) + BigInt(DISCORD_EPOCH_MS));
+        const ageDays = Math.floor((Date.now() - createdAtMs) / 86400000);
+        const createdAt = new Date(createdAtMs).toISOString().slice(0, 10);
+        const eligible = createdAtMs >= DISCORD_EPOCH_MS && ageDays >= minAgeDays;
+        return {
+          eligible,
+          createdAt,
+          ageDays,
+          minAgeDays,
+          reason: eligible ? '' : `Account created ${createdAt} (${ageDays}d). Minimum ${minAgeDays} days (1 year) required.`
+        };
+      } catch {
+        return { eligible: false, createdAt: '—', ageDays: 0, minAgeDays, reason: 'Invalid Discord ID.' };
+      }
+    }
+
+    function ensureValidLoadout() {
+      const p = getProfile();
+      const lists = { bg: BACKGROUNDS, base: BASES, colorway: COLORWAYS, expressions: EXPRESSIONS, outfits: OUTFITS, headwear: HEADWEARS, shoes: SHOES, wearable: WEARABLES, aura: AURAS };
+      for (const [k, arr] of Object.entries(lists)) {
+        const cur = arr.find(i => i.id === state.equipped[k]);
+        if (!cur || !cur.check(p)) {
+          const fb = [...arr].reverse().find(i => i.id !== 'none' && i.check(p)) || arr[0];
+          state.equipped[k] = fb.id;
+        }
+      }
+    }
+
+    // Vetor de rosto alinhado exatamente no centro do rosto roxo (y=26%..59% da imagem 1024x1024)
+    function getFallbackFaceSVG(id) {
+      const map = {
+        chill: `<circle cx="37" cy="44" r="7.5" fill="#fff" stroke="#1e1b4b" stroke-width="2"/><circle cx="37" cy="44" r="3.5" fill="#1e1b4b"/><circle cx="63" cy="44" r="7.5" fill="#fff" stroke="#1e1b4b" stroke-width="2"/><circle cx="63" cy="44" r="3.5" fill="#1e1b4b"/><path d="M44 62 Q50 67 56 62" stroke="#cbd5e1" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+        crybaby: `<path d="M31 38 Q38 33 44 38 M56 38 Q62 33 69 38" stroke="#93c5fd" stroke-width="2.5" fill="none"/><rect x="33" y="44" width="9" height="22" rx="4" fill="#7dd3fc"/><rect x="58" y="44" width="9" height="22" rx="4" fill="#7dd3fc"/><path d="M40 62 Q50 51 60 62 Z" fill="#450a0a" stroke="#e2e8f0" stroke-width="1.8"/>`,
+        bored: `<line x1="29" y1="43" x2="45" y2="43" stroke="#cbd5e1" stroke-width="2.8"/><line x1="55" y1="43" x2="71" y2="43" stroke="#cbd5e1" stroke-width="2.8"/><path d="M32 43 A5 5 0 0 0 43 43 Z" fill="#fff"/><path d="M57 43 A5 5 0 0 0 68 43 Z" fill="#fff"/><line x1="42" y1="62" x2="58" y2="62" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>`,
+        lockedin: `<circle cx="38" cy="44" r="7.5" fill="#fff" stroke="#1e1b4b" stroke-width="2.2"/><circle cx="38" cy="44" r="3" fill="#1e1b4b"/><circle cx="62" cy="44" r="7.5" fill="#fff" stroke="#1e1b4b" stroke-width="2.2"/><circle cx="62" cy="44" r="3" fill="#1e1b4b"/><line x1="44" y1="63" x2="56" y2="63" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round"/>`,
+        smitten: `<ellipse cx="38" cy="44" rx="6.5" ry="4.5" fill="#fff"/><circle cx="38" cy="44" r="2.8" fill="#1e1b4b"/><ellipse cx="62" cy="44" rx="6.5" ry="4.5" fill="#fff"/><circle cx="62" cy="44" r="2.8" fill="#1e1b4b"/><ellipse cx="30" cy="54" rx="6" ry="3" fill="#fb7185" opacity="0.85"/><ellipse cx="70" cy="54" rx="6" ry="3" fill="#fb7185" opacity="0.85"/><path d="M46 59 Q50 64 54 59" stroke="#f472b6" stroke-width="2.5" fill="none"/>`,
+        confused: `<circle cx="38" cy="44" r="8" fill="#ddd6fe" stroke="#5b21b6" stroke-width="2.2"/><circle cx="38" cy="44" r="3" fill="none" stroke="#5b21b6" stroke-width="1.8"/><circle cx="62" cy="44" r="8" fill="#ddd6fe" stroke="#5b21b6" stroke-width="2.2"/><circle cx="62" cy="44" r="3" fill="none" stroke="#5b21b6" stroke-width="1.8"/><path d="M41 64 Q45 59 50 64 Q55 69 59 64" stroke="#cbd5e1" stroke-width="2.4" fill="none"/>`,
+        sparkly: `<polygon points="38,34 41,41 48,43 41,45 38,52 35,45 28,43 35,41" fill="#fde047"/><polygon points="62,34 65,41 72,43 65,45 62,52 59,45 52,43 59,41" fill="#fde047"/><path d="M40 60 Q50 71 60 60 Z" fill="#fff" stroke="#1e1b4b" stroke-width="2"/>`,
+        rage: `<path d="M29 35 L44 41 M71 35 L56 41" stroke="#f87171" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="45" r="4.5" fill="#ef4444" stroke="#fff" stroke-width="1.4"/><circle cx="62" cy="45" r="4.5" fill="#ef4444" stroke="#fff" stroke-width="1.4"/><path d="M38 58 L62 58 L58 68 L42 68 Z" fill="#fff" stroke="#1e1b4b" stroke-width="2"/>`,
+        sus: `<path d="M31 41 L44 43 L31 47 Z" fill="#fff" stroke="#1e1b4b" stroke-width="1.5"/><path d="M69 41 L56 43 L69 47 Z" fill="#fff" stroke="#1e1b4b" stroke-width="1.5"/><line x1="43" y1="62" x2="57" y2="60" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>`,
+        spellbound: `<circle cx="38" cy="44" r="6" fill="#ef4444" stroke="#fff" stroke-width="1.4"/><circle cx="62" cy="44" r="6" fill="#ef4444" stroke="#fff" stroke-width="1.4"/><path d="M35 58 Q50 72 65 58 L61 65 L55 60 L50 67 L45 60 L39 65 Z" fill="#fff" stroke="#1e1b4b" stroke-width="1.8"/>`,
+        cursed: `<ellipse cx="38" cy="44" rx="7" ry="8" fill="#fff" stroke="#1e1b4b" stroke-width="2"/><ellipse cx="62" cy="44" rx="7" ry="8" fill="#fff" stroke="#1e1b4b" stroke-width="2"/><circle cx="38" cy="44" r="2.2" fill="#1e1b4b"/><circle cx="62" cy="44" r="2.2" fill="#1e1b4b"/><rect x="39" y="57" width="22" height="10" rx="3" fill="#fff" stroke="#1e1b4b" stroke-width="2"/>`,
+        possessed: `<ellipse cx="38" cy="44" rx="7" ry="8" fill="#e2e8f0"/><ellipse cx="62" cy="44" rx="7" ry="8" fill="#e2e8f0"/><circle cx="38" cy="44" r="2.8" fill="#f43f5e"/><circle cx="62" cy="44" r="2.8" fill="#f43f5e"/><rect x="40" y="58" width="20" height="8" rx="2" fill="#fff" stroke="#1e1b4b" stroke-width="1.8"/>`,
+        awkward: `<circle cx="38" cy="44" r="5.5" fill="#fff" stroke="#1e1b4b" stroke-width="1.8"/><circle cx="62" cy="44" r="5.5" fill="#fff" stroke="#1e1b4b" stroke-width="1.8"/><path d="M42 62 Q47 59 52 62 Q57 65 60 61" stroke="#cbd5e1" stroke-width="2.4" fill="none"/>`
+      };
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">${map[id] || map.chill}</svg>`;
+    }
+
+    function getFallbackHeadwearSVG(id) {
+      const m = {
+        cone: `<polygon points="38,24 47,4 53,4 62,24" fill="#f97316" stroke="#1e1b4b" stroke-width="2"/><rect x="42" y="14" width="16" height="4" fill="#fff"/>`,
+        halo: `<ellipse cx="50" cy="14" rx="20" ry="5" fill="none" stroke="#fde047" stroke-width="3.5"/>`,
+        crown: `<polygon points="34,24 38,8 45,16 50,5 55,16 62,8 66,24" fill="#facc15" stroke="#92400e" stroke-width="2"/>`,
+        elven: `<polygon points="34,24 40,12 50,18 60,12 66,24 50,20" fill="#38bdf8" stroke="#1e1b4b" stroke-width="1.8"/>`,
+        cap: `<path d="M28,26 Q50,6 72,26 Z" fill="#16a34a" stroke="#1e1b4b" stroke-width="2"/><rect x="48" y="21" width="26" height="5" rx="2.5" fill="#15803d"/>`,
+        fire: `<path d="M36,24 Q42,6 50,16 Q56,2 62,16 Q68,8 65,24 Z" fill="#fb923c" stroke="#fef08a" stroke-width="1.5"/>`,
+        leaf: `<path d="M50,24 Q52,6 66,6 Q64,20 50,24 Z" fill="#22c55e" stroke="#14532d" stroke-width="1.8"/>`,
+        banana: `<path d="M38,22 Q50,4 62,22 L54,18 L50,9 L46,18 Z" fill="#fde047" stroke="#854d0e" stroke-width="1.8"/>`,
+        sunglasses: `<rect x="30" y="37" width="17" height="9" rx="3" fill="#ec4899" opacity="0.88"/><rect x="53" y="37" width="17" height="9" rx="3" fill="#ec4899" opacity="0.88"/><line x1="47" y1="41" x2="53" y2="41" stroke="#ec4899" stroke-width="2"/>`,
+        headphones: `<path d="M22,42 Q22,12 50,12 Q78,12 78,42" fill="none" stroke="#94a3b8" stroke-width="4"/><rect x="18" y="34" width="6" height="16" rx="3" fill="#334155"/><rect x="76" y="34" width="6" height="16" rx="3" fill="#334155"/>`
+      };
+      return m[id] ? `<svg viewBox="0 0 100 100" class="w-full h-full">${m[id]}</svg>` : '';
+    }
+
+    function getFallbackWearableSVG(id) {
+      const m = {
+        angel: `<path d="M38,65 Q10,50 10,74 Q22,82 38,76 Z" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5"/><path d="M62,65 Q90,50 90,74 Q78,82 62,76 Z" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5"/>`,
+        dragon: `<path d="M38,66 Q10,50 8,75 Q22,70 30,78 Z" fill="#991b1b" stroke="#f87171" stroke-width="1.5"/><path d="M62,66 Q90,50 92,75 Q78,70 70,78 Z" fill="#991b1b" stroke="#f87171" stroke-width="1.5"/>`,
+        butterfly: `<path d="M38,65 Q10,48 12,75 Q24,84 38,76 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.5"/><path d="M62,65 Q90,48 88,75 Q76,84 62,76 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="1.5"/>`,
+        sword: `<line x1="20" y1="88" x2="82" y2="48" stroke="#fb7185" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="48" r="4.5" fill="#fde047"/>`,
+        wizstaff: `<line x1="20" y1="88" x2="82" y2="48" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="48" r="5" fill="#38bdf8"/>`,
+        magstaff: `<line x1="20" y1="88" x2="82" y2="48" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/><circle cx="82" cy="48" r="5" fill="#fde047"/>`,
+        wrench: `<line x1="20" y1="88" x2="80" y2="50" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>`,
+        skateboard: `<rect x="18" y="56" width="8" height="32" rx="4" fill="#fb923c" stroke="#1e1b4b" stroke-width="1.5" transform="rotate(-18 22 72)"/>`
+      };
+      return m[id] ? `<svg viewBox="0 0 100 100" class="w-full h-full">${m[id]}</svg>` : '';
+    }
+
+    function getFallbackAuraSVG(id) {
+      if (!id || id === 'none') return '';
+      const col = { blaze: '#fb923c', blossom: '#f472b6', prism: '#38bdf8', shock: '#fde047', radioactive: '#4ade80', spooky: '#a855f7', elemental: '#22d3ee' }[id] || '#a78bfa';
+      return `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="16" cy="30" r="3" fill="${col}" opacity="0.8"/><circle cx="84" cy="28" r="3.5" fill="${col}" opacity="0.8"/><circle cx="14" cy="70" r="4" fill="${col}" opacity="0.7"/><circle cx="86" cy="72" r="3" fill="${col}" opacity="0.7"/><ellipse cx="50" cy="54" rx="42" ry="42" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.45"/></svg>`;
+    }
+
+    function getFallbackOutfitSVG(id, cwClass) {
+      const cols = {
+        baddie: '#ec4899', streamer: '#2563eb', camper: '#854d0e', trashcan: '#94a3b8',
+        athlete: '#16a34a', cowpoke: '#7c2d12', goth: '#581c87', astronaut: '#e2e8f0',
+        traveler: '#78350f', jester: '#6d28d9', knight: '#475569', magical: '#db2777'
+      };
+      const c = cols[id];
+      if (!c) return '';
+      return `<svg viewBox="0 0 100 100" class="w-full h-full ${cwClass}">
+        <path d="M35 61 L65 61 L70 86 L30 86 Z" fill="${c}" stroke="#1e1b4b" stroke-width="2" stroke-linejoin="round"/>
+        <rect x="33" y="75" width="34" height="4" rx="2" fill="#0f172a"/>
+        <circle cx="50" cy="77" r="2.5" fill="#f8fafc"/>
+      </svg>`;
+    }
+
+    function renderCharacterHTML(sizeClass = 'w-[340px] h-[340px] sm:w-[440px] sm:h-[440px]', bounceOnEquip = false, withBgFrame = false, allow3D = false) {
+      const m = state.customAssets || {};
+      const { bg, base, colorway, expressions, outfits, headwear, shoes, wearable, aura } = state.equipped;
+      const cwObj = COLORWAYS.find(c => c.id === colorway) || COLORWAYS[0];
+
+      const imgTag = (layer, id, extraCls = '', extraStyle = '') => {
+        const src = m[layer]?.[id];
+        return src ? `<img src="${src}" alt="${layer}:${id}" ${extraStyle ? `style="${extraStyle}"` : ''} class="absolute inset-0 w-full h-full object-contain pointer-events-none ${extraCls}" />` : '';
+      };
+
+      const bgSrc = m.bg?.[bg];
+      const bgLayer = (withBgFrame && bgSrc)
+        ? `<img src="${bgSrc}" alt="bg:${bg}" class="absolute inset-2 rounded-2xl w-[calc(100%-16px)] h-[calc(100%-16px)] object-cover border border-cyan-400/25 shadow-2xl opacity-95 pointer-events-none" />`
+        : '';
+
+      if (allow3D && state.viewMode === 'depth') {
+        return `<div class="depth-frame relative ${sizeClass}">${bgLayer}${renderCharacterHTML('w-full h-full',false,false,false)}</div>`;
+      }
+      if (allow3D && state.viewMode === '3d') {
+        return `<div class="relative ${sizeClass}">
+          ${bgLayer}
+          <button data-vmode="depth" class="btn-view-mode sr-only focus:not-sr-only">View original art</button>
+          <div id="stage3dCanvasHost" class="relative z-10 w-full h-full cursor-grab active:cursor-grabbing"></div>
+          <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 backdrop-blur-sm">
+            <button data-anim3d="0" class="btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'idle' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}">Idle</button>
+            <button data-anim3d="1" class="btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'victory' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'}">Victory</button>
+          </div>
+        </div>`;
+      }
+
+      const baseKey = m.base?.[base] ? base : 'iridescent';
+      const baseImg = imgTag('base', baseKey);
+      const baseHeadClip = imgTag('base', baseKey, '', 'clip-path: inset(0 0 39.2% 0);');
+      const wingsLayer = wearable !== 'none' ? (imgTag('wearable', wearable) || `<div class="absolute inset-0 pointer-events-none">${getFallbackWearableSVG(wearable)}</div>`) : '';
+      const outfitLayer = outfits !== 'none' ? (imgTag('outfits', outfits, cwObj.cls) || `<div class="absolute inset-0 pointer-events-none">${getFallbackOutfitSVG(outfits, cwObj.cls)}</div>`) : '';
+      const shoesLayer = shoes !== 'none' ? imgTag('shoes', shoes) : '';
+      const exprLayer = imgTag('expressions', expressions) || `<div class="absolute left-[26%] top-[27%] w-[48%] h-[32%] pointer-events-none">${getFallbackFaceSVG(expressions)}</div>`;
+      const headLayer = headwear !== 'none' ? (imgTag('headwear', headwear) || `<div class="absolute inset-0 pointer-events-none">${getFallbackHeadwearSVG(headwear)}</div>`) : '';
+      const auraLayer = aura !== 'none' ? (imgTag('aura', aura) || `<div class="absolute inset-0 pointer-events-none">${getFallbackAuraSVG(aura)}</div>`) : '';
+
+      return `<div class="relative ${sizeClass} ${bounceOnEquip ? 'anim-equip' : ''}">
+        ${bgLayer}
+        <div class="absolute inset-0 anim-aura pointer-events-none">${auraLayer}</div>
+        <div class="absolute inset-0 anim-wings pointer-events-none">${wingsLayer}</div>
+        <div class="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[5.2%] w-[35%] h-[5.2%] rounded-[100%]" style="background:radial-gradient(ellipse at center, rgba(2,6,14,0.82) 0%, rgba(2,6,14,0.42) 52%, rgba(2,6,14,0) 78%);"></div>
+        <div class="absolute inset-0 anim-body pointer-events-none">
+          ${baseImg}
+          ${outfitLayer}
+          ${shoesLayer}
+        </div>
+        <div class="absolute inset-0 anim-head pointer-events-none">
+          ${baseHeadClip}
+          <div class="absolute inset-0 anim-blink pointer-events-none">${exprLayer}</div>
+          ${headLayer}
+        </div>
+      </div>`;
+    }
+
+    function renderThumbHTML(layerKey, item) {
+      if (item.id === 'none') {
+        return `<svg class="w-6 h-6 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="19" x2="19" y2="5"/></svg>`;
+      }
+      const m = state.customAssets || {};
+      const src = m[layerKey]?.[item.id];
+      if (src) {
+        if (layerKey === 'bg') {
+          return `<img src="${src}" alt="${item.name}" class="w-full h-full object-cover pointer-events-none" />`;
+        }
+        const cropMap = {
+          expressions: { cls: 'w-11 h-11 object-contain scale-[2.45]', origin: '50% 41%' },
+          headwear:    { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 15%' },
+          shoes:       { cls: 'w-11 h-11 object-contain scale-[2.65]', origin: '50% 91%' },
+          outfits:     { cls: 'w-11 h-11 object-contain scale-[2.15]', origin: '50% 76%' },
+          wearable:    { cls: 'w-11 h-11 object-contain scale-[1.18]', origin: '50% 58%' },
+          base:        { cls: 'w-11 h-11 object-contain scale-[1.12]', origin: '50% 48%' },
+          aura:        { cls: 'w-11 h-11 object-contain scale-[1.12]', origin: '50% 54%' }
+        };
+        const overrides = {
+          headwear: {
+            sunglasses: { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 40%' },
+            ledger:     { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 39%' },
+            lasereyes:  { cls: 'w-11 h-11 object-contain scale-[1.85]', origin: '50% 39%' },
+            headphones: { cls: 'w-11 h-11 object-contain scale-[1.48]', origin: '50% 27%' },
+            piercings:  { cls: 'w-11 h-11 object-contain scale-[3.1]',  origin: '26% 19%' },
+            elven:      { cls: 'w-11 h-11 object-contain scale-[2.5]',  origin: '50% 25%' },
+            halo:       { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 7%' },
+            diamondhalo:{ cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 8%' },
+            sailcrown:  { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 13%' },
+            wumpusears: { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '50% 13%' }
+          },
+          wearable: {
+            tote:       { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '17% 74%' },
+            takeout:    { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '19% 74%' },
+            catpack:    { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '83% 73%' },
+            nitrobot:   { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '84% 52%' },
+            orbshield:  { cls: 'w-11 h-11 object-contain scale-[2.35]', origin: '19% 54%' },
+            trident:    { cls: 'w-11 h-11 object-contain scale-[1.55]', origin: '74% 38%' },
+            tail:       { cls: 'w-11 h-11 object-contain scale-[2.05]', origin: '78% 67%' },
+            skateboard: { cls: 'w-11 h-11 object-contain scale-[1.7]',  origin: '21% 62%' },
+            stickers:   { cls: 'w-11 h-11 object-contain scale-[1.25]', origin: '50% 66%' }
+          }
+        };
+        const c = overrides[layerKey]?.[item.id] || cropMap[layerKey] || { cls: 'w-11 h-11 object-contain', origin: '50% 50%' };
+        return `<img src="${src}" alt="${item.name}" style="transform-origin:${c.origin};" class="${c.cls} pointer-events-none" />`;
+      }
+      if (layerKey === 'expressions') return `<div class="w-11 h-9">${getFallbackFaceSVG(item.id)}</div>`;
+      if (layerKey === 'outfits') return `<div class="w-10 h-10">${getFallbackOutfitSVG(item.id, '')}</div>`;
+      if (layerKey === 'colorway') {
+        const outfitSrc = m.outfits?.[state.equipped.outfits] || m.outfits?.mage;
+        return outfitSrc ? `<img src="${outfitSrc}" alt="${item.name}" style="transform-origin:50% 76%;" class="w-11 h-11 object-contain scale-[2.15] ${item.cls} pointer-events-none" />` : `<div class="w-6 h-6 rounded-full border border-white/30 ${item.cls} bg-violet-500"></div>`;
+      }
+      if (layerKey === 'headwear') return `<div class="w-10 h-10">${getFallbackHeadwearSVG(item.id) || '<div class="w-5 h-5 rounded-full bg-cyan-400/30 mx-auto mt-2"></div>'}</div>`;
+      if (layerKey === 'wearable') return `<div class="w-10 h-10">${getFallbackWearableSVG(item.id) || '<div class="w-5 h-5 rounded bg-cyan-400/30 mx-auto mt-2"></div>'}</div>`;
+      if (layerKey === 'aura') return `<div class="w-9 h-9">${getFallbackAuraSVG(item.id)}</div>`;
+      return `<div class="w-5 h-5 rounded-full bg-cyan-300/40"></div>`;
+    }
+
+    function renderIntroContent(screen, p) {
+      if (screen.id === 'voice-intro') {
+        return `<div class="anim-slideup flex flex-col items-center justify-center text-center space-y-3 py-8">
+          <div class="relative w-80 h-80 sm:w-96 sm:h-96 flex flex-col items-center justify-center p-6">
+            <div class="anim-ring absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/50 bg-cyan-950/15 shadow-[0_0_80px_rgba(34,211,238,0.14)] pointer-events-none"></div>
+            <div class="relative z-10 text-xs font-bold tracking-widest text-cyan-300 uppercase mb-2">DAYS ON DISCORD</div>
+            <div data-count="${Number(p.ageDays || 0)}" class="count-num relative z-10 pixel-font text-5xl sm:text-6xl font-black text-cyan-300">${Number(p.ageDays || 0).toLocaleString('en-US')}</div>
+            <p class="relative z-10 text-xs sm:text-sm text-cyan-100/90 mt-3 max-w-xs">
+              ${p.oauthVerified ? `Member since <span class="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 font-black">${p.accountYear}</span> · Unlocks Expression tiers by account age.` : 'Connect Discord to load your real account age and unlock Expression tiers.'}
+            </p>
+          </div>
+        </div>`;
+      }
+      if (screen.id === 'messages-intro') {
+        return `<div class="max-w-3xl w-full grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
+          <div class="hidden sm:flex items-center justify-center">
+            <div class="w-48 h-48 border-2 border-cyan-400/60 rounded-2xl rotate-[-8deg] flex items-center justify-center bg-cyan-500/5">
+              <svg class="w-24 h-24 text-cyan-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            </div>
+          </div>
+          <div class="text-left space-y-2">
+            <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">SERVERS JOINED</div>
+            <div class="pixel-font text-5xl sm:text-6xl font-black text-cyan-300">${p.guildsCount || 0}</div>
+            <p class="text-sm text-cyan-100/90">
+              ${p.oauthVerified ? `You are active across <span class="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 font-black">${p.guildsCount || 0} SERVERS</span> · Unlocks Outfit tiers.` : 'Your Discord server count unlocks Common through Ultra Outfits.'}
+            </p>
+          </div>
+        </div>`;
+      }
+      if (screen.id === 'servers-intro') {
+        return `<div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-2 text-left">
+            <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">TOP</div>
+            <h2 class="text-4xl font-black text-cyan-300 tracking-tight">SERVERS</h2>
+            <p class="text-sm text-cyan-100/80">Communities you belong to or lead on Discord.</p>
+          </div>
+          <div class="space-y-3">
+            ${(p.topServers || []).map((s, idx) => `
+              <div class="border border-cyan-400/45 bg-cyan-950/25 p-3 flex items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <span class="inline-block px-1.5 py-0.5 bg-cyan-300 text-slate-950 text-[11px] font-black">#${idx+1}</span>
+                  <div class="text-base font-bold text-white">${s.name}</div>
+                  <div class="text-xs text-cyan-200/80">${s.owner ? 'Server Owner' : 'Member'}</div>
+                </div>
+                <div class="w-12 h-12 rounded bg-slate-950 border border-cyan-400/40 flex items-center justify-center font-black text-cyan-300 text-xs">${s.badge}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>`;
+      }
+      if (screen.id === 'servers-days') {
+        return `<div class="max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-3 text-left">
+            <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">ADMIN &amp; FOUNDER</div>
+            <div class="pixel-font text-5xl font-black text-cyan-300">${p.adminGuildsCount || 0}</div>
+            <p class="text-sm text-cyan-100/90">Owning or moderating servers unlocks <span class="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 font-black">EPIC / ULTRA</span> Headwear.</p>
+          </div>
+          <div class="border border-cyan-400/50 bg-slate-950/80 p-6 text-center space-y-2">
+            <div class="text-3xl font-black tracking-tight text-white">${p.topServer || 'Discord'}</div>
+            <div class="text-xs text-cyan-300 font-mono">${p.ownedGuildsCount || 0} owned · ${p.guildsCount || 0} joined</div>
+          </div>
+        </div>`;
+      }
+      if (screen.id === 'emoji-intro') {
+        return `<div class="max-w-3xl w-full text-center space-y-4">
+          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">LINKED CONNECTIONS</div>
+          <div class="pixel-font text-6xl font-black text-cyan-300">${p.connectionsCount || 0}</div>
+          <p class="text-sm text-cyan-100/90">Verified platforms linked on your Discord profile unlock Shoes.</p>
+          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+            ${(p.connections?.length ? p.connections : ['discord']).map((c, i) => `<span class="px-3 py-1.5 border border-cyan-400/45 bg-cyan-950/35 text-cyan-200 text-xs font-mono uppercase">#${i+1} ${c}</span>`).join('')}
+          </div>
+        </div>`;
+      }
+      if (screen.id === 'games-intro') {
+        return `<div class="max-w-4xl w-full text-center space-y-4">
+          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">GAMING &amp; CREATOR LINKS</div>
+          <div class="pixel-font text-6xl font-black text-cyan-300">${p.gamingConnectionsCount || 0}</div>
+          <p class="text-sm text-cyan-100/90">Steam, Twitch, YouTube, Xbox, PlayStation, Riot or Epic links unlock Wearables.</p>
+        </div>`;
+      }
+      if (screen.id === 'gamedays-intro') {
+        return `<div class="max-w-2xl w-full text-center space-y-3">
+          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">DISCORD LEGACY TIER</div>
+          <div class="pixel-font text-5xl sm:text-6xl font-black text-cyan-300">${String(p.yapperTier || 'Yapper').toUpperCase()}</div>
+          <p class="text-sm text-cyan-100/90">${Number(p.ageDays || 0).toLocaleString('en-US')} days · ${p.guildsCount || 0} servers · ${p.nitro ? 'Nitro Active' : 'Standard'}.</p>
+        </div>`;
+      }
+      if (screen.id === 'opensea-intro') {
+        const oc = p.onchain || {};
+        const topChains = Array.isArray(oc.topChains) && oc.topChains.length ? oc.topChains : [{ id: oc.topChain || 'ethereum', name: oc.topChainName || 'Ethereum', txCount: oc.topChainTxs || 0 }];
+        const maxTx = Math.max(1, ...topChains.map(c => c.txCount || 0));
+        const rarity = computeCharacterRarity(state.equipped, p);
+        return `<div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-6 rounded-xl border border-[#2081E2]/45 bg-[#080e1a]/90 p-5 space-y-4 text-left shadow-[0_0_50px_rgba(32,129,226,0.16)]">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded bg-[#2081E2] text-white text-[11px] font-black tracking-wide uppercase">OpenSea 2026 Wrapped</span>
+                <span class="px-2 py-0.5 rounded text-[11px] font-black ${rarity.cls}">${rarity.rank} · ${rarity.label}</span>
+              </div>
+              <span class="text-xs font-mono text-sky-300">${state.onchainLoading ? 'Syncing...' : (oc.osDisplayName || shortAddr(state.walletAddress) || 'Preview Wallet')}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="rounded border border-slate-800 bg-slate-950/75 p-2.5">
+                <div class="text-[10px] text-slate-400 uppercase">NFTs Held</div>
+                <div class="pixel-font text-2xl font-black text-[#38bdf8]">${Number(oc.nftCount || 0).toLocaleString('en-US')}</div>
+              </div>
+              <div class="rounded border border-slate-800 bg-slate-950/75 p-2.5">
+                <div class="text-[10px] text-slate-400 uppercase">Followers</div>
+                <div class="pixel-font text-2xl font-black text-emerald-300">${Number(oc.totalFollowers || 0).toLocaleString('en-US')}</div>
+              </div>
+              <div class="rounded border border-slate-800 bg-slate-950/75 p-2.5">
+                <div class="text-[10px] text-slate-400 uppercase">Total Score</div>
+                <div class="pixel-font text-2xl font-black text-amber-300">${rarity.score}</div>
+              </div>
+            </div>
+            <div class="space-y-2 pt-1">
+              <div class="flex justify-between text-[11px] text-slate-300">
+                <span>Most Used Network: <strong class="text-white">${oc.topChainName || 'Ethereum'}</strong></span>
+                <span class="font-mono text-[#38bdf8]">OS ${rarity.openseaScore} pts + Discord ${rarity.discordScore} pts</span>
+              </div>
+              ${topChains.slice(0, 4).map((c, idx) => `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-[11px] font-mono">
+                    <span class="${idx === 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${idx === 0 ? '#1 ' : ''}${c.name}</span>
+                    <span class="text-slate-300">${Number(c.txCount || 0).toLocaleString('en-US')} txs</span>
+                  </div>
+                  <div class="h-1.5 w-full rounded bg-slate-900 overflow-hidden">
+                    <div class="h-full ${idx === 0 ? 'bg-[#2081E2]' : 'bg-cyan-500/55'}" style="width:${Math.max(8, Math.round((c.txCount / maxTx) * 100))}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            ${!state.walletAddress ? `
+              <button id="btnOsSyncWallet" class="w-full py-2 rounded bg-[#2081E2] hover:bg-sky-500 text-white text-xs font-black tracking-wide uppercase transition">Connect Wallet to Pull Real OpenSea &amp; Top Chain</button>
+            ` : `
+              <div class="text-[11px] text-slate-400 flex items-center justify-between">
+                <span>OS Followers ${oc.osFollowers || 0} · Farcaster ${oc.farcasterFollowers || 0} · EFP ${oc.efpFollowers || 0}</span>
+                <button id="btnOsRefresh" class="text-sky-300 hover:underline font-bold">Refresh</button>
+              </div>
+            `}
+          </div>
+          <div class="md:col-span-6 text-left space-y-3">
+            <div class="text-xs font-bold tracking-widest text-[#38bdf8] uppercase">OPENSEA + ONCHAIN WEIGHTED SCORE</div>
+            <h2 class="text-3xl sm:text-4xl font-black text-white leading-tight">Your Top Network Becomes Your <span class="text-[#38bdf8]">Background</span></h2>
+            <p class="text-sm text-cyan-100/80">OpenSea collector depth, NFTs, multi-chain txs, and Web3 followers drive ~70% of your <strong>POOR → DEGEN → HOLDER → WHALE → ONCHAIN GOD</strong> rank, while Discord unlocks rare outfits and perks.</p>
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-amber-400/35 bg-amber-500/10 text-amber-200 text-xs">
+              <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">3D TIER</span>
+              HOLDER, WHALE &amp; NITRO VIP traits qualify for the upcoming Tripo 3D Animated Edition!
+            </div>
+          </div>
+        </div>`;
+      }
+      // squad-intro
+      const oc = p.onchain || {};
+      const rar = computeCharacterRarity(state.equipped, p);
+      return `<div class="max-w-4xl w-full text-center space-y-5">
+        <div class="space-y-1">
+          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">CHECKPOINT + OPENSEA STATUS</div>
+          <h2 class="text-4xl font-black text-cyan-300">${p.handle}</h2>
+          <p class="text-xs text-cyan-100/80">${p.nitro ? 'Discord Nitro VIP active — Nitro traits unlocked.' : 'Standard Discord account — Nitro unlocks pink NITRO VIP traits.'}</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-left">
+          <div class="border border-cyan-400/45 bg-cyan-950/25 p-4 space-y-1">
+            <div class="text-xs font-black text-cyan-200 uppercase">DISCORD AGE &amp; BADGES</div>
+            <div class="text-xs text-slate-300">${Number(p.ageDays || 0).toLocaleString('en-US')}d (since ${p.accountYear})</div>
+            <div class="text-[11px] text-cyan-300">${Array.isArray(p.badges) && p.badges.length ? p.badges.slice(0, 3).join(', ') : `${p.guildsCount || 0} guilds`}</div>
+          </div>
+          <div class="border border-[#2081E2]/55 bg-[#0a162c]/70 p-4 space-y-1">
+            <div class="text-xs font-black text-sky-300 uppercase">TOP NETWORK &amp; NFTS</div>
+            <div class="text-xs text-white font-bold">${oc.topChainName || 'Ethereum'} (#1 BG)</div>
+            <div class="text-[11px] text-sky-200/80">${oc.nftCount || 0} NFTs · ${oc.activeChainsCount || 0} chains · ${oc.totalTxs || 0} txs</div>
+          </div>
+          <div class="border border-emerald-400/45 bg-emerald-950/20 p-4 space-y-1">
+            <div class="text-xs font-black text-emerald-300 uppercase">WEB3 FOLLOWERS</div>
+            <div class="text-xs text-white font-bold">${Number(oc.totalFollowers || 0).toLocaleString('en-US')} Total</div>
+            <div class="text-[11px] text-emerald-200/80">OS ${oc.osFollowers || 0} · FC ${oc.farcasterFollowers || 0} · EFP ${oc.efpFollowers || 0}</div>
+          </div>
+          <div class="border border-amber-400/50 bg-amber-950/20 p-4 space-y-1">
+            <div class="text-xs font-black text-amber-300 uppercase">WEIGHTED SCORE</div>
+            <div class="text-xs text-white font-bold">${rar.score} pts (${rar.rank} · ${rar.label})</div>
+            <div class="text-[11px] text-amber-200/80">OpenSea ${rar.openseaScore} · Discord ${rar.discordScore}</div>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderLabStage(screen, p) {
+      const isFinalize = screen.kind === 'finalize';
+      let currentKey = screen.layerKey;
+      let items = screen.items;
+      if (isFinalize) {
+        currentKey = state.finalizeTab;
+        const map = { bg: BACKGROUNDS, base: BASES, colorway: COLORWAYS, outfits: OUTFITS, expressions: EXPRESSIONS, headwear: HEADWEARS, shoes: SHOES, wearable: WEARABLES, aura: AURAS };
+        items = map[currentKey] || BACKGROUNDS;
+      }
+
+      const countable = items.filter(i => i.id !== 'none');
+      const unlockedCount = countable.filter(i => i.check(p)).length;
+      const selectedId = state.equipped[currentKey];
+      const activeItem = items.find(i => i.id === (state.previewLockedId || selectedId)) || items[0];
+      const activeUnlocked = activeItem.check(p);
+      const activeRarity = getTraitRarity(currentKey, activeItem.id) || activeItem.rarity || 'DEFAULT';
+      const rBadge = RARITY_BADGE[activeRarity] || RARITY_BADGE.DEFAULT;
+      const charRarity = computeCharacterRarity(state.equipped, p);
+      const has3DAsset = (k, id) => Boolean(
+        k === 'base' || k === 'aura' ||
+        (k === 'headwear' && (id === 'halo' || id === 'diamondhalo' || state.customAssets?.models3d?.headwear?.[id])) ||
+        (k === 'wearable' && state.customAssets?.models3d?.wearable?.[id])
+      );
+      const is3DTier = has3DAsset(currentKey, activeItem.id);
+      const hintText = getTraitUnlockHint(currentKey, activeItem.id, p);
+
+      const leftHeader = isFinalize ? `
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-base font-bold text-cyan-300">Lock in your character.</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-2 py-0.5 text-[11px] font-black ${charRarity.cls}">${charRarity.rank} · ${charRarity.label}</span>
+              <span class="px-2 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 text-[11px] font-black font-mono">#${charRarity.estRank} · ${charRarity.score} pts · ${charRarity.topPct}</span>
+            </div>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden border border-cyan-400/20">
+            <div class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-400 transition-all duration-500" style="width:${charRarity.powerPct}%"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            ${['bg','base','colorway','outfits','expressions','headwear','shoes','wearable','aura'].map(k => `
+              <button data-fintab="${k}" class="fin-tab px-2 py-1 text-[11px] font-black uppercase border transition ${
+                state.finalizeTab === k ? 'bg-cyan-300 text-slate-950 border-cyan-300' : 'bg-slate-950/75 text-cyan-200 border-cyan-400/45 hover:bg-cyan-500/20'
+              }">${k}</button>
+            `).join('')}
+          </div>
+        </div>
+      ` : `
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="inline-block px-2 py-0.5 bg-cyan-300 text-slate-950 text-[11px] font-black tracking-wide uppercase">${screen.pct(p)}</span>
+            <span class="px-2 py-0.5 text-[11px] font-black ${charRarity.cls}">${charRarity.rank} · ${charRarity.label}</span>
+            <span class="px-2 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 text-[11px] font-black font-mono">#${charRarity.estRank} · ${charRarity.score} pts · ${charRarity.topPct}</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden border border-cyan-400/20">
+            <div class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-400 transition-all duration-500" style="width:${charRarity.powerPct}%"></div>
+          </div>
+          <div class="flex items-baseline gap-2.5 flex-wrap">
+            <span class="pixel-font text-3xl sm:text-4xl font-black text-cyan-300 leading-none">${screen.val(p)}</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-200/90">${screen.metricLabel}</span>
+          </div>
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-200 flex-wrap gap-2">
+            <span><span class="text-white font-bold">${unlockedCount}/${countable.length}</span> ${screen.slotTitle} Unlocked</span>
+            <span class="text-[11px] font-mono text-sky-300">OpenSea ${charRarity.openseaScore} · Discord ${charRarity.discordScore}</span>
+          </div>
+          ${Array.isArray(p.badges) && p.badges.length ? `
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${p.badges.slice(0, 4).map(b => `<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[10px] font-bold">${b}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      return `
+        <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+          <!-- ESQUERDA: GRADE 5x3 CHANFRADA FLUTUANTE -->
+          <div class="lg:col-span-5 space-y-3.5 max-w-md w-full mx-auto lg:mx-0">
+            ${leftHeader}
+
+            <!-- Grade 5 colunas SEM texto dentro dos quadrados (idêntico aos prints!) -->
+            <div class="grid grid-cols-5 gap-2">
+              ${items.map(item => {
+                const unlocked = item.check(p);
+                const selected = item.id === selectedId;
+                const itemRarity = getTraitRarity(currentKey, item.id) || item.rarity || 'DEFAULT';
+                const r = RARITY_BADGE[itemRarity] || RARITY_BADGE.DEFAULT;
+                const is3D = has3DAsset(currentKey, item.id);
+                return `
+                  <button data-trait="${item.id}" title="${item.name} (${r.label})" class="trait-tile chamfer-tile relative h-14 sm:h-16 border flex items-center justify-center overflow-hidden transition ${
+                    selected
+                      ? 'border-cyan-300 bg-cyan-500/20 ring-1 ring-cyan-300'
+                      : unlocked
+                        ? 'border-cyan-400/35 bg-[#081521]/85 hover:border-cyan-300/80'
+                        : 'border-slate-700/70 bg-slate-950/70 opacity-45 hover:opacity-80'
+                  }">
+                    ${item.id !== 'none' ? `<span class="absolute top-0 left-0 w-3 h-3 rarity-triangle" style="background:${r.tri};"></span>` : ''}
+                    ${is3D ? `<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-slate-950/85 text-[8px] font-black text-amber-300 leading-tight">3D</span>` : ''}
+                    ${!unlocked ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-slate-300">${itemRarity === 'NITRO' ? 'N' : '<svg class="w-2.5 h-2.5 inline" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7z"/></svg>'}</span>` : ''}
+                    ${renderThumbHTML(currentKey, item)}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Box chanfrado com nome, badge de raridade e progresso exato -->
+            <div class="chamfer-box border border-cyan-400/40 bg-[#07131d]/90 backdrop-blur-sm p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-white">${activeItem.name}</span>
+                  ${activeRarity !== 'NONE' ? `<span class="px-1.5 py-0.5 text-[11px] font-black ${rBadge.cls}">${rBadge.label}</span>` : ''}
+                  ${is3DTier ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">3D Tier</span>` : ''}
+                </div>
+                <span class="text-xs font-bold ${activeUnlocked ? 'text-emerald-400' : 'text-rose-400'}">${activeUnlocked ? 'Unlocked' : 'Locked'}</span>
+              </div>
+              <p class="text-xs text-slate-300">${activeItem.req}</p>
+              <p class="text-[11px] font-mono ${activeUnlocked ? 'text-cyan-300/85' : 'text-amber-300'}">${hintText}</p>
+            </div>
+          </div>
+
+          <!-- DIREITA: BONECO GRANDE ANIMADO EM CIMA DO PEDESTAL + TOGGLE 2.5D / 3D MODEL -->
+          <div class="pb-6 order-first lg:order-last lg:col-span-7 flex flex-col items-center justify-end relative min-h-[285px] sm:min-h-[520px] lg:pl-10 pt-2">
+            <!-- Toggle 2.5D vs 3D Interativo + Badge Numerico Visual -->
+            <div class="relative z-20 mb-2 flex flex-wrap items-center justify-center gap-2">
+              <div class="inline-flex items-center gap-1 p-1 rounded-full border border-cyan-400/40 bg-slate-950/80 backdrop-blur-sm text-[11px] font-black">
+                <button data-vmode="2d" class="btn-view-mode px-3 py-1 rounded-full transition ${state.viewMode === '2d' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}">2.5D</button>
+                <button data-vmode="depth" class="btn-view-mode px-2 py-1 rounded-full text-[10px] font-black ${state.viewMode==='depth'?'bg-cyan-300 text-slate-950':'text-cyan-100'}">DEPTH</button>
+                <button data-vmode="3d"  class="btn-view-mode px-3 py-1 rounded-full transition flex items-center gap-1.5 ${state.viewMode === '3d' ? 'bg-amber-400 text-slate-950' : 'text-amber-300 hover:text-amber-200'}">
+                  <span class="w-1.5 h-1.5 rounded-full ${state.viewMode === '3d' ? 'bg-slate-950' : 'bg-amber-400'}"></span>
+                  3D MODEL
+                </button>
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-400/45 bg-slate-950/85 text-[11px] font-mono font-black text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.18)]">
+                <span>★ #${charRarity.estRank}</span>
+                <span class="text-slate-500">·</span>
+                <span class="text-cyan-300">${charRarity.score} pts</span>
+              </div>
+            </div>
+            <!-- Feixe holográfico do teto e partículas subindo no pedestal -->
+            <div class="anim-beam absolute top-0 w-72 sm:w-96 h-full bg-gradient-to-b from-cyan-300/20 via-cyan-400/5 to-transparent blur-2xl pointer-events-none"></div>
+            <div class="absolute bottom-8 w-80 h-64 pointer-events-none overflow-hidden">
+              <span class="absolute left-[18%] bottom-2 w-1.5 h-1.5 rounded-full bg-cyan-300/80" style="animation: moteRise 3.1s linear infinite;"></span>
+              <span class="absolute left-[34%] bottom-0 w-1 h-1 rounded-full bg-violet-300/80" style="animation: moteRise 2.7s linear 0.9s infinite;"></span>
+              <span class="absolute left-[58%] bottom-4 w-1.5 h-1.5 rounded-full bg-cyan-200/80" style="animation: moteRise 3.5s linear 1.4s infinite;"></span>
+              <span class="absolute left-[76%] bottom-1 w-1 h-1 rounded-full bg-cyan-400/80" style="animation: moteRise 2.9s linear 0.4s infinite;"></span>
+              <span class="absolute left-[84%] bottom-5 w-1.5 h-1.5 rounded-full bg-violet-300/75" style="animation: moteRise 3.8s linear 2.1s infinite;"></span>
+            </div>
+            <div class="relative z-10 translate-y-2 sm:translate-y-5 transition-transform duration-500 ${
+              (state.viewMode !== '3d' && screen.id === 'headwear-lab') ? 'scale-[1.14] origin-[50%_20%]' :
+              (state.viewMode !== '3d' && screen.id === 'shoes-lab') ? 'scale-[1.10] origin-[50%_88%]' : ''
+            }">
+              ${renderCharacterHTML('aspect-square w-[min(72vw,32vh,360px)] sm:w-[min(45vw,465px)]', Boolean(state.justEquipped), true, true)}
+            </div>
+            <div class="w-56 h-5 rounded-[100%] border border-cyan-300/20 bg-slate-950/55 blur-sm -mt-3 pointer-events-none"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSummaryStage(p) {
+      const oc = p.onchain || {};
+      const rar = computeCharacterRarity(state.equipped, p);
+      return `
+        <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 items-center py-4">
+          <!-- POSTER CARD 2026 -->
+          <div class="md:col-span-5 flex justify-center">
+            <div class="summary-card-bg w-80 sm:w-[365px] p-4 shadow-2xl relative overflow-hidden border border-violet-300/60">
+              <div class="flex items-start justify-between">
+                <div class="space-y-1.5">
+                  <div class="w-10 h-10 bg-slate-950 text-[#bfb2f3] flex items-center justify-center">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+                  </div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="inline-block px-2 py-0.5 text-[10px] font-black uppercase ${rar.cls}">${rar.rank} · ${rar.label}</span>
+                    <span class="inline-block px-2 py-0.5 text-[10px] font-black font-mono bg-slate-950 text-amber-300 border border-amber-400/50">#${rar.estRank} · ${rar.topPct}</span>
+                  </div>
+                </div>
+                <div class="pixel-font text-6xl font-bold text-violet-700/75 leading-none select-none" style="writing-mode: vertical-rl;">2026</div>
+              </div>
+              <div class="mt-2 flex flex-col items-center gap-2">
+                ${renderCharacterHTML('aspect-square w-[min(76vw,325px)]', false, true, true)}
+                <div class="inline-flex items-center gap-1 p-0.5 rounded-full border border-violet-500/45 bg-slate-950/85 text-[10px] font-black">
+                  <button data-vmode="2d" class="btn-view-mode px-2.5 py-0.5 rounded-full ${state.viewMode === '2d' ? 'bg-violet-400 text-slate-950' : 'text-slate-300'}">2.5D</button>
+                  <button data-vmode="depth" class="btn-view-mode px-2 py-1 rounded-full text-[10px] font-black ${state.viewMode==='depth'?'bg-cyan-300 text-slate-950':'text-cyan-100'}">DEPTH</button>
+                <button data-vmode="3d"  class="btn-view-mode px-2.5 py-0.5 rounded-full ${state.viewMode === '3d' ? 'bg-amber-400 text-slate-950' : 'text-amber-300'}">3D MODEL</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUMMARY STATS + FREE MINT WIZARD CTA -->
+          <div class="md:col-span-7 space-y-5">
+            <div class="flex items-start justify-between gap-3 flex-wrap">
+              <div>
+                <div class="text-xs font-bold tracking-widest text-violet-300/85 uppercase">CHECKPOINT + OPENSEA WRAPPED</div>
+                <h2 class="text-4xl sm:text-5xl font-black text-violet-400 tracking-tight">SUMMARY</h2>
+              </div>
+              <div class="rounded-lg border border-amber-400/45 bg-slate-950/75 px-3.5 py-2 text-right min-w-[205px]">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Weighted Rarity · ${rar.topPct}</div>
+                <div class="text-lg font-black text-amber-300">#${rar.estRank} · ${rar.score} pts · ${rar.rank}</div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden my-1">
+                  <div class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-400" style="width:${rar.powerPct}%"></div>
+                </div>
+                <div class="text-[10px] font-mono text-sky-300">OpenSea ${rar.openseaScore} · Discord ${rar.discordScore}</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div><div class="text-xs text-violet-300/75">Discord</div><div class="text-base sm:text-lg font-bold text-violet-200 truncate">${p.handle}</div></div>
+              <div><div class="text-xs text-violet-300/75">Account Age</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${Number(p.ageDays || 0).toLocaleString('en-US')}d</div></div>
+              <div><div class="text-xs text-violet-300/75">Servers</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${p.guildsCount || 0}</div></div>
+              <div><div class="text-xs text-violet-300/75">Top Network</div><div class="text-base sm:text-lg font-bold text-[#38bdf8]">${oc.topChainName || 'Ethereum'}</div></div>
+              <div><div class="text-xs text-violet-300/75">NFTs Held</div><div class="pixel-font text-2xl sm:text-3xl font-black text-[#38bdf8]">${oc.nftCount || 0}</div></div>
+              <div><div class="text-xs text-violet-300/75">Followers</div><div class="pixel-font text-2xl sm:text-3xl font-black text-emerald-300">${Number(oc.totalFollowers || 0).toLocaleString('en-US')}</div></div>
+              <div><div class="text-xs text-violet-300/75">Onchain Txs</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${Number(oc.totalTxs || 0).toLocaleString('en-US')}</div></div>
+              <div><div class="text-xs text-violet-300/75">Nitro Tier</div><div class="text-base sm:text-lg font-bold text-violet-200">${p.nitro ? 'Nitro VIP' : 'Standard'}</div></div>
+            </div>
+
+            ${(() => {
+              const acct = getSnowflakeEligibility(p.discordId);
+              return `
+                ${!acct.eligible ? `
+                  <div class="rounded border border-rose-500/50 bg-rose-950/60 px-3.5 py-2 text-xs text-rose-200">
+                    ${acct.reason}
+                  </div>
+                ` : `
+                  <div class="text-[11px] font-mono text-emerald-300/85">
+                    Eligible · Created ${acct.createdAt} (${acct.ageDays}d)${p.snapshotLocked ? ` · Snapshot Locked (${String(p.firstVerifiedAt || '').slice(0, 10) || '1st check'})` : ''}
+                  </div>
+                `}
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                  ${!state.walletAddress && acct.eligible ? `
+                    <button id="btnSummaryConnectWallet" class="px-4 py-2.5 rounded-sm border border-cyan-400/70 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-100 text-xs font-black tracking-wide uppercase transition">
+                      Connect Wallet
+                    </button>
+                  ` : ''}
+                  <button id="btnSummaryMint" ${(state.mintBusy || !acct.eligible || !state.web3?.mintReady) ? 'disabled' : ''} class="px-5 py-2.5 rounded-sm bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 text-xs font-black tracking-wide uppercase transition">
+                    ${!state.web3?.mintReady ? 'Mint not open' : !acct.eligible ? 'Ineligible (< 1 Year)' : state.mintBusy ? 'Minting...' : state.minted ? `Mint #${state.lastMintRecord?.tokenId || 1} (View Receipt)` : 'Start Mint Steps (1-3)'}
+                  </button>
+                  <button id="btnSummarySharePng" class="px-4 py-2.5 rounded-sm border border-violet-400/70 bg-violet-500/20 hover:bg-violet-500/35 text-violet-100 text-xs font-bold uppercase transition">
+                    Download PNG
+                  </button>
+                </div>
+              `;
+            })()}
+            <div id="summaryWalletMeta" class="text-[11px] text-slate-400 font-mono">
+              ${state.walletAddress ? `Wallet: <span class="text-emerald-300">${shortAddr(state.walletAddress)}</span> (${state.walletName || 'Web3'})` : 'Free Mint · 0.00 ETH'} · ${state.totalMints} minted
+            </div>
+            <div id="summaryMintStatus" class="text-xs ${(state.minted || state.mintStatusMsg) ? '' : 'hidden'} ${state.mintStatusMsg?.startsWith('Error:') ? 'text-rose-300' : 'text-emerald-300'}">
+              ${state.mintStatusMsg ? state.mintStatusMsg : (state.lastMintRecord ? `Minted #${state.lastMintRecord.tokenId} ${state.lastMintRecord.txHash && state.web3?.explorerUrl ? `· <a href="${state.web3.explorerUrl}/tx/${state.lastMintRecord.txHash}" target="_blank" class="underline text-emerald-200">Tx</a>` : ''} · <a href="/api/metadata/${state.lastMintRecord.tokenId}" target="_blank" class="underline text-cyan-300">Metadata JSON</a>` : '')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openMintReceiptModal() {
+      const m = state.lastMintRecord;
+      if (!m) return;
+      document.getElementById('modalTitle').textContent = `Free Mint #${m.tokenId}`;
+      const subEl = document.getElementById('modalSubtitle');
+      subEl.textContent = `${m.handle}`;
+      subEl.classList.remove('hidden');
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      const txLine = m.txHash && state.web3?.explorerUrl
+        ? `<a href="${state.web3.explorerUrl}/tx/${m.txHash}" target="_blank" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold">View Transaction</a>`
+        : '';
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3.5 space-y-1.5 font-mono">
+            <div><span class="text-slate-400">Token ID:</span> <span class="text-emerald-300 font-bold">#${m.tokenId}</span></div>
+            <div><span class="text-slate-400">Discord:</span> <span class="text-white">${m.handle} (${m.discordId})</span></div>
+            <div><span class="text-slate-400">Wallet:</span> <span class="text-cyan-300 break-all">${m.wallet}</span></div>
+            <div><span class="text-slate-400">Traits:</span> <span class="text-slate-200">${m.packedTraits}</span></div>
+            <div><span class="text-slate-400">Voucher:</span> <span class="text-violet-300 break-all">${m.voucherHash}</span></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            ${txLine}
+            <a href="/api/metadata/${m.tokenId}" target="_blank" class="px-3 py-1.5 rounded border border-cyan-400/50 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 font-bold">Metadata JSON</a>
+            <button id="btnReceiptPng" class="px-3 py-1.5 rounded border border-violet-400/50 bg-violet-500/20 hover:bg-violet-500/35 text-violet-100 font-bold">Download PNG</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('btnReceiptPng')?.addEventListener('click', downloadCompositePNG);
+    }
+
+    async function preprocessImageForOcr(dataUrl) {
+      return new Promise((resolve) => {
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const scale = im.width < 2200 ? Math.min(2, 2200 / Math.max(1, im.width)) : 1;
+            const c = document.createElement('canvas');
+            c.width = Math.round(im.width * scale);
+            c.height = Math.round(im.height * scale);
+            const ctx = c.getContext('2d');
+            ctx.drawImage(im, 0, 0, c.width, c.height);
+            const imgData = ctx.getImageData(0, 0, c.width, c.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+              const v = lum > 52 ? 0 : 255;
+              d[i] = d[i + 1] = d[i + 2] = v;
+              d[i + 3] = 255;
+            }
+            ctx.putImageData(imgData, 0, 0);
+            resolve(c.toDataURL('image/png'));
+          } catch {
+            resolve(dataUrl);
+          }
+        };
+        im.onerror = () => resolve(dataUrl);
+        im.src = dataUrl;
+      });
+    }
+
+    async function runBrowserOcr(dataUrl, onProgress) {
+      if (!window.Tesseract) {
+        onProgress('Loading scanner...');
+        await new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+          s.onload = resolve;
+          s.onerror = () => reject(new Error('Failed to load screenshot scanner'));
+          document.head.appendChild(s);
+        });
+      }
+      onProgress('Scanning Checkpoint card...');
+      const cleanImg = await preprocessImageForOcr(dataUrl);
+      const res = await window.Tesseract.recognize(cleanImg, 'eng');
+      const words = (res?.data?.words || []).filter(w => w?.text?.trim() && w?.bbox);
+
+      const findPhrase = (reList) => {
+        for (let i = 0; i <= words.length - reList.length; i++) {
+          let ok = true;
+          for (let j = 0; j < reList.length; j++) {
+            const w = words[i + j];
+            if (!reList[j].test(w.text.trim())) { ok = false; break; }
+            if (j > 0 && (Math.abs(w.bbox.y0 - words[i].bbox.y0) > 28 || w.bbox.x0 < words[i + j - 1].bbox.x0)) {
+              ok = false; break;
+            }
+          }
+          if (ok) {
+            const nextW = words[i + reList.length];
+            return { x0: words[i].bbox.x0, y1: words[i].bbox.y1, nextText: nextW?.text || '' };
+          }
+        }
+        return null;
+      };
+
+      const findNumberBelow = (anchor) => {
+        if (!anchor) return 0;
+        const cands = words
+          .filter(w => w.bbox.y0 >= anchor.y1 - 6 && w.bbox.y0 <= anchor.y1 + 115 && Math.abs(w.bbox.x0 - anchor.x0) <= 130)
+          .sort((a, b) => (a.bbox.y0 - b.bbox.y0) || (a.bbox.x0 - b.bbox.x0));
+        for (const w of cands) {
+          const digits = w.text.replace(/[^0-9]/g, '');
+          if (digits.length > 0) return Number(digits);
+        }
+        return 0;
+      };
+
+      const findTextBelow = (anchor) => {
+        if (!anchor) return '';
+        const cands = words
+          .filter(w => w.bbox.y0 >= anchor.y1 - 6 && w.bbox.y0 <= anchor.y1 + 115 && w.bbox.x0 >= anchor.x0 - 40 && w.bbox.x0 <= anchor.x0 + 360)
+          .sort((a, b) => a.bbox.y0 - b.bbox.y0);
+        if (!cands.length) return '';
+        const topY = cands[0].bbox.y0;
+        return cands
+          .filter(w => Math.abs(w.bbox.y0 - topY) <= 22)
+          .sort((a, b) => a.bbox.x0 - b.bbox.x0)
+          .map(w => w.text.trim())
+          .filter(Boolean)
+          .join(' ')
+          .trim();
+      };
+
+      const voiceAnchor = findPhrase([/^voice$/i, /^minutes?$/i]);
+      const msgAnchor = findPhrase([/^messages?$/i, /^sent$/i]);
+      const srvDaysAnchor = findPhrase([/^top$/i, /^server$/i, /^days?$/i]);
+      let srvAnchor = null;
+      for (let i = 0; i < words.length - 1; i++) {
+        if (/^top$/i.test(words[i].text.trim()) && /^server$/i.test(words[i + 1].text.trim()) && Math.abs(words[i + 1].bbox.y0 - words[i].bbox.y0) <= 28) {
+          const third = words[i + 2];
+          if (!(third && /^days?$/i.test(third.text.trim()) && Math.abs(third.bbox.y0 - words[i].bbox.y0) <= 28)) {
+            srvAnchor = { x0: words[i].bbox.x0, y1: words[i].bbox.y1 };
+            break;
+          }
+        }
+      }
+      const emojiAnchor = findPhrase([/^emoji$/i, /^(sent|used)$/i]);
+      const favEmojiAnchor = findPhrase([/^fav/i, /^emoji$/i]);
+      const gameDaysAnchor = findPhrase([/^game$/i, /^days?$/i]);
+      const gameAnchor = findPhrase([/^most$/i, /^played$/i]);
+
+      return {
+        voiceMinutes: findNumberBelow(voiceAnchor),
+        messagesSent: findNumberBelow(msgAnchor),
+        topServerDays: findNumberBelow(srvDaysAnchor),
+        topServer: findTextBelow(srvAnchor) || 'Discord',
+        emojisSent: findNumberBelow(emojiAnchor),
+        favoriteEmoji: findTextBelow(favEmojiAnchor) || ':gm:',
+        gameDays: findNumberBelow(gameDaysAnchor),
+        mostPlayedGame: findTextBelow(gameAnchor) || '—',
+        source: 'browser-ocr'
+      };
+    }
+
+    function openConnectModal(autoMintAfter = false) {
+      const p = getProfile();
+      const isLive = state.profileId === 'live';
+      const isOAuth = Boolean(isLive && p.oauthVerified);
+      const oauthOnly = Boolean(state.oauthConfigured);
+
+      document.getElementById('modalTitle').textContent = 'Connect Discord';
+      const subEl = document.getElementById('modalSubtitle');
+      subEl.textContent = '';
+      subEl.classList.add('hidden');
+      document.getElementById('modalOverlay').classList.remove('hidden');
+
+      if (oauthOnly) {
+        document.getElementById('modalBody').innerHTML = isOAuth ? `
+          <div class="space-y-4">
+            <div class="rounded-lg border ${p.eligible ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-950/50'} px-3.5 py-3 flex items-center justify-between gap-3">
+              <div class="text-xs space-y-0.5">
+                <div class="font-bold ${p.eligible ? 'text-emerald-300' : 'text-rose-200'}">
+                  Verified via Discord · ${p.handle}
+                </div>
+                <div class="text-[11px] text-slate-300">
+                  Member since ${p.accountYear} (${p.ageDays ?? 0}d) · ${p.nitro ? 'Nitro Active' : 'Standard'} · ${p.eligible ? 'Eligible' : 'Ineligible (< 1 year)'}${p.snapshotLocked ? ` · Snapshot Locked (${String(p.firstVerifiedAt || '').slice(0, 10)})` : ''}
+                </div>
+              </div>
+              <button id="mLogoutBtn" type="button" class="px-2.5 py-1 rounded border border-slate-600 hover:border-rose-400 text-[11px] text-slate-200">
+                Disconnect
+              </button>
+            </div>
+            <button id="mCloseContinueBtn" type="button" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black uppercase tracking-wide transition">
+              ${autoMintAfter ? 'Continue to Mint' : 'Continue'}
+            </button>
+          </div>
+        ` : `
+          <div class="space-y-3.5">
+            <a href="/api/auth/discord" class="block w-full text-center py-3 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition">
+              Login with Discord
+            </a>
+            <div class="text-center text-[11px] text-slate-400">
+              Requires Discord account &ge; ${state.minAccountAgeDays || 365} days · 1 Free Mint per Discord
+            </div>
+          </div>
+        `;
+
+        document.getElementById('mLogoutBtn')?.addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method: 'POST' });
+          state.liveUser = null;
+          state.profileId = 'preview';
+          state.accountConfirmed = false;
+          state.minted = false;
+          state.lastMintRecord = null;
+          ensureValidLoadout();
+          render();
+          openConnectModal(autoMintAfter);
+        });
+        document.getElementById('mCloseContinueBtn')?.addEventListener('click', () => {
+          document.getElementById('modalOverlay').classList.add('hidden');
+          render();
+          if (autoMintAfter && p.eligible) void doMint();
+        });
+        return;
+      }
+
+      const initHandle = isLive ? p.handle : (state.profileId === 'tooNew' ? p.handle : '');
+      const initDiscordId = isLive ? p.discordId : (state.profileId === 'tooNew' ? p.discordId : '');
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Handle</label>
+              <input id="mHandle" type="text" value="${initHandle}" placeholder="@username" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none text-white"/>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-slate-300">Discord ID</label>
+                <span id="mIdStatus" class="text-[10px] font-bold"></span>
+              </div>
+              <input id="mDiscordId" type="text" value="${initDiscordId}" placeholder="18-digit User ID" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none text-white font-mono"/>
+            </div>
+          </div>
+
+          <div id="mApplyMsg" class="hidden rounded border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-200"></div>
+
+          <button id="mApplyBtn" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black uppercase tracking-wide transition">
+            ${autoMintAfter ? 'Continue to Mint' : 'Continue'}
+          </button>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+            <span>Requires Discord account &ge; ${state.minAccountAgeDays || 365} days</span>
+            <div class="flex items-center gap-2">
+              ${PROFILES.map(prof => `<button data-prof="${prof.id}" class="m-prof-btn hover:text-cyan-300 ${prof.id === state.profileId ? 'text-cyan-300 underline' : ''}">${prof.label}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const updateIdStatus = () => {
+        const val = (document.getElementById('mDiscordId').value || '').trim();
+        const badge = document.getElementById('mIdStatus');
+        const errBox = document.getElementById('mApplyMsg');
+        errBox.classList.add('hidden');
+        if (!val) { badge.textContent = ''; return; }
+        const chk = getSnowflakeEligibility(val);
+        if (chk.eligible) {
+          badge.className = 'text-[10px] font-bold text-emerald-400';
+          badge.textContent = `Eligible (${chk.ageDays}d)`;
+        } else {
+          badge.className = 'text-[10px] font-bold text-rose-400';
+          badge.textContent = chk.createdAt !== '—' ? `${chk.ageDays}d (< 1y)` : 'Invalid';
+        }
+      };
+      updateIdStatus();
+      document.getElementById('mDiscordId').addEventListener('input', updateIdStatus);
+
+      document.querySelectorAll('.m-prof-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.profileId = btn.dataset.prof;
+          state.accountConfirmed = (btn.dataset.prof !== 'preview');
+          state.minted = false;
+          state.lastMintRecord = null;
+          state.mintStatusMsg = '';
+          state.previewLockedId = null;
+          ensureValidLoadout();
+          document.getElementById('modalOverlay').classList.add('hidden');
+          render();
+          if (autoMintAfter && btn.dataset.prof !== 'tooNew') void doMint();
+        });
+      });
+
+      document.getElementById('mApplyBtn').addEventListener('click', async () => {
+        const rawHandle = (document.getElementById('mHandle').value || '').trim();
+        const discordId = (document.getElementById('mDiscordId').value || '').trim();
+        const msgEl = document.getElementById('mApplyMsg');
+        if (!rawHandle || !discordId) {
+          msgEl.textContent = 'Enter your Discord handle and User ID.';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+        const handle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
+        const check = getSnowflakeEligibility(discordId);
+        if (!check.eligible) {
+          msgEl.textContent = check.reason;
+          msgEl.classList.remove('hidden');
+          return;
+        }
+        const payload = {
+          discordId,
+          voiceMinutes: 0, voicePct: 100, messagesSent: 0, msgPct: 100,
+          topServer: 'Discord', topServerDays: 0, serverPct: 100,
+          emojisSent: 0, emojiPct: 100, favoriteEmoji: '—',
+          gamesPlayed: 0, gamesPct: 100, mostPlayedGame: '—',
+          gameDays: 0, gameDaysPct: 100, source: 'starter-profile'
+        };
+        const res = await fetch('/api/import-recap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          msgEl.textContent = data.error || 'Could not verify Discord account.';
+          msgEl.classList.remove('hidden');
+          return;
+        }
+        state.liveUser = {
+          ...payload,
+          id: 'live',
+          label: handle,
+          handle,
+          discordId,
+          oauthVerified: Boolean(state.liveUser?.oauthVerified),
+          nitro: Boolean(state.liveUser?.nitro),
+          createdAt: check.createdAt,
+          ageDays: check.ageDays,
+          eligible: true,
+          hasRecapImport: false,
+          topServers: [{ name: 'Discord', voice: 0, msgs: 0, badge: 'DC' }],
+          topEmojis: [],
+          topGames: [],
+          squad: []
+        };
+        state.profileId = 'live';
+        state.accountConfirmed = true;
+        state.minted = false;
+        state.lastMintRecord = null;
+        state.mintStatusMsg = '';
+        ensureValidLoadout();
+        document.getElementById('modalOverlay').classList.add('hidden');
+        render();
+        if (autoMintAfter) void doMint();
+      });
+    }
+
+    async function openWalletModal(autoMintAfter = false) {
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = 'Connect Wallet';
+      const subEl = document.getElementById('modalSubtitle');
+      subEl.textContent = state.web3?.contractAddress
+        ? `${state.web3.chainName} · ${shortAddr(state.web3.contractAddress)}`
+        : 'MetaMask, Rabby, Phantom, OKX, Coinbase';
+      subEl.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      const bodyEl = document.getElementById('modalBody');
+      bodyEl.innerHTML = `<div class="p-4 text-center text-cyan-300">Detecting wallets...</div>`;
+
+      const found = await discoverProviders(350);
+      const isLocalPreview = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !state.web3?.contractAddress;
+
+      bodyEl.innerHTML = `
+        ${state.walletAddress ? `
+          <div class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-emerald-200">${state.walletName} connected</div>
+              <div class="font-mono text-slate-300 text-[11px]">${shortAddr(state.walletAddress)} · Chain ${state.walletChainId}</div>
+            </div>
+            <button id="btnModalDisconnectWallet" class="px-3 py-1 rounded border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 font-bold">Disconnect</button>
+          </div>
+        ` : ''}
+        <div class="space-y-2">
+          ${found.length ? found.map((w, idx) => `
+            <button data-widx="${idx}" class="w-pick-btn w-full flex items-center justify-between p-3 rounded-lg border border-slate-700 hover:border-cyan-400 bg-slate-950/80 hover:bg-slate-900 transition text-left">
+              <div class="flex items-center gap-3">
+                ${w.info.icon ? `<img src="${w.info.icon}" alt="" class="w-6 h-6 rounded" />` : `<div class="w-6 h-6 rounded bg-cyan-500/20 border border-cyan-400/40"></div>`}
+                <div>
+                  <div class="font-bold text-white">${w.info.name}</div>
+                  <div class="text-[11px] text-slate-400">${w.info.legacy ? 'Injected Provider' : 'EIP-6963'}</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-cyan-500/15 text-cyan-300 font-bold">Connect</span>
+            </button>
+          `).join('') : `
+            <div class="p-4 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-200 space-y-1">
+              <div class="font-bold">No wallet extension detected.</div>
+              <p class="text-slate-300">Install or unlock MetaMask, Rabby, Phantom, or OKX Wallet to continue.</p>
+            </div>
+          `}
+        </div>
+        ${isLocalPreview ? `
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-slate-500">Local mode:</span>
+            <button id="btnDemoLocalWallet" class="px-2.5 py-1 rounded border border-slate-700 hover:border-slate-500 text-slate-300">Use Local Test Wallet</button>
+          </div>
+        ` : ''}
+        <div id="walletModalErr" class="hidden text-rose-300 font-semibold"></div>
+      `;
+
+      document.getElementById('btnModalDisconnectWallet')?.addEventListener('click', () => {
+        state.walletAddress = '';
+        state.walletName = '';
+        state.walletChainId = 0;
+        state.walletProvider = null;
+        overlay.classList.add('hidden');
+        render();
+      });
+
+      document.getElementById('btnDemoLocalWallet')?.addEventListener('click', () => {
+        state.walletAddress = '0x7a3b0000000000000000000000000000000009f2';
+        state.walletName = 'Local Test Wallet';
+        state.walletChainId = 31337;
+        state.walletProvider = null;
+        overlay.classList.add('hidden');
+        render();
+        void syncWalletOnchain(state.walletAddress, false).then(() => { if (autoMintAfter) void doMint(); });
+      });
+
+      bodyEl.querySelectorAll('.w-pick-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const item = found[Number(btn.dataset.widx)];
+          const errEl = document.getElementById('walletModalErr');
+          try {
+            const accounts = await item.provider.request({ method: 'eth_requestAccounts' });
+            const addr = normalizeAccount(accounts?.[0]);
+            if (!addr) throw new Error('No wallet account returned.');
+            const cid = parseChainId(await item.provider.request({ method: 'eth_chainId' }));
+            state.walletProvider = item.provider;
+            state.walletAddress = addr;
+            state.walletName = item.info.name;
+            state.walletChainId = cid;
+            if (typeof item.provider.on === 'function') {
+              item.provider.on('accountsChanged', (accs) => {
+                state.walletAddress = normalizeAccount(accs?.[0]) || '';
+                state.onchain = null;
+                state.manualBgPicked = false;
+                render();
+                if (state.walletAddress) void syncWalletOnchain(state.walletAddress, false);
+              });
+              item.provider.on('chainChanged', (hex) => {
+                state.walletChainId = parseChainId(hex);
+                render();
+              });
+            }
+            overlay.classList.add('hidden');
+            render();
+            await syncWalletOnchain(addr, false);
+            if (autoMintAfter) void doMint();
+          } catch (e) {
+            errEl.textContent = parseWeb3Error(e);
+            errEl.classList.remove('hidden');
+          }
+        });
+      });
+    }
+
+    async function syncWalletOnchain(address, refresh = false) {
+      if (!/^0x[0-9a-fA-F]{40}$/.test(String(address || ''))) return null;
+      state.onchainLoading = true;
+      render();
+      try {
+        const res = await fetch(`/api/onchain-profile?address=${encodeURIComponent(address)}${refresh ? '&refresh=1' : ''}`);
+        const data = await res.json();
+        if (res.ok && data.ok && data.onchain) {
+          const oc = data.onchain;
+          // If Cloudflare Worker shared IP was throttled on Routescan indexer, enrich directly via browser CORS!
+          if ((oc.nftCount || 0) === 0 || (oc.erc20Count || 0) === 0) {
+            try {
+              const lower = address.toLowerCase();
+              const [r721, r1155, r20] = await Promise.all([
+                fetch(`https://api.routescan.io/v2/network/mainnet/evm/all/address/${lower}/erc721-holdings?limit=25&count=true`).then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch(`https://api.routescan.io/v2/network/mainnet/evm/all/address/${lower}/erc1155-holdings?limit=15&count=true`).then(r => r.ok ? r.json() : null).catch(() => null),
+                fetch(`https://api.routescan.io/v2/network/mainnet/evm/all/address/${lower}/erc20-holdings?limit=25&count=true`).then(r => r.ok ? r.json() : null).catch(() => null)
+              ]);
+              const c721 = Number(r721?.count ?? r721?.items?.length ?? 0);
+              const c1155 = Number(r1155?.count ?? r1155?.items?.length ?? 0);
+              if (c721 + c1155 > (oc.nftCount || 0)) oc.nftCount = c721 + c1155;
+              const c20 = Number(r20?.count ?? r20?.items?.length ?? 0);
+              if (c20 > (oc.erc20Count || 0)) oc.erc20Count = c20;
+              if (Array.isArray(r721?.items) && r721.items.length && (!oc.topCollections || !oc.topCollections.length)) {
+                oc.topCollections = [...new Set(r721.items.map(x => x?.collectionName).filter(Boolean))].slice(0, 4);
+              }
+            } catch {}
+          }
+          state.onchain = oc;
+          if (!state.manualBgPicked && oc.topChain && BACKGROUNDS.some(b => b.id === oc.topChain)) {
+            state.equipped.bg = oc.topChain;
+          }
+          ensureValidLoadout();
+          return oc;
+        }
+      } catch {}
+      finally {
+        state.onchainLoading = false;
+        render();
+      }
+      return null;
+    }
+
+    function openDisclaimerModal() {
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = 'Disclaimer & Rules';
+      const subEl = document.getElementById('modalSubtitle');
+      subEl.textContent = 'Discord Yappers 2026 — Unofficial Community Project';
+      subEl.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+      document.getElementById('modalBody').innerHTML = `
+        <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+          <div class="rounded-lg border border-amber-400/40 bg-amber-500/10 p-3 text-amber-200 space-y-1">
+            <div class="font-black uppercase tracking-wide">Unofficial Community Free Mint</div>
+            <p>This app is an independent community collectible inspired by Discord Checkpoint 2026 &amp; OpenSea Wrapped. It is <strong>not affiliated with, endorsed by, or sponsored by Discord Inc. or OpenSea</strong>.</p>
+          </div>
+          <ul class="space-y-2 rounded-lg border border-slate-800 bg-slate-950/75 p-3">
+            <li><strong class="text-white">1. Strict 1-Year Account Gate:</strong> Only Discord accounts aged &ge; ${state.minAccountAgeDays || 365} days are eligible to mint.</li>
+            <li><strong class="text-white">2. First-Verification Snapshot Lock:</strong> Your Discord stats tier is permanently locked on your first OAuth2 check. Disconnecting, clearing cache, or joining servers later does not elevate your snapshot.</li>
+            <li><strong class="text-white">3. OpenSea + Multi-Chain Weighted Score:</strong> On-chain NFTs, OpenSea events, top active network (auto-matched to your Background), and Web3 followers account for the majority of your Score, while Discord unlocks rare outfit &amp; badge perks.</li>
+            <li><strong class="text-white">4. Zero Mint Fee (0.00 ETH):</strong> Community free mint — no paid mint price, strictly 1 mint per Discord &amp; wallet. Discord login required. Network fees apply when minting opens.</li>
+          </ul>
+          <button id="btnDiscAcceptClose" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black uppercase tracking-wide transition">Got It &amp; Close</button>
+        </div>
+      `;
+      document.getElementById('btnDiscAcceptClose')?.addEventListener('click', () => {
+        overlay.classList.add('hidden');
+      });
+    }
+
+    async function openMintWizardModal(requestedStep = null) {
+      const p = getProfile();
+      const acct = getSnowflakeEligibility(p.discordId);
+      const isDiscordReady = Boolean((state.oauthConfigured ? state.liveUser?.oauthVerified : (state.accountConfirmed || state.profileId !== 'preview')) && acct.eligible);
+      const autoStep = !isDiscordReady ? 1 : (!state.disclaimerAccepted ? 2 : 3);
+      let step = requestedStep ? Math.max(1, Math.min(3, Number(requestedStep))) : autoStep;
+      if (step > 1 && !isDiscordReady) step = 1;
+      if (step === 3 && !state.disclaimerAccepted) step = 2;
+
+      const overlay = document.getElementById('modalOverlay');
+      document.getElementById('modalTitle').textContent = `Free Mint Wizard — Step ${step} of 3`;
+      const subEl = document.getElementById('modalSubtitle');
+      subEl.textContent = '1. Verify Discord · 2. Review Score & Disclaimer · 3. Wallet & Mint';
+      subEl.classList.remove('hidden');
+      overlay.classList.remove('hidden');
+
+      const oc = p.onchain || {};
+      const rar = computeCharacterRarity(state.equipped, p);
+      const stepperHtml = `
+        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+          <button data-ws="1" class="wiz-tab py-1.5 px-2 rounded border text-center transition ${step === 1 ? 'border-cyan-400 bg-cyan-500/20 text-white' : isDiscordReady ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 text-slate-400'}">1. Discord</button>
+          <button data-ws="2" class="wiz-tab py-1.5 px-2 rounded border text-center transition ${step === 2 ? 'border-cyan-400 bg-cyan-500/20 text-white' : state.disclaimerAccepted ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 text-slate-400'}">2. Disclaimer</button>
+          <button data-ws="3" class="wiz-tab py-1.5 px-2 rounded border text-center transition ${step === 3 ? 'border-emerald-400 bg-emerald-500/20 text-white' : state.minted ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 text-slate-400'}">3. Free Mint</button>
+        </div>
+      `;
+
+      const bodyEl = document.getElementById('modalBody');
+      if (step === 1) {
+        const isOAuth = Boolean(state.profileId === 'live' && p.oauthVerified);
+        bodyEl.innerHTML = `
+          <div class="space-y-4">
+            ${stepperHtml}
+            <div class="rounded-lg border ${isDiscordReady ? 'border-emerald-500/45 bg-emerald-500/10' : 'border-slate-700 bg-slate-950/75'} p-3.5 space-y-2 text-xs">
+              ${isDiscordReady ? `
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-bold text-emerald-300">Verified: ${p.handle}</div>
+                    <div class="text-slate-300">Created ${acct.createdAt} (${acct.ageDays}d) · ${p.guildsCount || 0} guilds · ${p.nitro ? 'Nitro VIP' : 'Standard'}</div>
+                    ${p.snapshotLocked ? `<div class="text-[10px] font-mono text-emerald-300/80">1st-Verification Snapshot Locked</div>` : ''}
+                  </div>
+                  ${isOAuth ? `<button id="wizDisconnectDc" class="px-2 py-1 rounded border border-slate-600 hover:border-rose-400 text-[11px] text-slate-300">Switch</button>` : ''}
+                </div>
+              ` : `
+                <div class="font-bold text-white">Connect your Discord Account (&ge; ${state.minAccountAgeDays || 365} days)</div>
+                <p class="text-slate-400">Your account creation age, server count, verified badges, and Nitro status are fetched read-only and permanently locked on first check.</p>
+                ${isOAuth && !acct.eligible ? `<div class="text-rose-300 font-semibold">${acct.reason}</div>` : ''}
+                ${state.oauthConfigured ? `
+                  <a href="/api/auth/discord" class="block w-full text-center py-2.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition">Authorize with Discord</a>
+                ` : `
+                  <button id="wizDemoConfirm" class="w-full py-2.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition">Confirm Preview Account (${p.handle})</button>
+                `}
+              `}
+            </div>
+            ${isDiscordReady ? `<button id="wizNext2" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black uppercase tracking-wide transition">Next: Step 2 (Score &amp; Disclaimer) &rarr;</button>` : ''}
+          </div>
+        `;
+        document.getElementById('wizDisconnectDc')?.addEventListener('click', async () => {
+          await fetch('/api/auth/logout', { method: 'POST' });
+          state.liveUser = null; state.profileId = 'preview'; state.accountConfirmed = false;
+          ensureValidLoadout(); render(); openMintWizardModal(1);
+        });
+        document.getElementById('wizDemoConfirm')?.addEventListener('click', () => {
+          state.accountConfirmed = true; render(); openMintWizardModal(2);
+        });
+        document.getElementById('wizNext2')?.addEventListener('click', () => openMintWizardModal(2));
+      } else if (step === 2) {
+        bodyEl.innerHTML = `
+          <div class="space-y-4">
+            ${stepperHtml}
+            <div class="flex items-center gap-3.5 rounded-lg border border-slate-700 bg-slate-950/75 p-3">
+              <div class="shrink-0">${renderCharacterHTML('w-20 h-20', false, true)}</div>
+              <div class="text-xs space-y-1 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-white">${p.handle}</span>
+                  <span class="px-1.5 py-0.5 text-[10px] font-black ${rar.cls}">${rar.rank} · ${rar.label}</span>
+                </div>
+                <div class="text-slate-300 font-mono">Score: ${rar.score} pts (OS ${rar.openseaScore} + Discord ${rar.discordScore})</div>
+                <div class="text-[11px] text-sky-300">BG: ${state.equipped.bg} · Outfit: ${state.equipped.outfits} · Hat: ${state.equipped.headwear}</div>
+              </div>
+            </div>
+            <div class="rounded-lg border border-amber-400/35 bg-amber-500/10 p-3 text-[11px] text-slate-200 space-y-1.5 leading-relaxed">
+              <div class="font-black text-amber-200 uppercase">Mandatory Unofficial Mint Disclaimer</div>
+              <p>1. Unofficial community mint inspired by Discord Checkpoint 2026 &amp; OpenSea Wrapped — <strong>not affiliated with Discord Inc. or OpenSea</strong>.</p>
+              <p>2. Price is strictly <strong>0.00 ETH Free Mint</strong>, 1 per Discord account &amp; wallet. Discord tiers remain locked from your 1st verification snapshot.</p>
+            </div>
+            <label class="flex items-start gap-2.5 text-xs text-slate-200 cursor-pointer select-none">
+              <input id="wizDisclaimerChk" type="checkbox" ${state.disclaimerAccepted ? 'checked' : ''} class="mt-0.5 accent-emerald-400 w-4 h-4 rounded" />
+              <span>I have read and accept the disclaimer, snapshot lock rules, and unofficial community terms.</span>
+            </label>
+            <div class="flex items-center gap-2">
+              <button id="wizBack1" class="px-4 py-2.5 rounded-lg border border-slate-700 text-slate-300 font-bold text-xs">Back</button>
+              <button id="wizNext3" ${state.disclaimerAccepted ? '' : 'disabled'} class="flex-1 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 font-black uppercase tracking-wide text-xs transition">Continue to Step 3 (Wallet &amp; Mint) &rarr;</button>
+            </div>
+          </div>
+        `;
+        const chk = document.getElementById('wizDisclaimerChk');
+        const next3 = document.getElementById('wizNext3');
+        chk?.addEventListener('change', () => {
+          state.disclaimerAccepted = Boolean(chk.checked);
+          next3.disabled = !state.disclaimerAccepted;
+          render();
+        });
+        document.getElementById('wizBack1')?.addEventListener('click', () => openMintWizardModal(1));
+        next3?.addEventListener('click', () => { if (state.disclaimerAccepted) void openMintWizardModal(3); });
+      } else {
+        const found = await discoverProviders(250);
+        const isLocalPreview = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !state.web3?.contractAddress;
+        bodyEl.innerHTML = `
+          <div class="space-y-4">
+            ${stepperHtml}
+            ${state.walletAddress ? `
+              <div class="rounded-lg border border-emerald-500/45 bg-emerald-500/10 p-3 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-emerald-300">${state.walletName} · ${shortAddr(state.walletAddress)}</span>
+                  <button id="wizChangeWallet" class="text-[11px] text-slate-300 hover:text-white underline">Disconnect</button>
+                </div>
+                <div class="text-[11px] font-mono text-sky-300">
+                  ${state.onchainLoading ? 'Pulling OpenSea, Multi-chain RPCs & Followers...' : `Top Network: ${oc.topChainName || 'Ethereum'} · ${oc.nftCount || 0} NFTs · ${oc.totalFollowers || 0} Followers · ${rar.score} Score`}
+                </div>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-950/75 p-3 text-[11px] text-slate-300">
+                ${state.web3?.contractAddress
+                  ? `Contract live on <strong>${state.web3.chainName}</strong> · Mint Price: <strong class="text-emerald-300">0.00 ETH</strong> (+ gas).`
+                  : `Pre-deploy voucher mode (Ethereum Mainnet contract pending). Generates verified off-chain receipt, metadata JSON &amp; 800&times;800 NFT image.`}
+              </div>
+              <button id="wizConfirmMintBtn" ${state.mintBusy ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wide transition">
+                ${state.minted ? `View Minted NFT #${state.lastMintRecord?.tokenId || 1}` : (state.web3?.contractAddress ? 'Confirm Free Mint (0.00 ETH)' : 'Mint not open')}
+              </button>
+            ` : `
+              <div class="space-y-2 text-xs">
+                <div class="font-bold text-white">Connect Web3 Wallet (Pulls OpenSea &amp; Top Network BG)</div>
+                ${found.length ? found.map((w, idx) => `
+                  <button data-widx="${idx}" class="wiz-w-pick w-full flex items-center justify-between p-2.5 rounded-lg border border-slate-700 hover:border-cyan-400 bg-slate-950/80 text-left">
+                    <span class="font-bold text-white">${w.info.name}</span>
+                    <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Connect</span>
+                  </button>
+                `).join('') : `<div class="p-3 rounded border border-amber-500/40 bg-amber-500/10 text-amber-200">No browser wallet extension found. Unlock MetaMask, Rabby, or Phantom.</div>`}
+                ${isLocalPreview ? `<button id="wizLocalWalletBtn" class="w-full py-2 rounded border border-slate-700 text-slate-300 hover:border-slate-500">Use Local Test Wallet (0x7a3b...09f2)</button>` : ''}
+              </div>
+            `}
+            <div id="wizErrMsg" class="hidden text-xs text-rose-300 font-semibold"></div>
+          </div>
+        `;
+        document.getElementById('wizChangeWallet')?.addEventListener('click', () => {
+          state.walletAddress = ''; state.walletName = ''; state.walletProvider = null; state.onchain = null;
+          render(); void openMintWizardModal(3);
+        });
+        document.getElementById('wizLocalWalletBtn')?.addEventListener('click', async () => {
+          state.walletAddress = '0x7a3b0000000000000000000000000000000009f2';
+          state.walletName = 'Local Test Wallet'; state.walletChainId = 31337; state.walletProvider = null;
+          await syncWalletOnchain(state.walletAddress, false);
+          void openMintWizardModal(3);
+        });
+        bodyEl.querySelectorAll('.wiz-w-pick').forEach(b => {
+          b.addEventListener('click', async () => {
+            const item = found[Number(b.dataset.widx)];
+            const errEl = document.getElementById('wizErrMsg');
+            try {
+              const accs = await item.provider.request({ method: 'eth_requestAccounts' });
+              const addr = normalizeAccount(accs?.[0]);
+              if (!addr) throw new Error('No wallet returned.');
+              state.walletProvider = item.provider; state.walletAddress = addr; state.walletName = item.info.name;
+              state.walletChainId = parseChainId(await item.provider.request({ method: 'eth_chainId' }));
+              await syncWalletOnchain(addr, false);
+              void openMintWizardModal(3);
+            } catch (e) { errEl.textContent = parseWeb3Error(e); errEl.classList.remove('hidden'); }
+          });
+        });
+        document.getElementById('wizConfirmMintBtn')?.addEventListener('click', async () => {
+          if (state.minted && state.lastMintRecord) { openMintReceiptModal(); return; }
+          overlay.classList.add('hidden');
+          await doMint();
+          if (state.minted && state.lastMintRecord) openMintReceiptModal();
+        });
+      }
+
+      bodyEl.querySelectorAll('.wiz-tab').forEach(t => {
+        t.addEventListener('click', () => {
+          const target = Number(t.dataset.ws);
+          if (target <= step || (target === 2 && isDiscordReady) || (target === 3 && isDiscordReady && state.disclaimerAccepted)) {
+            void openMintWizardModal(target);
+          }
+        });
+      });
+    }
+
+    function receiptKey(id) {
+      return ['yapper-receipt',state.web3.chainId,state.web3.contractAddress,id].join(':');
+    }
+    async function recoverMint(id) {
+      const key = receiptKey(id);
+      const pending = JSON.parse(localStorage.getItem(key) || 'null');
+      if (!pending?.txHash || state.minted) return false;
+      const result = await fetch('/api/mint',{method:'POST',headers:{'Content-Type':'application/json'},body: JSON.stringify({...pending,imageBase64:await renderNftSquareDataUrl(pending.equipped)})});
+      const data = await result.json();
+      if (data.ok && data.mint) {
+        state.minted=true;
+        state.lastMintRecord=data.mint;
+        localStorage.removeItem(key);
+        state.mintStatusMsg='';
+      } else if (data.reverted) {
+        localStorage.removeItem(key);
+        state.mintStatusMsg='Transaction reverted. You can try again.';
+      } else state.mintStatusMsg='Receipt pending. Reload to check again.';
+      render();
+      return true;
+    }
+    async function doMint() {
+      if (state.mintBusy || !state.web3?.mintReady) return;
+      const p = getProfile();
+      if (state.oauthConfigured ? !state.liveUser?.oauthVerified : (!state.accountConfirmed && state.profileId === 'preview')) {
+        void openMintWizardModal(1);
+        return;
+      }
+      const acct = getSnowflakeEligibility(p.discordId);
+      if (!acct.eligible) {
+        state.mintStatusMsg = `Error: ${acct.reason}`;
+        render();
+        return;
+      }
+      if (!state.disclaimerAccepted) {
+        void openMintWizardModal(2);
+        return;
+      }
+      if (!state.walletAddress || !state.walletProvider) {
+        void openMintWizardModal(3);
+        return;
+      }
+      state.mintBusy = true;
+      state.mintStatusMsg = 'Starting Free Mint...';
+      render();
+
+      try {
+        if (await recoverMint(p.discordId)) return;
+        const equipped = {...state.equipped};
+        const wallet = state.walletAddress;
+        const nftImg = await renderNftSquareDataUrl(equipped);
+        if (state.web3?.contractAddress && state.walletProvider) {
+          state.mintStatusMsg = 'Preparing mint voucher...';
+          render();
+          const prepRes = await fetch('/api/mint', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prepareVoucher: true, discordId: p.discordId, wallet, equipped, imageBase64: nftImg })
+          });
+          const prepData = await prepRes.json();
+          if (!prepRes.ok) throw new Error(prepData.error || 'Failed to prepare mint');
+          if (prepData.alreadyMinted && prepData.mint) {
+            state.minted = true;
+            state.lastMintRecord = prepData.mint;
+            state.mintStatusMsg = '';
+            return;
+          }
+          const tx = await executeOnchainFreeMint({
+            provider: state.walletProvider,
+            account: wallet,
+            voucher: prepData.voucher,
+            onSubmitted: txHash => localStorage.setItem(receiptKey(p.discordId),JSON.stringify({txHash,wallet,equipped})),
+            chainConfig: state.web3,
+            onStatus: (m) => { state.mintStatusMsg = m; render(); }
+          });
+          const confirmRes = await fetch('/api/mint', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              discordId: p.discordId, handle: p.handle, wallet,
+              txHash: tx.txHash, onchainTokenId: tx.tokenId,
+              equipped,
+              imageBase64: nftImg,
+              stats: { ageDays: p.ageDays || 0, accountYear: p.accountYear || 0, guildsCount: p.guildsCount || 0, connectionsCount: p.connectionsCount || 0, yapperTier: p.yapperTier || 'Yapper', nitro: Boolean(p.nitro) }
+            })
+          });
+          const cData = await confirmRes.json();
+          if (cData.ok && cData.mint) {
+            state.minted = true;
+            state.lastMintRecord = cData.mint;
+            localStorage.removeItem(receiptKey(p.discordId));
+            if (!cData.alreadyMinted) state.totalMints = (state.totalMints || 0) + 1;
+            state.mintStatusMsg = '';
+          } else throw new Error(cData.error || 'Receipt pending');
+        }
+      } catch (err) {
+        state.mintStatusMsg = `Error: ${parseWeb3Error(err)}`;
+      } finally {
+        state.mintBusy = false;
+        render();
+      }
+    }
+
+    async function renderNftSquareDataUrl(selection = state.equipped) {
+      const m = state.customAssets || {};
+      const { bg, base, colorway, expressions, outfits, headwear, shoes, wearable, aura } = selection;
+      const canvas = document.createElement('canvas');
+      canvas.width = 800; canvas.height = 800;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(0, 0, 800, 800);
+
+      const loadImg = (src) => new Promise((res) => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+      const bgIm = await loadImg(m.bg?.[bg]);
+      if (bgIm) {
+        ctx.drawImage(bgIm, 0, 0, 800, 800);
+      } else {
+        ctx.fillStyle = '#bfb2f3';
+        ctx.fillRect(0, 0, 800, 800);
+      }
+
+      const cwFilterMap = {
+        original: 'none',
+        shadow:   'brightness(0.76) hue-rotate(195deg) saturate(1.25)',
+        dusk:     'hue-rotate(255deg) saturate(1.35) brightness(0.95)',
+        wildwood: 'hue-rotate(95deg) saturate(1.2) brightness(0.90)',
+        winter:   'brightness(1.35) saturate(0.45) contrast(1.06)'
+      };
+      const baseSrc = m.base?.[base] || m.base?.iridescent;
+      const layerSpecs = [
+        [m.aura?.[aura], 'none'],
+        [m.wearable?.[wearable], 'none'],
+        [baseSrc, 'none'],
+        [m.outfits?.[outfits], cwFilterMap[colorway] || 'none'],
+        [m.shoes?.[shoes], 'none'],
+        [baseSrc, 'none', 0.608],
+        [m.expressions?.[expressions], 'none'],
+        [m.headwear?.[headwear], 'none']
+      ];
+      const loaded = await Promise.all(layerSpecs.map(([src]) => loadImg(src)));
+      ctx.save();
+      const grad = ctx.createRadialGradient(400, 718, 12, 400, 718, 145);
+      grad.addColorStop(0, 'rgba(9, 5, 18, 0.56)');
+      grad.addColorStop(1, 'rgba(9, 5, 18, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(400, 718, 145, 24, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      loaded.forEach((im, idx) => {
+        if (!im) return;
+        ctx.filter = layerSpecs[idx][1];
+        const cropRatio = layerSpecs[idx][2];
+        if (cropRatio) {
+          ctx.drawImage(im, 0, 0, im.width, Math.round(im.height * cropRatio), 60, 70, 680, Math.round(680 * cropRatio));
+        } else {
+          ctx.drawImage(im, 60, 70, 680, 680);
+        }
+      });
+      ctx.filter = 'none';
+      return canvas.toDataURL('image/png');
+    }
+
+    async function downloadCompositePNG() {
+      const p = getProfile();
+      const m = state.customAssets || {};
+      const oc = p.onchain || {};
+      const rar = computeCharacterRarity(state.equipped, p);
+      const { bg, base, colorway, expressions, outfits, headwear, shoes, wearable, aura } = state.equipped;
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 675;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#090512';
+      ctx.fillRect(0, 0, 1200, 675);
+
+      const loadImg = (src) => new Promise((res) => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+      const bgIm = await loadImg(m.bg?.[bg]);
+      if (bgIm) {
+        ctx.drawImage(bgIm, 140, 88, 360, 495);
+      } else {
+        ctx.fillStyle = '#bfb2f3';
+        ctx.fillRect(140, 88, 360, 495);
+      }
+
+      const cwFilterMap = {
+        original: 'none',
+        shadow:   'brightness(0.76) hue-rotate(195deg) saturate(1.25)',
+        dusk:     'hue-rotate(255deg) saturate(1.35) brightness(0.95)',
+        wildwood: 'hue-rotate(95deg) saturate(1.2) brightness(0.90)',
+        winter:   'brightness(1.35) saturate(0.45) contrast(1.06)'
+      };
+      const baseSrc = m.base?.[base] || m.base?.iridescent;
+      const layerSpecs = [
+        [m.aura?.[aura], 'none'],
+        [m.wearable?.[wearable], 'none'],
+        [baseSrc, 'none'],
+        [m.outfits?.[outfits], cwFilterMap[colorway] || 'none'],
+        [m.shoes?.[shoes], 'none'],
+        [baseSrc, 'none', 0.608],
+        [m.expressions?.[expressions], 'none'],
+        [m.headwear?.[headwear], 'none']
+      ];
+      const loaded = await Promise.all(layerSpecs.map(([src]) => loadImg(src)));
+      // Ground shadow under shoes
+      ctx.save();
+      const grad = ctx.createRadialGradient(320, 462, 6, 320, 462, 68);
+      grad.addColorStop(0, 'rgba(9, 5, 18, 0.55)');
+      grad.addColorStop(1, 'rgba(9, 5, 18, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.ellipse(320, 462, 68, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      loaded.forEach((im, idx) => {
+        if (!im) return;
+        ctx.filter = layerSpecs[idx][1];
+        const cropRatio = layerSpecs[idx][2];
+        if (cropRatio) {
+          ctx.drawImage(im, 0, 0, im.width, Math.round(im.height * cropRatio), 160, 165, 320, Math.round(320 * cropRatio));
+        } else {
+          ctx.drawImage(im, 160, 165, 320, 320);
+        }
+      });
+      ctx.filter = 'none';
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText(`CHECKPOINT + OPENSEA WRAPPED · ${p.handle}`, 565, 145);
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 42px sans-serif';
+      ctx.fillText(`${rar.rank} · ${rar.label} (${rar.score} pts)`, 565, 195);
+      const rows = [
+        ['Discord', `${p.handle} (${Number(p.ageDays || 0).toLocaleString('en-US')}d)`, 'Top Network', String(oc.topChainName || 'Ethereum')],
+        ['NFTs Held', String(oc.nftCount || 0), 'Web3 Followers', Number(oc.totalFollowers || 0).toLocaleString('en-US')],
+        ['OpenSea Score', `${rar.openseaScore} pts`, 'Discord Score', `${rar.discordScore} pts`],
+        ['Yapper Tier', p.yapperTier || 'Yapper', 'Nitro Status', p.nitro ? 'Nitro VIP' : 'Standard']
+      ];
+      rows.forEach((r, idx) => {
+        const y = 265 + idx * 82;
+        ctx.fillStyle = '#94a3b8'; ctx.font = '15px sans-serif';
+        ctx.fillText(r[0], 565, y); ctx.fillText(r[2], 870, y);
+        ctx.fillStyle = '#a78bfa'; ctx.font = 'bold 28px monospace';
+        ctx.fillText(r[1], 565, y + 34); ctx.fillText(r[3], 870, y + 34);
+      });
+      const a = document.createElement('a');
+      a.download = `discord-yapper-${p.handle.replace('@', '')}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
+
+    let sync3dSeq = 0;
+    let sync3dPromise = null;
+    async function sync3DStage() {
+      const seq = ++sync3dSeq;
+      const host = document.getElementById('stage3dCanvasHost');
+      if (state.viewMode !== '3d' || !host) {
+        if (state.stage3d && state.viewMode !== '3d') {
+          state.stage3d.dispose();
+          state.stage3d = null;
+        }
+        return;
+      }
+      if (sync3dPromise) await sync3dPromise.catch(() => {});
+      if (seq !== sync3dSeq) return;
+      const liveHost = document.getElementById('stage3dCanvasHost');
+      if (!liveHost || state.viewMode !== '3d') return;
+      sync3dPromise = (async () => {
+        try {
+          if (!state.stage3d) {
+            liveHost.innerHTML = '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-xs font-bold text-amber-300/90"><div class="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div><span>Loading model...</span></div>';
+          }
+          const mod = await import('/viewer3d.js?v=2026v9');
+          if (seq !== sync3dSeq || state.viewMode !== '3d') return;
+          if (!state.stage3d) {
+            state.stage3d = new mod.Yapper3DStage(liveHost);
+            await state.stage3d.init(state.customAssets?.models3d || {}, state.equipped);
+            if (seq === sync3dSeq && state.animMode === 'victory') state.stage3d.playClip(1);
+          } else {
+            state.stage3d.attachToContainer(liveHost);
+            await state.stage3d.applyEquipped(state.equipped);
+            state.stage3d.playClip(state.animMode === 'victory' ? 1 : 0);
+          }
+        } catch (err) {
+          const curHost = document.getElementById('stage3dCanvasHost');
+          if (curHost) curHost.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300 font-bold text-center px-4">3D Viewer error: ${err?.message || err}</div>`;
+        }
+      })();
+      await sync3dPromise;
+    }
+
+    function render() {
+      const p = getProfile();
+      const screen = SCREENS[state.screenIdx];
+
+      const badgeEl = document.getElementById('topUserBadge');
+      if (state.accountConfirmed || state.profileId !== 'preview') {
+        badgeEl.textContent = p.handle;
+      } else {
+        badgeEl.textContent = '1. Connect Discord';
+      }
+      const wBadge = document.getElementById('topWalletBadge');
+      const wDot = document.getElementById('walletDot');
+      if (wBadge && wDot) {
+        wBadge.textContent = state.walletAddress ? shortAddr(state.walletAddress) : 'Connect Wallet';
+        wDot.className = `w-2 h-2 rounded-full ${state.walletAddress ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`;
+      }
+
+      // Fundo + vinheta
+      const bg = document.getElementById('stageBackdrop');
+      const vig = document.getElementById('stageVignette');
+      if (screen.kind === 'intro') {
+        bg.className = 'fixed inset-0 z-0 cyan-dot-bg transition-all duration-300';
+        vig.className = 'fixed inset-0 z-0 pointer-events-none';
+      } else if (screen.kind === 'summary') {
+        bg.className = 'fixed inset-0 z-0 purple-dot-bg transition-all duration-300';
+        vig.className = 'fixed inset-0 z-0 pointer-events-none';
+      } else {
+        bg.className = 'fixed inset-0 z-0 lab-room-bg transition-all duration-300';
+        vig.className = 'fixed inset-0 z-0 pointer-events-none bg-gradient-to-r from-[#040a10]/85 via-[#040a10]/25 to-transparent';
+      }
+
+      const stage = document.getElementById('mainStage');
+      if (screen.kind === 'intro') {
+        stage.innerHTML = renderIntroContent(screen, p);
+        document.getElementById('btnOsSyncWallet')?.addEventListener('click', () => openWalletModal(false));
+        document.getElementById('btnOsRefresh')?.addEventListener('click', () => { if (state.walletAddress) void syncWalletOnchain(state.walletAddress, true); });
+        stage.querySelectorAll('.count-num').forEach(el => {
+          const target = Number(el.dataset.count || 0);
+          if (!target) return;
+          const start = performance.now();
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / 700);
+            const eased = 1 - Math.pow(1 - t, 3);
+            el.textContent = Math.round(target * eased).toLocaleString('en-US');
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      } else if (screen.kind === 'summary') {
+        stage.innerHTML = renderSummaryStage(p);
+        document.getElementById('btnSummaryConnectWallet')?.addEventListener('click', () => openWalletModal(false));
+        document.getElementById('btnSummaryMint').addEventListener('click', () => {
+          if (state.minted && state.lastMintRecord) openMintReceiptModal();
+          else if (!state.disclaimerAccepted || !state.walletAddress) void openMintWizardModal();
+          else void doMint();
+        });
+        document.getElementById('btnSummarySharePng').addEventListener('click', downloadCompositePNG);
+      } else {
+        stage.innerHTML = renderLabStage(screen, p);
+        state.justEquipped = false;
+
+        document.querySelectorAll('.fin-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.finalizeTab = btn.dataset.fintab;
+            state.previewLockedId = null;
+            render();
+          });
+        });
+
+        const currentKey = screen.kind === 'finalize' ? state.finalizeTab : screen.layerKey;
+        const map = { bg: BACKGROUNDS, base: BASES, colorway: COLORWAYS, outfits: OUTFITS, headwear: HEADWEARS, shoes: SHOES, wearable: WEARABLES, aura: AURAS, expressions: EXPRESSIONS };
+        const items = screen.kind === 'finalize' ? map[currentKey] : screen.items;
+
+        document.querySelectorAll('.trait-tile').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clicked = items.find(i => i.id === btn.dataset.trait);
+            if (!clicked) return;
+            if (clicked.check(p)) {
+              state.equipped[currentKey] = clicked.id;
+              if (currentKey === 'bg') state.manualBgPicked = true;
+              state.previewLockedId = null;
+              state.justEquipped = true;
+            } else {
+              state.previewLockedId = clicked.id;
+            }
+            render();
+          });
+        });
+      }
+
+      document.querySelectorAll('.btn-view-mode').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const next = btn.dataset.vmode;
+          if (state.viewMode === next) return;
+          state.viewMode = next;
+          if (next !== '3d' && state.stage3d) {
+            state.stage3d.dispose();
+            state.stage3d = null;
+          }
+          render();
+        });
+      });
+
+      document.querySelectorAll('.btn-anim-3d').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.anim3d || 0);
+          state.animMode = idx === 1 ? 'victory' : 'idle';
+          state.stage3d?.playClip(idx);
+          document.querySelectorAll('.btn-anim-3d').forEach(b => {
+            const bIdx = Number(b.dataset.anim3d || 0);
+            b.className = bIdx === 1
+              ? `btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'victory' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'}`
+              : `btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'idle' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}`;
+          });
+        });
+      });
+
+      void sync3DStage();
+
+      // Rodapé: 10 grupos (Discord Checkpoint + OpenSea 2026 Wrapped + Status + Finalize + Summary)
+      const dots = document.getElementById('bottomProgressDots');
+      const groupTargets = [1, 3, 6, 8, 10, 12, 14, 15, 16, 17];
+      const labels = ['Age', 'Servers', 'Admin', 'Links', 'Gaming', 'Legacy', 'OpenSea', 'Status', 'Finalize', 'Summary'];
+      dots.innerHTML = groupTargets.map((targetIdx, gIdx) => {
+        const active = screen.group === gIdx;
+        return `<button data-target="${targetIdx}" title="${labels[gIdx]}" class="prog-dot transition ${
+          active ? 'w-4 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)]' : 'w-2 h-2 rounded-full bg-cyan-300/35 hover:bg-cyan-300/70'
+        }"></button>`;
+      }).join('');
+      dots.querySelectorAll('.prog-dot').forEach(b => {
+        b.addEventListener('click', () => { state.screenIdx = Number(b.dataset.target); state.previewLockedId = null; render(); });
+      });
+
+      document.getElementById('btnReplay').classList.toggle('hidden', screen.kind !== 'summary');
+      const nextBtn = document.getElementById('btnNextScreen');
+      if (screen.kind === 'finalize') nextBtn.textContent = 'SAVE →';
+      else if (screen.kind === 'summary') nextBtn.textContent = 'SHARE';
+      else nextBtn.textContent = '→';
+    }
+
+    document.getElementById('btnPrevScreen').addEventListener('click', () => {
+      state.screenIdx = (state.screenIdx - 1 + SCREENS.length) % SCREENS.length;
+      state.previewLockedId = null;
+      render();
+    });
+    document.getElementById('btnNextScreen').addEventListener('click', () => {
+      if (SCREENS[state.screenIdx].kind === 'summary') { downloadCompositePNG(); return; }
+      state.screenIdx = (state.screenIdx + 1) % SCREENS.length;
+      state.previewLockedId = null;
+      render();
+    });
+    document.getElementById('btnReplay').addEventListener('click', () => { state.screenIdx = 0; render(); });
+    document.getElementById('btnConnectWallet').addEventListener('click', () => openWalletModal(false));
+    document.getElementById('btnOpenConnectModal').addEventListener('click', () => openConnectModal(false));
+    document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('modalOverlay').classList.add('hidden'));
+
+    const musicLabel = document.getElementById('musicStatusText');
+    const syncMusicLabel = () => {
+      if (musicLabel) musicLabel.textContent = siteMusic.muted ? '♪ Music Off' : '♫ Music On';
+    };
+    syncMusicLabel();
+    const unlockMusicOnce = () => {
+      void siteMusic.start();
+      window.removeEventListener('pointerdown', unlockMusicOnce);
+      window.removeEventListener('keydown', unlockMusicOnce);
+    };
+    window.addEventListener('pointerdown', unlockMusicOnce, { passive: true });
+    window.addEventListener('keydown', unlockMusicOnce, { passive: true });
+    document.getElementById('btnToggleMusic')?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await siteMusic.toggle();
+      syncMusicLabel();
+    });
+
+    async function boot() {
+      try {
+        const [sesRes, manRes] = await Promise.all([fetch('/api/session',{signal:AbortSignal.timeout(8000)}).catch(()=>({ok:false})), fetch('/assets/catalog-2026v8.json').then(r => r.ok ? r : fetch('/api/assets-manifest'))]);
+        if (manRes.ok) state.customAssets = (await manRes.json()).manifest || {};
+        if (!sesRes.ok) state.mintStatusMsg = 'Session unavailable. Reload before minting.';
+        if (sesRes.ok) {
+          const s = await sesRes.json();
+          state.oauthConfigured = Boolean(s.oauthConfigured);
+          state.guildGateRequired = Boolean(s.guildGateRequired);
+          state.ocrConfigured = Boolean(s.ocrConfigured);
+          state.minAccountAgeDays = Number(s.minAccountAgeDays ?? s.web3?.minAccountAgeDays ?? 365);
+          state.totalMints = Number(s.totalMints || 0);
+          state.web3 = s.web3 || null;
+          if (s.authenticated && s.user) {
+            const ageDays = Number(s.user.ageDays || 0);
+            const guildsCount = Number(s.user.guildsCount || 0);
+            const connsCount = Number(s.user.connectionsCount || 0);
+            const gamingCount = Number(s.user.gamingConnectionsCount || 0);
+            const yapperTier = (ageDays >= 2190 && guildsCount >= 50)
+              ? 'OG Legend'
+              : (ageDays >= 1460 && (guildsCount >= 30 || connsCount >= 2))
+                ? 'Senior Yapper'
+                : (ageDays >= 730)
+                  ? 'Veteran'
+                  : 'Verified Yapper';
+            state.liveUser = {
+              id: 'live', label: `${s.user.handle} (Real)`, handle: s.user.handle, discordId: s.user.discordId,
+              oauthVerified: true,
+              snapshotLocked: Boolean(s.user.snapshotLocked),
+              firstVerifiedAt: s.user.firstVerifiedAt || '',
+              accountYear: s.user.accountYear, createdAt: s.user.createdAt, ageDays, eligible: s.user.eligible,
+              nitro: Boolean(s.user.nitro), hasAvatar: s.user.hasAvatar !== false,
+              badges: Array.isArray(s.user.badges) ? s.user.badges : [],
+              hasBadge: Boolean(s.user.hasBadge),
+              ogBadgeBonus: Boolean(s.user.ogBadgeBonus),
+              clanTag: String(s.user.clanTag || ''),
+              hasDecoration: Boolean(s.user.hasDecoration),
+              guildsCount,
+              ownedGuildsCount: Number(s.user.ownedGuildsCount || 0),
+              adminGuildsCount: Number(s.user.adminGuildsCount || 0),
+              topServers: Array.isArray(s.user.topServers) && s.user.topServers.length
+                ? s.user.topServers
+                : [{ name: s.user.topServer || 'Discord', owner: false, badge: 'DC' }],
+              topServer: s.user.topServer || 'Discord',
+              connectionsCount: connsCount,
+              gamingConnectionsCount: gamingCount,
+              connections: Array.isArray(s.user.connections) ? s.user.connections : [],
+              topConnection: s.user.topConnection || 'Discord',
+              yapperTier
+            };
+            state.profileId = 'live';
+            state.accountConfirmed = true;
+            if (s.existingMint) { state.minted = true; state.lastMintRecord = s.existingMint; }
+          }
+        }
+      } catch {}
+      ensureValidLoadout();
+      render();
+      if (state.liveUser && state.web3?.mintReady && !state.minted) recoverMint(state.liveUser.discordId).catch(()=>{state.mintStatusMsg='Could not check receipt. Reload to retry.';});
+      const sp = new URLSearchParams(location.search);
+      if (sp.get('oauth') === '1') {
+        history.replaceState({}, '', '/');
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>

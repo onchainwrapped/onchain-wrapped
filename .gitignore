@@ -1,0 +1,11 @@
+.wrangler/
+.env*
+!.env.example
+artifacts/
+cache/
+data/
+node_modules/
+out/
+*.log
+*.local
+.DS_Store
