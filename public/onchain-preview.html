@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Onchain Preview</title>
+  <link rel="icon" href="data:," />
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: #04090f;
+      color: #e2e8f0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    }
+    a { color: #67e8f9; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 40px; }
+    header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+    h1 { margin: 0; font-size: 22px; letter-spacing: 0.02em; }
+    .sub { margin: 4px 0 0; color: #94a3b8; font-size: 13px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+    @media (max-width: 980px) { .pair { grid-template-columns: 1fr; } }
+    .card {
+      background: #0b121b;
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #67e8f9; margin: 0 0 8px; }
+    .square {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #090d1a;
+      border-radius: 8px;
+      overflow: hidden;
+      display: block;
+    }
+    canvas.square, img.square { aspect-ratio:1; height:auto!important; width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
+    #stage3dHost { cursor: grab; }
+    #stage3dHost:active { cursor: grabbing; }
+    #stage3dHost canvas { width: 100% !important; height: 100% !important; display: block; }
+    .pickers {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    label.slot { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #cbd5e1; }
+    select {
+      background: #020617;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+    .meta-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    pre {
+      margin: 0;
+      padding: 12px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      overflow: auto;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .packed { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; color: #fde68a; }
+    .status { min-height: 18px; font-size: 12px; color: #94a3b8; margin-top: 8px; }
+    .status.err { color: #fca5a5; }
+
+    .pair .card{min-width:0;overflow:hidden}.pair .square{box-sizing:border-box} .net{margin:18px 0 24px}.net h2{font-size:19px;letter-spacing:-.04em}.net small{color:#cbff42;font:12px monospace}
+    #gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+    #gallery button{font:600 12px system-ui;color:white;background:#16162a;border:2px solid transparent;border-radius:11px;padding:4px;cursor:pointer;transition:transform .2s}
+    #gallery button:hover{transform:translateY(-3px)}#gallery button[aria-pressed=true]{border-color:#ccff45;color:#ccff45}
+    #gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px}
+    @media(max-width:760px){.pair{grid-template-columns:100%}.pair{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.pair .card{min-width:100%;box-sizing:border-box;scroll-snap-align:start}.pair:has(+.net) {margin-bottom:0}.net h2{margin:8px 0}#gallery{max-height:310px;overflow:auto}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Onchain Preview</h1>
+        <p class="sub">Drag the S+ character to rotate it. The default NFT image comes from a local test. Mint is closed.</p>
+      </div>
+      <a href="/">Back to site</a>
+    </header>
+
+    <div class="pair">
+      <section class="card">
+        <p class="label">Site art</p>
+        <canvas id="siteArt" class="square" width="800" height="800" aria-label="Site art"></canvas>
+      </section>
+      <section class="card">
+        <p class="label">Onchain image</p>
+        <img id="onchainImg" class="square" alt="Onchain image" />
+      </section>
+      <section class="card">
+        <p class="label" id="modelLabel">Onchain 3D</p>
+        <div id="stage3dHost" class="square" aria-label="Onchain 3D model"></div>
+      </section>
+    </div>
+
+    <section class="net"><h2>Network backdrops <small>34 styles</small></h2><div id="gallery"></div></section>
+    <div class="pickers" id="pickers"></div>
+
+    <section class="card" style="margin-bottom:12px">
+      <p class="label">Packed traits (uint64)</p>
+      <div class="packed" id="packedValue">—</div>
+    </section>
+
+    <section class="card">
+      <p class="label">Decoded metadata JSON</p>
+      <pre id="metadataJson">{}</pre>
+    </section>
+    <p class="status" id="status">Loading preview…</p>
+  </div>
+
+  <script type="module">
+    import { EXTRA_NETWORKS, TRAIT_LISTS, packTraitsUint64 } from '/wallet.js';
+    import { Yapper3DStage } from '/volume-stage.js?v=orbit3';
+
+    const MODELS_3D = {
+      baseModel: '/assets/3d/yapper_base.glb',
+      headwear: {
+        crown: '/assets/3d/prop_crown.glb',
+        sailcrown: '/assets/3d/prop_sailcrown.glb'
+      },
+      wearable: {
+        dragon: '/assets/3d/prop_dragon.glb',
+        mechwings: '/assets/3d/prop_mechwings.glb',
+        trident: '/assets/3d/prop_trident.glb',
+        phoenix: '/assets/3d/prop_phoenix.glb',
+        sword: '/assets/3d/prop_sword.glb'
+      }
+    };
+
+    const SLOTS = ['bg', 'base', 'colorway', 'expressions', 'outfits', 'headwear', 'shoes', 'wearable', 'aura'];
+    const DEFAULTS = {
+      bg: 'ink',
+      base: 'iridescent',
+      colorway: 'original',
+      expressions: 'smitten',
+      outfits: 'mage',
+      headwear: 'brain',
+      shoes: 'icarus',
+      wearable: 'mechwings',
+      aura: 'bubbles'
+    };
+    const CW_FILTER = {
+      original: 'none',
+      shadow: 'brightness(0.76) hue-rotate(195deg) saturate(1.25)',
+      dusk: 'hue-rotate(255deg) saturate(1.35) brightness(0.95)',
+      wildwood: 'hue-rotate(95deg) saturate(1.2) brightness(0.90)',
+      winter: 'brightness(1.35) saturate(0.45) contrast(1.06)'
+    };
+    const HEAD_CLIP = 0.608;
+    const HEAD_DEST_H = Math.round(680 * HEAD_CLIP);
+
+    const selection = { ...DEFAULTS };
+    const pngCache = new Map();
+    const statusEl = document.getElementById('status');
+    const siteCanvas = document.getElementById('siteArt');
+    const onchainImg = document.getElementById('onchainImg');
+    const packedEl = document.getElementById('packedValue');
+    const metaEl = document.getElementById('metadataJson');
+    const stage3dHost = document.getElementById('stage3dHost');
+    let stage3d = null;
+
+    function assetPath(slot, id) {
+      if (!id || id === 'none' || slot === 'colorway') return '';
+      if(slot==='bg' && TRAIT_LISTS.bg.indexOf(id)>=15)return '/networks/'+id+'.png?v=orbit3';
+      return `/assets/${slot}/${id}.png`;
+    }
+
+    function loadImg(src) {
+      return new Promise((res) => {
+        if (!src) return res(null);
+        const im = new Image();
+        im.onload = () => res(im);
+        im.onerror = () => res(null);
+        im.src = src;
+      });
+    }
+
+    function bytesToBase64(bytes) {
+      const chunk = 0x8000;
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return btoa(binary);
+    }
+
+    async function pngDataUri(src) {
+      if (!src) return '';
+      if (pngCache.has(src)) return pngCache.get(src);
+      const res = await fetch(src);
+      if (!res.ok) throw new Error(`Missing asset ${src}`);
+      const buf = await res.arrayBuffer();
+      const uri = `data:image/png;base64,${bytesToBase64(new Uint8Array(buf))}`;
+      pngCache.set(src, uri);
+      return uri;
+    }
+
+    function layerPlan(sel) {
+      const baseId = TRAIT_LISTS.base.includes(sel.base) ? sel.base : 'iridescent';
+      const baseSrc = assetPath('base', baseId);
+      return {
+        bg: assetPath('bg', sel.bg),
+        baseSrc,
+        layers: [
+          { src: assetPath('aura', sel.aura), filter: 'none' },
+          { src: assetPath('wearable', sel.wearable), filter: 'none' },
+          { src: baseSrc, filter: 'none' },
+          { src: assetPath('outfits', sel.outfits), filter: CW_FILTER[sel.colorway] || 'none' },
+          { src: assetPath('shoes', sel.shoes), filter: 'none' },
+          { src: baseSrc, filter: 'none', crop: HEAD_CLIP },
+          { src: assetPath('expressions', sel.expressions), filter: 'none' },
+          { src: assetPath('headwear', sel.headwear), filter: 'none' }
+        ]
+      };
+    }
+
+    async function renderSiteArt(sel) {
+      const ctx = siteCanvas.getContext('2d');
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.filter = 'none';
+      ctx.fillStyle = '#090d1a';
+      ctx.fillRect(0, 0, 800, 800);
+
+      const plan = layerPlan(sel);
+      const bgIm = await loadImg(plan.bg);
+      if (bgIm) {
+        ctx.drawImage(bgIm, 0, 0, 800, 800);
+      } else {
+        ctx.fillStyle = '#bfb2f3';
+        ctx.fillRect(0, 0, 800, 800);
+      }
+
+      const loaded = await Promise.all(plan.layers.map((layer) => loadImg(layer.src)));
+      ctx.save();
+      const grad = ctx.createRadialGradient(400, 718, 12, 400, 718, 145);
+      grad.addColorStop(0, 'rgba(9, 5, 18, 0.56)');
+      grad.addColorStop(1, 'rgba(9, 5, 18, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(400, 718, 145, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      loaded.forEach((im, idx) => {
+        if (!im) return;
+        ctx.filter = plan.layers[idx].filter;
+        if (plan.layers[idx].crop) {
+          ctx.drawImage(im, 0, 0, im.width, Math.round(im.height * plan.layers[idx].crop), 60, 70, 680, HEAD_DEST_H);
+        } else {
+          ctx.drawImage(im, 60, 70, 680, 680);
+        }
+      });
+      ctx.filter = 'none';
+    }
+
+    function svgImage(href, extra = '') {
+      if (!href) return '';
+      return `<image href="${href}" x="60" y="70" width="680" height="680" preserveAspectRatio="none"${extra} />`;
+    }
+
+    async function buildOnchainSvg(sel) {
+      const plan = layerPlan(sel);
+      const needed = [plan.bg, ...plan.layers.map((l) => l.src)].filter(Boolean);
+      const unique = [...new Set(needed)];
+      const uris = {};
+      await Promise.all(unique.map(async (src) => { uris[src] = await pngDataUri(src); }));
+
+      const bgHref = plan.bg ? uris[plan.bg] : '';
+      const bgNode = bgHref
+        ? `<image href="${bgHref}" x="0" y="0" width="800" height="800" preserveAspectRatio="none" />`
+        : `<rect width="800" height="800" fill="#bfb2f3" />`;
+
+      const layerNodes = plan.layers.map((layer) => {
+        if (!layer.src || !uris[layer.src]) return '';
+        const filter = layer.filter && layer.filter !== 'none' ? ` style="filter:${layer.filter}"` : '';
+        if (layer.crop) {
+          return svgImage(uris[layer.src], ` clip-path="url(#headClip)"${filter}`);
+        }
+        return svgImage(uris[layer.src], filter);
+      }).join('');
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="800" height="800" viewBox="0 0 800 800">
+  <defs>
+    <radialGradient id="groundShadow" cx="400" cy="718" r="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="rgb(9,5,18)" stop-opacity="0.56" />
+      <stop offset="1" stop-color="rgb(9,5,18)" stop-opacity="0" />
+    </radialGradient>
+    <clipPath id="headClip">
+      <rect x="60" y="70" width="680" height="${HEAD_DEST_H}" />
+    </clipPath>
+  </defs>
+  <rect width="800" height="800" fill="#090d1a" />
+  ${bgNode}
+  <ellipse cx="400" cy="718" rx="145" ry="24" fill="url(#groundShadow)" />
+  ${layerNodes}
+</svg>`;
+    }
+
+    function svgDataUri(svg) {
+      return `data:image/svg+xml;base64,${btoa(svg)}`;
+    }
+
+    function truncateDataUri(uri, keep = 72) {
+      if (!uri || uri.length <= keep + 16) return uri;
+      return `${uri.slice(0, keep)}…[${uri.length} chars]`;
+    }
+
+    function metadataFor(sel, imageUri) {
+      return {
+        name: 'Onchain Wrapped Preview',
+        description: 'Community Unofficial Free Mint inspired by Discord Checkpoint 2026 & OpenSea Wrapped.',
+        image: imageUri,
+        attributes: SLOTS.map((trait_type) => ({ trait_type, value: sel[trait_type] }))
+      };
+    }
+
+    function displayMetadata(meta) {
+      return {
+        ...meta,
+        image: truncateDataUri(meta.image)
+      };
+    }
+
+    function fillPickers() {
+      const root = document.getElementById('pickers');
+      root.innerHTML = SLOTS.filter(k=>k!=='bg').map((slot) => {
+        const opts = (TRAIT_LISTS[slot] || []).map((id) => {
+          const selected = selection[slot] === id ? ' selected' : '';
+          return `<option value="${id}"${selected}>${id}</option>`;
+        }).join('');
+        return `<label class="slot">${slot}<select data-slot="${slot}">${opts}</select></label>`;
+      }).join('');
+      root.querySelectorAll('select').forEach((el) => {
+        el.addEventListener('change', () => {
+          selection[el.dataset.slot] = el.value;
+          renderAll();
+        });
+      });
+    }
+
+    async function render3d(sel) {
+      if (!stage3d) {
+        stage3d = new Yapper3DStage(stage3dHost);
+        await stage3d.init(MODELS_3D, sel);
+      } else {
+        stage3d.attachToContainer(stage3dHost);
+        await stage3d.applyEquipped(sel);
+      }
+    }
+
+    if(location.hash==="#rotate")document.querySelector(".pair").scrollLeft=9999;
+    let renderSeq = 0;
+    async function renderAll() {
+      const seq = ++renderSeq;
+      statusEl.className = 'status';
+      statusEl.textContent = 'Rendering…';
+      try {
+        await renderSiteArt(selection);
+        const proof = Object.keys(DEFAULTS).every(k=>selection[k]===DEFAULTS[k]);
+        if (seq !== renderSeq) return;
+        const label = document.getElementById('modelLabel');
+        onchainImg.previousElementSibling.textContent=proof?'Onchain image · local proof':'Image · site simulation';
+        if(proof){
+          label.textContent='S+ · Drag to rotate';
+          onchainImg.src='/proof/image.svg';
+          packedEl.textContent=packTraitsUint64(selection,true);
+          const sample=await (await fetch("/proof/metadata.json")).json();
+          if(seq !== renderSeq) return;
+          metaEl.textContent=JSON.stringify(sample,null,2);
+          await render3d({...selection});
+          if(seq!==renderSeq)return;
+          statusEl.innerHTML='Local token sample · <a href="/proof/animation.html" target="_blank" rel="noopener">View embedded relief</a> · Mint closed';
+          return;
+        }
+        label.textContent='S+ · Drag to rotate';
+        stage3dHost.querySelector('iframe')?.remove();
+        const svg = await buildOnchainSvg(selection);
+        if (seq !== renderSeq) return;
+        const imageUri = svgDataUri(svg);
+        onchainImg.src = imageUri;
+        packedEl.textContent = packTraitsUint64(selection,true);
+        const meta = metadataFor(selection, imageUri);
+        metaEl.textContent = JSON.stringify(displayMetadata(meta), null, 2);
+        await render3d(selection);
+        if (seq !== renderSeq) return;
+        statusEl.textContent = 'Site simulation · S+ view from original PNG files.';
+      } catch (err) {
+        if (seq !== renderSeq) return;
+        statusEl.className = 'status err';
+        statusEl.textContent = String(err?.message || err);
+      }
+    }
+
+    const gallery=document.getElementById('gallery');
+    for(const id of TRAIT_LISTS.bg){
+      const b=document.createElement('button'),img=new Image();
+      const name=EXTRA_NETWORKS.find(n=>n[0]===id)?.[1]||({bnb:'BNB',apechain:'ApeChain','opensea-dark':'OpenSea Dark','opensea-whale':'OpenSea Whale'})[id]||id.replaceAll('-',' ').replace(/\b\w/g,x=>x.toUpperCase());
+      img.src=assetPath('bg',id);img.alt='';
+      b.append(img,name);b.dataset.network=id;b.setAttribute('aria-pressed',selection.bg===id);
+      b.onclick=()=>{selection.bg=id;for(const n of gallery.children)n.setAttribute('aria-pressed',n===b);renderAll()};
+      gallery.append(b);
+    }
+    fillPickers();
+    renderAll();
+  </script>
+</body>
+</html>

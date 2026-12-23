@@ -19,7 +19,6 @@
     "MINT_CHAIN_ID": "1",
     "CHAIN_NAME": "Ethereum",
     "RPC_URL": "https://ethereum-rpc.publicnode.com",
-    "EXPLORER_URL": "https://etherscan.io",
-    "MAX_SUPPLY": "10000"
+    "EXPLORER_URL": "https://etherscan.io"
   }
 }

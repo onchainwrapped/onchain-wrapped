@@ -1,0 +1,2321 @@
+{
+  "size": 320,
+  "colors": 128,
+  "source": "public/assets",
+  "note": "Compressed copies only. public/assets is never modified.",
+  "imageCount": 230,
+  "totalBytes": 1475130,
+  "images": [
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "lab-chamber",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/lab-chamber.png",
+      "bytes": 9172
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "opensea-dark",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/opensea-dark.png",
+      "bytes": 6950
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "ethereum",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/ethereum.png",
+      "bytes": 8395
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "base",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/base.png",
+      "bytes": 7226
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "polygon",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/polygon.png",
+      "bytes": 7710
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "bnb",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/bnb.png",
+      "bytes": 8161
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "arbitrum",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/arbitrum.png",
+      "bytes": 7828
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "optimism",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/optimism.png",
+      "bytes": 5907
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "avalanche",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/avalanche.png",
+      "bytes": 7638
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "scroll",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/scroll.png",
+      "bytes": 8770
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "abstract",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/abstract.png",
+      "bytes": 7560
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "apechain",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/apechain.png",
+      "bytes": 8308
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "zora",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/zora.png",
+      "bytes": 8572
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "omnichain",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/omnichain.png",
+      "bytes": 6876
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "opensea-whale",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/opensea-whale.png",
+      "bytes": 6772
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "sei",
+      "index": 15,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/sei.png",
+      "bytes": 13402
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "berachain",
+      "index": 16,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/berachain.png",
+      "bytes": 17420
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "flow",
+      "index": 17,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/flow.png",
+      "bytes": 18151
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "soneium",
+      "index": 18,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/soneium.png",
+      "bytes": 22620
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "shape",
+      "index": 19,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/shape.png",
+      "bytes": 20209
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "unichain",
+      "index": 20,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/unichain.png",
+      "bytes": 16157
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "ronin",
+      "index": 21,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/ronin.png",
+      "bytes": 18583
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "solana",
+      "index": 22,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/solana.png",
+      "bytes": 20051
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "gunz",
+      "index": 23,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/gunz.png",
+      "bytes": 18207
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "hyperevm",
+      "index": 24,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/hyperevm.png",
+      "bytes": 19206
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "somnia",
+      "index": 25,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/somnia.png",
+      "bytes": 17045
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "monad",
+      "index": 26,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/monad.png",
+      "bytes": 16754
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "robinhood",
+      "index": 27,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/robinhood.png",
+      "bytes": 20031
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "animechain",
+      "index": 28,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/animechain.png",
+      "bytes": 19922
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "megaeth",
+      "index": 29,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/megaeth.png",
+      "bytes": 20278
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "ink",
+      "index": 30,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/ink.png",
+      "bytes": 16196
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "stable",
+      "index": 31,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/stable.png",
+      "bytes": 18906
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "arc",
+      "index": 32,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/arc.png",
+      "bytes": 19106
+    },
+    {
+      "layer": "bg",
+      "layerId": 0,
+      "id": "elysium",
+      "index": 33,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/bg/elysium.png",
+      "bytes": 19057
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "icy",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/icy.png",
+      "bytes": 10464
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "crimson",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/crimson.png",
+      "bytes": 8576
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "chrome",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/chrome.png",
+      "bytes": 11189
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "galactic",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/galactic.png",
+      "bytes": 7448
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "forest",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/forest.png",
+      "bytes": 9913
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "midnight",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/midnight.png",
+      "bytes": 6954
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "glacier",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/glacier.png",
+      "bytes": 10450
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "orange",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/orange.png",
+      "bytes": 10303
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "purple",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/purple.png",
+      "bytes": 10662
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "red",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/red.png",
+      "bytes": 9961
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "cobalt",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/cobalt.png",
+      "bytes": 10512
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "xray",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/xray.png",
+      "bytes": 11022
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "liquid",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/liquid.png",
+      "bytes": 10181
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "butter",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/butter.png",
+      "bytes": 10452
+    },
+    {
+      "layer": "base",
+      "layerId": 3,
+      "id": "iridescent",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/base/iridescent.png",
+      "bytes": 11455
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "chill",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/chill.png",
+      "bytes": 1364
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "crybaby",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/crybaby.png",
+      "bytes": 2465
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "bored",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/bored.png",
+      "bytes": 1239
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "lockedin",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/lockedin.png",
+      "bytes": 1833
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "smitten",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/smitten.png",
+      "bytes": 1743
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "confused",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/confused.png",
+      "bytes": 1751
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "anxious",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/anxious.png",
+      "bytes": 2601
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "sparkly",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/sparkly.png",
+      "bytes": 1907
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "rage",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/rage.png",
+      "bytes": 2110
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "sus",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/sus.png",
+      "bytes": 1363
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "spellbound",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/spellbound.png",
+      "bytes": 1628
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "cursed",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/cursed.png",
+      "bytes": 1687
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "freefall",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/freefall.png",
+      "bytes": 2844
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "possessed",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/possessed.png",
+      "bytes": 1752
+    },
+    {
+      "layer": "expressions",
+      "layerId": 6,
+      "id": "awkward",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/expressions/awkward.png",
+      "bytes": 2047
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "baddie",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/baddie__original.png",
+      "bytes": 7408
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "baddie",
+      "index": 0,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/baddie__shadow.png",
+      "bytes": 6733
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "baddie",
+      "index": 0,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/baddie__dusk.png",
+      "bytes": 7373
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "baddie",
+      "index": 0,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/baddie__wildwood.png",
+      "bytes": 7062
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "baddie",
+      "index": 0,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/baddie__winter.png",
+      "bytes": 7640
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "streamer",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/streamer__original.png",
+      "bytes": 3160
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "streamer",
+      "index": 1,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/streamer__shadow.png",
+      "bytes": 2733
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "streamer",
+      "index": 1,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/streamer__dusk.png",
+      "bytes": 2829
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "streamer",
+      "index": 1,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/streamer__wildwood.png",
+      "bytes": 3181
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "streamer",
+      "index": 1,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/streamer__winter.png",
+      "bytes": 3450
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "camper",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/camper__original.png",
+      "bytes": 3377
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "camper",
+      "index": 2,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/camper__shadow.png",
+      "bytes": 3035
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "camper",
+      "index": 2,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/camper__dusk.png",
+      "bytes": 3126
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "camper",
+      "index": 2,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/camper__wildwood.png",
+      "bytes": 3202
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "camper",
+      "index": 2,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/camper__winter.png",
+      "bytes": 3387
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "trashcan",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/trashcan__original.png",
+      "bytes": 3929
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "trashcan",
+      "index": 3,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/trashcan__shadow.png",
+      "bytes": 3568
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "trashcan",
+      "index": 3,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/trashcan__dusk.png",
+      "bytes": 3621
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "trashcan",
+      "index": 3,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/trashcan__wildwood.png",
+      "bytes": 3876
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "trashcan",
+      "index": 3,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/trashcan__winter.png",
+      "bytes": 3716
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "athlete",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/athlete__original.png",
+      "bytes": 3693
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "athlete",
+      "index": 4,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/athlete__shadow.png",
+      "bytes": 3391
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "athlete",
+      "index": 4,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/athlete__dusk.png",
+      "bytes": 3472
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "athlete",
+      "index": 4,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/athlete__wildwood.png",
+      "bytes": 3545
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "athlete",
+      "index": 4,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/athlete__winter.png",
+      "bytes": 3673
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cowpoke",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/cowpoke__original.png",
+      "bytes": 3042
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cowpoke",
+      "index": 5,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/cowpoke__shadow.png",
+      "bytes": 2771
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cowpoke",
+      "index": 5,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/cowpoke__dusk.png",
+      "bytes": 2942
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cowpoke",
+      "index": 5,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/cowpoke__wildwood.png",
+      "bytes": 2971
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cowpoke",
+      "index": 5,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/cowpoke__winter.png",
+      "bytes": 2936
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "goth",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/goth__original.png",
+      "bytes": 6802
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "goth",
+      "index": 6,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/goth__shadow.png",
+      "bytes": 6156
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "goth",
+      "index": 6,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/goth__dusk.png",
+      "bytes": 6598
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "goth",
+      "index": 6,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/goth__wildwood.png",
+      "bytes": 6998
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "goth",
+      "index": 6,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/goth__winter.png",
+      "bytes": 7321
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "astronaut",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/astronaut__original.png",
+      "bytes": 7316
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "astronaut",
+      "index": 7,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/astronaut__shadow.png",
+      "bytes": 7002
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "astronaut",
+      "index": 7,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/astronaut__dusk.png",
+      "bytes": 7543
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "astronaut",
+      "index": 7,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/astronaut__wildwood.png",
+      "bytes": 7669
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "astronaut",
+      "index": 7,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/astronaut__winter.png",
+      "bytes": 5644
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "traveler",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/traveler__original.png",
+      "bytes": 6360
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "traveler",
+      "index": 8,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/traveler__shadow.png",
+      "bytes": 5707
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "traveler",
+      "index": 8,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/traveler__dusk.png",
+      "bytes": 6274
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "traveler",
+      "index": 8,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/traveler__wildwood.png",
+      "bytes": 6036
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "traveler",
+      "index": 8,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/traveler__winter.png",
+      "bytes": 5897
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "jester",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/jester__original.png",
+      "bytes": 8238
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "jester",
+      "index": 9,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/jester__shadow.png",
+      "bytes": 7411
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "jester",
+      "index": 9,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/jester__dusk.png",
+      "bytes": 7921
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "jester",
+      "index": 9,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/jester__wildwood.png",
+      "bytes": 8255
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "jester",
+      "index": 9,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/jester__winter.png",
+      "bytes": 8151
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mage",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/mage__original.png",
+      "bytes": 6238
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mage",
+      "index": 10,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/mage__shadow.png",
+      "bytes": 5848
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mage",
+      "index": 10,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/mage__dusk.png",
+      "bytes": 6234
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mage",
+      "index": 10,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/mage__wildwood.png",
+      "bytes": 6257
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mage",
+      "index": 10,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/mage__winter.png",
+      "bytes": 6811
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mech",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/mech__original.png",
+      "bytes": 7385
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mech",
+      "index": 11,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/mech__shadow.png",
+      "bytes": 6573
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mech",
+      "index": 11,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/mech__dusk.png",
+      "bytes": 7294
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mech",
+      "index": 11,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/mech__wildwood.png",
+      "bytes": 7762
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "mech",
+      "index": 11,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/mech__winter.png",
+      "bytes": 7233
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "knight",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/knight__original.png",
+      "bytes": 6807
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "knight",
+      "index": 12,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/knight__shadow.png",
+      "bytes": 6159
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "knight",
+      "index": 12,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/knight__dusk.png",
+      "bytes": 6582
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "knight",
+      "index": 12,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/knight__wildwood.png",
+      "bytes": 6603
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "knight",
+      "index": 12,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/knight__winter.png",
+      "bytes": 7157
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "magical",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/magical__original.png",
+      "bytes": 4039
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "magical",
+      "index": 13,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/magical__shadow.png",
+      "bytes": 3632
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "magical",
+      "index": 13,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/magical__dusk.png",
+      "bytes": 3992
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "magical",
+      "index": 13,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/magical__wildwood.png",
+      "bytes": 3957
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "magical",
+      "index": 13,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/magical__winter.png",
+      "bytes": 3704
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "diamond",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/diamond__original.png",
+      "bytes": 3842
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "diamond",
+      "index": 14,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/diamond__shadow.png",
+      "bytes": 3506
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "diamond",
+      "index": 14,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/diamond__dusk.png",
+      "bytes": 3635
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "diamond",
+      "index": 14,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/diamond__wildwood.png",
+      "bytes": 3610
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "diamond",
+      "index": 14,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/diamond__winter.png",
+      "bytes": 3670
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "whale",
+      "index": 15,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/whale__original.png",
+      "bytes": 4204
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "whale",
+      "index": 15,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/whale__shadow.png",
+      "bytes": 3197
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "whale",
+      "index": 15,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/whale__dusk.png",
+      "bytes": 3691
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "whale",
+      "index": 15,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/whale__wildwood.png",
+      "bytes": 4199
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "whale",
+      "index": 15,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/whale__winter.png",
+      "bytes": 4222
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cyberknight",
+      "index": 16,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/cyberknight__original.png",
+      "bytes": 2740
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cyberknight",
+      "index": 16,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/cyberknight__shadow.png",
+      "bytes": 2498
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cyberknight",
+      "index": 16,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/cyberknight__dusk.png",
+      "bytes": 2666
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cyberknight",
+      "index": 16,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/cyberknight__wildwood.png",
+      "bytes": 2716
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "cyberknight",
+      "index": 16,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/cyberknight__winter.png",
+      "bytes": 2768
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "nitrosuit",
+      "index": 17,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/nitrosuit__original.png",
+      "bytes": 3800
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "nitrosuit",
+      "index": 17,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/nitrosuit__shadow.png",
+      "bytes": 3041
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "nitrosuit",
+      "index": 17,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/nitrosuit__dusk.png",
+      "bytes": 3389
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "nitrosuit",
+      "index": 17,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/nitrosuit__wildwood.png",
+      "bytes": 3702
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "nitrosuit",
+      "index": 17,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/nitrosuit__winter.png",
+      "bytes": 3527
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "wumpusfit",
+      "index": 18,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/outfits/wumpusfit__original.png",
+      "bytes": 3759
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "wumpusfit",
+      "index": 18,
+      "colorway": "shadow",
+      "colorwayIndex": 1,
+      "file": "png/outfits/wumpusfit__shadow.png",
+      "bytes": 2944
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "wumpusfit",
+      "index": 18,
+      "colorway": "dusk",
+      "colorwayIndex": 2,
+      "file": "png/outfits/wumpusfit__dusk.png",
+      "bytes": 3376
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "wumpusfit",
+      "index": 18,
+      "colorway": "wildwood",
+      "colorwayIndex": 3,
+      "file": "png/outfits/wumpusfit__wildwood.png",
+      "bytes": 3716
+    },
+    {
+      "layer": "outfits",
+      "layerId": 4,
+      "id": "wumpusfit",
+      "index": 18,
+      "colorway": "winter",
+      "colorwayIndex": 4,
+      "file": "png/outfits/wumpusfit__winter.png",
+      "bytes": 3677
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "elven",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/elven.png",
+      "bytes": 1571
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "headphones",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/headphones.png",
+      "bytes": 3874
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "piercings",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/piercings.png",
+      "bytes": 1418
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "banana",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/banana.png",
+      "bytes": 1962
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "headband",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/headband.png",
+      "bytes": 1691
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "sunglasses",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/sunglasses.png",
+      "bytes": 2061
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "cap",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/cap.png",
+      "bytes": 1902
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "leaf",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/leaf.png",
+      "bytes": 1862
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "fire",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/fire.png",
+      "bytes": 3022
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "halo",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/halo.png",
+      "bytes": 2667
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "brain",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/brain.png",
+      "bytes": 2809
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "cone",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/cone.png",
+      "bytes": 2315
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "teddy",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/teddy.png",
+      "bytes": 2282
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "crown",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/crown.png",
+      "bytes": 3559
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "ledger",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/ledger.png",
+      "bytes": 1277
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "sailcrown",
+      "index": 15,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/sailcrown.png",
+      "bytes": 2296
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "diamondhalo",
+      "index": 16,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/diamondhalo.png",
+      "bytes": 2228
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "lasereyes",
+      "index": 17,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/lasereyes.png",
+      "bytes": 3303
+    },
+    {
+      "layer": "headwear",
+      "layerId": 7,
+      "id": "wumpusears",
+      "index": 18,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/headwear/wumpusears.png",
+      "bytes": 1886
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "sneakers",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/sneakers.png",
+      "bytes": 1651
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "socks",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/socks.png",
+      "bytes": 1677
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "wumpus",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/wumpus.png",
+      "bytes": 1968
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "bionic",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/bionic.png",
+      "bytes": 1401
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "platforms",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/platforms.png",
+      "bytes": 1141
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "boots",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/boots.png",
+      "bytes": 1425
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "kitty",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/kitty.png",
+      "bytes": 1693
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "skates",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/skates.png",
+      "bytes": 1829
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "snow",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/snow.png",
+      "bytes": 1522
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "icarus",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/icarus.png",
+      "bytes": 3258
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "clown",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/clown.png",
+      "bytes": 1702
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "heels",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/heels.png",
+      "bytes": 1380
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "ballet",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/ballet.png",
+      "bytes": 1731
+    },
+    {
+      "layer": "shoes",
+      "layerId": 5,
+      "id": "cyber",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/shoes/cyber.png",
+      "bytes": 1146
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "angel",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/angel.png",
+      "bytes": 8688
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "stickers",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/stickers.png",
+      "bytes": 2824
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "tote",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/tote.png",
+      "bytes": 1364
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "skateboard",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/skateboard.png",
+      "bytes": 2750
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "dragon",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/dragon.png",
+      "bytes": 8129
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "takeout",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/takeout.png",
+      "bytes": 1857
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "wizstaff",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/wizstaff.png",
+      "bytes": 1880
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "wrench",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/wrench.png",
+      "bytes": 3073
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "mechwings",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/mechwings.png",
+      "bytes": 8405
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "sword",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/sword.png",
+      "bytes": 3301
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "tail",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/tail.png",
+      "bytes": 1889
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "magstaff",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/magstaff.png",
+      "bytes": 3853
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "butterfly",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/butterfly.png",
+      "bytes": 4202
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "catpack",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/catpack.png",
+      "bytes": 1690
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "orbshield",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/orbshield.png",
+      "bytes": 2381
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "trident",
+      "index": 15,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/trident.png",
+      "bytes": 3972
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "ethhalos",
+      "index": 16,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/ethhalos.png",
+      "bytes": 3742
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "phoenix",
+      "index": 17,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/phoenix.png",
+      "bytes": 4760
+    },
+    {
+      "layer": "wearable",
+      "layerId": 2,
+      "id": "nitrobot",
+      "index": 18,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/wearable/nitrobot.png",
+      "bytes": 2149
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "blaze",
+      "index": 0,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/blaze.png",
+      "bytes": 13073
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "blossom",
+      "index": 1,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/blossom.png",
+      "bytes": 13828
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "prism",
+      "index": 2,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/prism.png",
+      "bytes": 17975
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "shock",
+      "index": 3,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/shock.png",
+      "bytes": 14736
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "fated",
+      "index": 4,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/fated.png",
+      "bytes": 7623
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "luster",
+      "index": 5,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/luster.png",
+      "bytes": 15764
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "bubbles",
+      "index": 6,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/bubbles.png",
+      "bytes": 6625
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "spooky",
+      "index": 7,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/spooky.png",
+      "bytes": 8507
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "cursed",
+      "index": 8,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/cursed.png",
+      "bytes": 11070
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "magnetic",
+      "index": 9,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/magnetic.png",
+      "bytes": 12421
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "radioactive",
+      "index": 10,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/radioactive.png",
+      "bytes": 14141
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "elemental",
+      "index": 11,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/elemental.png",
+      "bytes": 13073
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "shimmer",
+      "index": 12,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/shimmer.png",
+      "bytes": 13444
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "witchy",
+      "index": 13,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/witchy.png",
+      "bytes": 18236
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "superchain",
+      "index": 14,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/superchain.png",
+      "bytes": 9601
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "openseapulse",
+      "index": 15,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/openseapulse.png",
+      "bytes": 10557
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "whalevault",
+      "index": 16,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/whalevault.png",
+      "bytes": 6596
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "hyperdrive",
+      "index": 17,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/hyperdrive.png",
+      "bytes": 14693
+    },
+    {
+      "layer": "aura",
+      "layerId": 1,
+      "id": "godlightning",
+      "index": 18,
+      "colorway": "original",
+      "colorwayIndex": 0,
+      "file": "png/aura/godlightning.png",
+      "bytes": 5224
+    }
+  ],
+  "decode": {
+    "base": "packed & 0x0f",
+    "bg": "((packed >> 4) & 15) | ((packed >> 8) & 240)",
+    "colorway": "(packed >> 8) & 15",
+    "expressions": "(packed >> 16) & 0xff",
+    "outfits": "(packed >> 24) & 0xff",
+    "headwear": "(packed >> 32) & 0xff",
+    "shoes": "(packed >> 40) & 0xff",
+    "wearable": "(packed >> 48) & 0xff",
+    "aura": "(packed >> 56) & 0xff"
+  }
+}

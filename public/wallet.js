@@ -1,8 +1,9 @@
+export const EXTRA_NETWORKS=[["sei","Sei","ff4747"],["berachain","Berachain","ff973b"],["flow","Flow","13f8ac"],["soneium","Soneium","eadcfb"],["shape","Shape","e8f879"],["unichain","Unichain","ff58bc"],["ronin","Ronin","57aaff"],["solana","Solana","5bf6c4"],["gunz","GUNZ","f8ee48"],["hyperevm","HyperEVM","69edcb"],["somnia","Somnia","a98aff"],["monad","Monad","926aff"],["robinhood","Robinhood Chain","c1ff18"],["animechain","AnimeChain","fdb5d9"],["megaeth","MegaETH","b5dbff"],["ink","Ink","995bff"],["stable","Stable Chain","4ee6f9"],["arc","Arc","85acff"],["elysium","Elysium","ffd470"]];
 // Bridge EIP-6963 + Preflight eth_call + SendTransaction inspirada no checkout do Quantum Chickens.
 const ADDRESS_RE = /^0x[0-9a-f]{40}$/i;
 
 export const TRAIT_LISTS = {
-  bg: ['lab-chamber','opensea-dark','ethereum','base','polygon','bnb','arbitrum','optimism','avalanche','scroll','abstract','apechain','zora','omnichain','opensea-whale'],
+  bg: ['lab-chamber','opensea-dark','ethereum','base','polygon','bnb','arbitrum','optimism','avalanche','scroll','abstract','apechain','zora','omnichain','opensea-whale',...EXTRA_NETWORKS.map(n=>n[0])],
   base: ['icy','crimson','chrome','galactic','forest','midnight','glacier','orange','purple','red','cobalt','xray','liquid','butter','iridescent'],
   colorway: ['original','shadow','dusk','wildwood','winter'],
   expressions: ['chill','crybaby','bored','lockedin','smitten','confused','anxious','sparkly','rage','sus','spellbound','cursed','freefall','possessed','awkward'],
@@ -76,16 +77,32 @@ export async function discoverProviders(waitMs = 350) {
   return discovered;
 }
 
-export function packTraitsUint64(equipped = {}) {
+export function packTraitsUint64(equipped = {}, superRare=false) {
   const keys = ['base', 'colorway', 'expressions', 'outfits', 'headwear', 'shoes', 'wearable', 'aura'];
-  let packed = 0n;
+  let packed = superRare===true ? 1n<<63n : 0n;
   keys.forEach((k, idx) => {
     const i = Math.max(0, (TRAIT_LISTS[k] || []).indexOf(String(equipped[k] || '')));
     packed |= (BigInt(i & 0xff) << BigInt(idx * 8));
   });
   // The unused upper nibble of the base byte stores the network background.
-  packed |= BigInt(Math.max(0, TRAIT_LISTS.bg.indexOf(equipped.bg))) << 4n;
+  const bg=BigInt(Math.max(0,TRAIT_LISTS.bg.indexOf(equipped.bg)));
+  packed |= ((bg & 15n)<<4n) | ((bg>>4n)<<12n);
   return packed.toString();
+}
+
+export function unpackTraitsUint64(packed) {
+  const keys = ['base', 'colorway', 'expressions', 'outfits', 'headwear', 'shoes', 'wearable', 'aura'];
+  const value = BigInt(packed || 0) & ((1n<<63n)-1n);
+  const equipped = {};
+  keys.forEach((k, idx) => {
+    let i = Number((value >> BigInt(idx * 8)) & 0xffn);
+    // Base occupies only the lower nibble; the upper nibble is the background.
+    if (k === 'base' || k === 'colorway') i &= 0x0f;
+    equipped[k] = (TRAIT_LISTS[k] || [])[i] || '';
+  });
+  const bgIndex = Number(((value >> 4n) & 15n) | ((value >> 8n) & 240n));
+  equipped.bg = TRAIT_LISTS.bg[bgIndex] || '';
+  return equipped;
 }
 
 const TRAIT_TIER_MAP = {
@@ -188,7 +205,8 @@ export function isTraitUnlocked(layerKey, traitId, p = {}) {
   const followers = Number(oc.totalFollowers ?? p?.totalFollowers ?? 0);
 
   if (layerKey === 'bg') {
-    if (topChain === traitId) return true;
+    if (topChain === traitId || oc.tradeCounts?.[traitId]>0) return true;
+    if(EXTRA_NETWORKS.some(n=>n[0]===traitId))return false;
     if (Number(chains?.[traitId]?.txCount || 0) >= 1 || Number(chains?.[traitId]?.nftCount || 0) >= 1) return true;
     if (traitId === 'scroll' && Number(chains?.linea?.txCount || 0) >= 1) return true;
     if (rarity === 'COMMON') return totalTxs >= 5 || nftCount >= 1 || followers >= 5;
@@ -257,7 +275,7 @@ export function getTraitUnlockHint(layerKey, traitId, p = {}) {
   if (p?.eligible === false) return `Locked: ${age}d account (< 365d minimum).`;
   const rLabel = RARITY_META[rarity]?.label || rarity;
   if (ok) {
-    if (layerKey === 'bg' && oc.topChain === traitId) return `Auto-matched: #1 most-used network (${oc.topChainName || traitId}).`;
+    if (layerKey === 'bg' && oc.topChain === traitId) return `Auto-matched: #1 NFT trading network (${oc.topChainName || traitId}).`;
     if (layerKey === 'bg') return `Unlocked via on-chain activity (${rLabel} backdrop).`;
     if (p?.ogBadgeBonus && (rarity === 'EPIC' || rarity === 'ULTRA')) return `Unlocked via Discord OG Badge / OpenSea stats (${rLabel}).`;
     return `Unlocked (${rLabel} tier achieved).`;
@@ -377,7 +395,7 @@ export function encodeFreeMintCalldata(discordId, packedTraits, deadline, signat
 
 const KNOWN_ERROR_SELECTORS = {
   '589ed34b': 'Mint is currently closed on contract.',
-  '52df9fe5': 'Collection is sold out.',
+
   '113acfa8': 'This Discord account has already minted.',
   'de99dafe': 'This wallet has already minted.',
   '169abf57': 'Invalid Discord ID.',

@@ -1,3 +1,4 @@
+import {EXTRA_NETWORKS,TRAIT_LISTS} from '/wallet.js';
 // Interactive Three.js 3D Stage for Discord Yappers 2026 (Tripo GLB Rig + 3D Rare Traits + PBR Base Colors)
 const THREE_CDN = 'https://esm.sh/three@0.170.0';
 const CONTROLS_CDN = 'https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js';
@@ -339,7 +340,11 @@ export class Yapper3DStage {
     const THREE = this.THREE;
 
     // 1. Network Rim Color & Floor Ring
-    const netHex = NETWORK_COLORS[equipped.bg] || 0x38bdf8;
+    const extra=EXTRA_NETWORKS.find(([id])=>id===equipped.bg);
+    const netHex=extra?parseInt(extra[2],16):NETWORK_COLORS[equipped.bg]||0x38bdf8;
+    if(this.renderer && TRAIT_LISTS.bg.includes(equipped.bg)){
+      this.renderer.domElement.style.background='center / cover url("'+(extra?'/networks/':'/assets/bg/')+equipped.bg+'.png")';
+    }
     if (this.rimLight) this.rimLight.color.setHex(netHex);
     if (this.floorRing?.material) {
       this.floorRing.material.color.setHex(netHex);

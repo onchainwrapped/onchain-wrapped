@@ -3,17 +3,22 @@ pragma solidity ^0.8.24;
 
 /// @title DiscordYappers2026
 /// @notice Community Free Mint ERC-721 inspired by Discord Checkpoint 2026 (1 per Discord account + packed 8-layer traits).
+interface IYappersRenderer {
+    function tokenURI(uint256 tokenId, uint64 packedTraits) external view returns (string memory);
+}
+
 contract DiscordYappers2026 {
-    string public name = "Discord Yappers 2026";
+    string public name = "Onchain Wrapped";
     string public symbol = "YAP26";
     string public baseURI;
 
-    uint256 public immutable maxSupplyLimit;
+
     uint256 public totalSupply;
 
     address public owner;
     address public signer;
-    bool public mintOpen = true;
+    address public renderer;
+    bool public mintOpen;
     bool public constant requireSignature = true;
     uint256 public minAccountAge = 365 days;
 
@@ -35,10 +40,11 @@ contract DiscordYappers2026 {
     event YapperMinted(address indexed minter, uint256 indexed tokenId, uint256 indexed discordId, uint64 packedTraits);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
     event SignerUpdated(address indexed newSigner);
+    event RendererUpdated(address indexed newRenderer);
 
     error NotOwner();
     error MintClosed();
-    error SoldOut();
+
     error AlreadyMintedDiscord();
     error AlreadyMintedWallet();
     error InvalidDiscordId();
@@ -50,6 +56,7 @@ contract DiscordYappers2026 {
     error NonexistentToken();
     error UnsafeRecipient();
     error Reentrancy();
+    error RendererNotSet();
 
     modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
@@ -63,25 +70,24 @@ contract DiscordYappers2026 {
         _locked = 1;
     }
 
-    constructor(uint256 _maxSupply, address _signer, string memory _initialBaseURI) {
+    constructor(address _signer, string memory _initialBaseURI) {
         if (_signer == address(0)) revert ZeroAddress();
         owner = msg.sender;
         signer = _signer;
-        maxSupplyLimit = _maxSupply;
+
         baseURI = _initialBaseURI;
         emit OwnershipTransferred(address(0), msg.sender);
         emit SignerUpdated(_signer);
     }
 
-    function maxSupply() external view returns (uint256) {
-        return maxSupplyLimit;
-    }
+
 
     function mintPrice() external pure returns (uint256) {
         return 0;
     }
 
     function setMintOpen(bool open) external onlyOwner {
+        if (open && renderer.code.length == 0) revert RendererNotSet();
         mintOpen = open;
     }
 
@@ -94,6 +100,12 @@ contract DiscordYappers2026 {
 
     function setBaseURI(string calldata newBaseURI) external onlyOwner {
         baseURI = newBaseURI;
+    }
+
+    function setRenderer(address newRenderer) external onlyOwner {
+        if (newRenderer == address(0)) revert ZeroAddress();
+        renderer = newRenderer;
+        emit RendererUpdated(newRenderer);
     }
 
     function transferOwnership(address newOwner) external onlyOwner {
@@ -113,7 +125,7 @@ contract DiscordYappers2026 {
         bytes calldata signature
     ) external nonReentrant returns (uint256 tokenId) {
         if (!mintOpen) revert MintClosed();
-        if (totalSupply >= maxSupplyLimit) revert SoldOut();
+
         if (discordId == 0) revert InvalidDiscordId();
         if (minAccountAge > 0) {
             uint256 createdSec = (discordId >> 22) / 1000 + 1420070400;
@@ -174,7 +186,10 @@ contract DiscordYappers2026 {
 
     function tokenURI(uint256 tokenId) external view returns (string memory) {
         if (_owners[tokenId] == address(0)) revert NonexistentToken();
-        return string.concat(baseURI, _toString(tokenId));
+        address renderer_ = renderer;
+        if (renderer_ == address(0)) revert RendererNotSet();
+        // Hosted baseURI is ignored. Metadata and the composited PNG image are produced onchain.
+        return IYappersRenderer(renderer_).tokenURI(tokenId, tokenTraits[tokenId]);
     }
 
     function getApproved(uint256 tokenId) external view returns (address) {

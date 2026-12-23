@@ -9,3 +9,7 @@ out/
 *.log
 *.local
 .DS_Store
+
+onchain-art/3d/
+onchain-art/preview/
+onchain-art/*sha256*.txt

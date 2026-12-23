@@ -126,8 +126,10 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style></head>
+</style><link rel="stylesheet" href="/wrapped.css">
+</head>
 <body class="select-none">
+  <video id="premiere" muted playsinline preload="none" aria-hidden="true"></video>
   <div id="appRoot" class="relative w-full min-h-screen flex flex-col justify-between overflow-hidden">
 
     <!-- CAMADA DE FUNDO DINÂMICA -->
@@ -140,16 +142,11 @@
           <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
           </svg>
-          <span id="topUserBadge">1. Connect Discord</span>
+          <span id="topUserBadge">Connect Discord</span>
         </button>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btnConnectWallet" class="flex items-center gap-2 px-3 py-1.5 rounded border border-emerald-400/45 bg-slate-950/70 hover:bg-slate-900 text-emerald-200 text-xs font-bold backdrop-blur-sm transition">
-          <span id="walletDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="topWalletBadge">Connect Wallet</span>
-        </button>
-      </div>
+
     </header>
 
     <main id="mainStage" class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-10 py-2"></main>
@@ -187,9 +184,9 @@
   </div>
 
   <script type="module">
-    import { Yapper3DStage } from '/viewer3d.js?v=2026v9';
+    import { Yapper3DStage } from '/volume-stage.js?v=orbit3';
     import { siteMusic } from '/music.js?v=2026v8';
-    import { discoverProviders, normalizeAccount, parseChainId, shortAddr, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=2026v8b';
+    import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=super1';
     // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
     const PROFILES = [
       {
@@ -236,7 +233,8 @@
       { id: 'apechain', name: 'ApeChain', rarity: 'EPIC', req: 'Active on ApeChain.', check: checkSlot('bg', 'apechain') },
       { id: 'zora', name: 'Zora', rarity: 'EPIC', req: 'Active on Zora, 5+ NFTs, or 3+ OpenSea events.', check: checkSlot('bg', 'zora') },
       { id: 'omnichain', name: 'Omnichain Nexus', rarity: 'ULTRA', req: 'Active across 3+ networks (30+ txs).', check: checkSlot('bg', 'omnichain') },
-      { id: 'opensea-whale', name: 'OpenSea Whale', rarity: 'ULTRA', req: '35+ NFTs, 300+ txs, 10+ OS events, or 500+ followers.', check: checkSlot('bg', 'opensea-whale') }
+      { id: 'opensea-whale', name: 'OpenSea Whale', rarity: 'ULTRA', req: '35+ NFTs, 300+ txs, 10+ OS events, or 500+ followers.', check: checkSlot('bg', 'opensea-whale') },
+      ...EXTRA_NETWORKS.map(([id,name])=>({id,name,rarity:'COMMON',req:'Trade an NFT on '+name,check:checkSlot('bg',id)}))
     ];
 
     const BASES = [
@@ -409,7 +407,7 @@
       { id: 'gamedays-intro', kind: 'intro', group: 5, icon: 'cal' },
       { id: 'aura-lab', kind: 'lab', group: 5, layerKey: 'aura', slotTitle: 'Auras Earned:', metricLabel: 'OG LEGACY', pct: (p) => String(p.yapperTier || 'YAPPER').toUpperCase(), val: (p) => String(p.accountYear || 2024), items: AURAS },
       { id: 'opensea-intro', kind: 'intro', group: 6, icon: 'sail' },
-      { id: 'bg-lab', kind: 'lab', group: 6, layerKey: 'bg', slotTitle: 'Backdrops Earned:', metricLabel: 'TOP NETWORK', pct: (p) => `${p.onchain?.activeChainsCount || 0} CHAINS · ${p.onchain?.nftCount || 0} NFTs`, val: (p) => String(p.onchain?.topChainName || 'Ethereum').toUpperCase(), items: BACKGROUNDS },
+      { id: 'bg-lab', kind: 'lab', group: 6, layerKey: 'bg', slotTitle: 'Backdrops Earned:', metricLabel: 'TOP NFT MARKET', pct: (p) => `${p.onchain?.activeChainsCount || 0} CHAINS · ${p.onchain?.nftCount || 0} NFTs`, val: (p) => String(p.onchain?.topChainName || 'Unranked').toUpperCase(), items: BACKGROUNDS },
       { id: 'squad-intro', kind: 'intro', group: 7, icon: 'friends' },
       { id: 'finalize-lab', kind: 'finalize', group: 8, icon: 'palette' },
       { id: 'summary', kind: 'summary', group: 9, icon: 'flag' }
@@ -589,13 +587,9 @@
         ? `<img src="${bgSrc}" alt="bg:${bg}" class="absolute inset-2 rounded-2xl w-[calc(100%-16px)] h-[calc(100%-16px)] object-cover border border-cyan-400/25 shadow-2xl opacity-95 pointer-events-none" />`
         : '';
 
-      if (allow3D && state.viewMode === 'depth') {
-        return `<div class="depth-frame relative ${sizeClass}">${bgLayer}${renderCharacterHTML('w-full h-full',false,false,false)}</div>`;
-      }
       if (allow3D && state.viewMode === '3d') {
         return `<div class="relative ${sizeClass}">
           ${bgLayer}
-          <button data-vmode="depth" class="btn-view-mode sr-only focus:not-sr-only">View original art</button>
           <div id="stage3dCanvasHost" class="relative z-10 w-full h-full cursor-grab active:cursor-grabbing"></div>
           <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 backdrop-blur-sm">
             <button data-anim3d="0" class="btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'idle' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}">Idle</button>
@@ -780,7 +774,7 @@
       }
       if (screen.id === 'opensea-intro') {
         const oc = p.onchain || {};
-        const topChains = Array.isArray(oc.topChains) && oc.topChains.length ? oc.topChains : [{ id: oc.topChain || 'ethereum', name: oc.topChainName || 'Ethereum', txCount: oc.topChainTxs || 0 }];
+        const topChains = oc.tradeStatus && !oc.topChain ? [] : Array.isArray(oc.topChains) && oc.topChains.length ? oc.topChains : [{ id: oc.topChain || 'ethereum', name: oc.topChainName || 'Unranked', txCount: oc.topChainTxs || 0 }];
         const maxTx = Math.max(1, ...topChains.map(c => c.txCount || 0));
         const rarity = computeCharacterRarity(state.equipped, p);
         return `<div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
@@ -808,14 +802,14 @@
             </div>
             <div class="space-y-2 pt-1">
               <div class="flex justify-between text-[11px] text-slate-300">
-                <span>Most Used Network: <strong class="text-white">${oc.topChainName || 'Ethereum'}</strong></span>
+                <span>${oc.tradeStatus==='partial'?'Incomplete trade history':oc.tradeStatus==='unavailable'?'Trade data unavailable':'Top NFT market'} · <strong class="text-white">${oc.topChainName || 'Unranked'}</strong></span>
                 <span class="font-mono text-[#38bdf8]">OS ${rarity.openseaScore} pts + Discord ${rarity.discordScore} pts</span>
               </div>
               ${topChains.slice(0, 4).map((c, idx) => `
                 <div class="space-y-1">
                   <div class="flex justify-between text-[11px] font-mono">
                     <span class="${idx === 0 ? 'text-sky-300 font-bold' : 'text-slate-400'}">${idx === 0 ? '#1 ' : ''}${c.name}</span>
-                    <span class="text-slate-300">${Number(c.txCount || 0).toLocaleString('en-US')} txs</span>
+                    <span class="text-slate-300">${Number(c.txCount || 0).toLocaleString('en-US')} trades</span>
                   </div>
                   <div class="h-1.5 w-full rounded bg-slate-900 overflow-hidden">
                     <div class="h-full ${idx === 0 ? 'bg-[#2081E2]' : 'bg-cyan-500/55'}" style="width:${Math.max(8, Math.round((c.txCount / maxTx) * 100))}%"></div>
@@ -824,7 +818,7 @@
               `).join('')}
             </div>
             ${!state.walletAddress ? `
-              <button id="btnOsSyncWallet" class="w-full py-2 rounded bg-[#2081E2] hover:bg-sky-500 text-white text-xs font-black tracking-wide uppercase transition">Connect Wallet to Pull Real OpenSea &amp; Top Chain</button>
+              <button id="btnOsSyncWallet" class="w-full py-2 rounded bg-[#2081E2] hover:bg-sky-500 text-white text-xs font-black tracking-wide uppercase transition">${state.liveUser?.oauthVerified?'Connect Wallet':'Connect Discord'}</button>
             ` : `
               <div class="text-[11px] text-slate-400 flex items-center justify-between">
                 <span>OS Followers ${oc.osFollowers || 0} · Farcaster ${oc.farcasterFollowers || 0} · EFP ${oc.efpFollowers || 0}</span>
@@ -838,7 +832,7 @@
             <p class="text-sm text-cyan-100/80">OpenSea collector depth, NFTs, multi-chain txs, and Web3 followers drive ~70% of your <strong>POOR → DEGEN → HOLDER → WHALE → ONCHAIN GOD</strong> rank, while Discord unlocks rare outfits and perks.</p>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-amber-400/35 bg-amber-500/10 text-amber-200 text-xs">
               <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">3D TIER</span>
-              HOLDER, WHALE &amp; NITRO VIP traits qualify for the upcoming Tripo 3D Animated Edition!
+              Only S+ characters unlock the interactive 3D relief.
             </div>
           </div>
         </div>`;
@@ -860,7 +854,7 @@
           </div>
           <div class="border border-[#2081E2]/55 bg-[#0a162c]/70 p-4 space-y-1">
             <div class="text-xs font-black text-sky-300 uppercase">TOP NETWORK &amp; NFTS</div>
-            <div class="text-xs text-white font-bold">${oc.topChainName || 'Ethereum'} (#1 BG)</div>
+            <div class="text-xs text-white font-bold">${oc.topChainName || 'Unranked'} (#1 BG)</div>
             <div class="text-[11px] text-sky-200/80">${oc.nftCount || 0} NFTs · ${oc.activeChainsCount || 0} chains · ${oc.totalTxs || 0} txs</div>
           </div>
           <div class="border border-emerald-400/45 bg-emerald-950/20 p-4 space-y-1">
@@ -877,6 +871,14 @@
       </div>`;
     }
 
+    function rarePool(key,items,p){
+      const unlocked=items.filter(t=>t.id!=='none'&&t.check(p)&&isTraitUnlocked(key,t.id,p));
+      for(const tier of ['ULTRA','NITRO','EPIC','RARE','COMMON','DEFAULT']){
+        const pool=unlocked.filter(t=>getTraitRarity(key,t.id)===tier);
+        if(pool.length)return pool;
+      }
+      return [];
+    }
     function renderLabStage(screen, p) {
       const isFinalize = screen.kind === 'finalize';
       let currentKey = screen.layerKey;
@@ -887,6 +889,7 @@
         items = map[currentKey] || BACKGROUNDS;
       }
 
+      const best=rarePool(currentKey,items,p);
       const countable = items.filter(i => i.id !== 'none');
       const unlockedCount = countable.filter(i => i.check(p)).length;
       const selectedId = state.equipped[currentKey];
@@ -895,12 +898,6 @@
       const activeRarity = getTraitRarity(currentKey, activeItem.id) || activeItem.rarity || 'DEFAULT';
       const rBadge = RARITY_BADGE[activeRarity] || RARITY_BADGE.DEFAULT;
       const charRarity = computeCharacterRarity(state.equipped, p);
-      const has3DAsset = (k, id) => Boolean(
-        k === 'base' || k === 'aura' ||
-        (k === 'headwear' && (id === 'halo' || id === 'diamondhalo' || state.customAssets?.models3d?.headwear?.[id])) ||
-        (k === 'wearable' && state.customAssets?.models3d?.wearable?.[id])
-      );
-      const is3DTier = has3DAsset(currentKey, activeItem.id);
       const hintText = getTraitUnlockHint(currentKey, activeItem.id, p);
 
       const leftHeader = isFinalize ? `
@@ -938,6 +935,7 @@
             <span class="text-xs font-bold uppercase tracking-wider text-cyan-200/90">${screen.metricLabel}</span>
           </div>
           <div class="flex items-center justify-between text-xs font-semibold text-slate-200 flex-wrap gap-2">
+            <button id="randomTrait" ${best.length?'':'disabled'} title="Highest unlocked tier in this category" class="rounded-full px-3 py-1.5 bg-lime-300 text-black font-bold disabled:opacity-40">⚄ Random · ${best.length?RARITY_META[getTraitRarity(currentKey,best[0].id)].label:'Locked'}</button>
             <span><span class="text-white font-bold">${unlockedCount}/${countable.length}</span> ${screen.slotTitle} Unlocked</span>
             <span class="text-[11px] font-mono text-sky-300">OpenSea ${charRarity.openseaScore} · Discord ${charRarity.discordScore}</span>
           </div>
@@ -962,7 +960,6 @@
                 const selected = item.id === selectedId;
                 const itemRarity = getTraitRarity(currentKey, item.id) || item.rarity || 'DEFAULT';
                 const r = RARITY_BADGE[itemRarity] || RARITY_BADGE.DEFAULT;
-                const is3D = has3DAsset(currentKey, item.id);
                 return `
                   <button data-trait="${item.id}" title="${item.name} (${r.label})" class="trait-tile chamfer-tile relative h-14 sm:h-16 border flex items-center justify-center overflow-hidden transition ${
                     selected
@@ -972,7 +969,6 @@
                         : 'border-slate-700/70 bg-slate-950/70 opacity-45 hover:opacity-80'
                   }">
                     ${item.id !== 'none' ? `<span class="absolute top-0 left-0 w-3 h-3 rarity-triangle" style="background:${r.tri};"></span>` : ''}
-                    ${is3D ? `<span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-slate-950/85 text-[8px] font-black text-amber-300 leading-tight">3D</span>` : ''}
                     ${!unlocked ? `<span class="absolute top-0.5 right-1 text-[9px] font-bold text-slate-300">${itemRarity === 'NITRO' ? 'N' : '<svg class="w-2.5 h-2.5 inline" viewBox="0 0 24 24" fill="currentColor"><path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2zm-7-3a2 2 0 1 1 4 0v3h-4V7z"/></svg>'}</span>` : ''}
                     ${renderThumbHTML(currentKey, item)}
                   </button>
@@ -986,7 +982,6 @@
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="text-sm font-bold text-white">${activeItem.name}</span>
                   ${activeRarity !== 'NONE' ? `<span class="px-1.5 py-0.5 text-[11px] font-black ${rBadge.cls}">${rBadge.label}</span>` : ''}
-                  ${is3DTier ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[10px] font-bold">3D Tier</span>` : ''}
                 </div>
                 <span class="text-xs font-bold ${activeUnlocked ? 'text-emerald-400' : 'text-rose-400'}">${activeUnlocked ? 'Unlocked' : 'Locked'}</span>
               </div>
@@ -999,14 +994,13 @@
           <div class="pb-6 order-first lg:order-last lg:col-span-7 flex flex-col items-center justify-end relative min-h-[285px] sm:min-h-[520px] lg:pl-10 pt-2">
             <!-- Toggle 2.5D vs 3D Interativo + Badge Numerico Visual -->
             <div class="relative z-20 mb-2 flex flex-wrap items-center justify-center gap-2">
-              <div class="inline-flex items-center gap-1 p-1 rounded-full border border-cyan-400/40 bg-slate-950/80 backdrop-blur-sm text-[11px] font-black">
+              ${canView3D() ? `<div class="inline-flex items-center gap-1 p-1 rounded-full border border-cyan-400/40 bg-slate-950/80 backdrop-blur-sm text-[11px] font-black">
                 <button data-vmode="2d" class="btn-view-mode px-3 py-1 rounded-full transition ${state.viewMode === '2d' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}">2.5D</button>
-                <button data-vmode="depth" class="btn-view-mode px-2 py-1 rounded-full text-[10px] font-black ${state.viewMode==='depth'?'bg-cyan-300 text-slate-950':'text-cyan-100'}">DEPTH</button>
                 <button data-vmode="3d"  class="btn-view-mode px-3 py-1 rounded-full transition flex items-center gap-1.5 ${state.viewMode === '3d' ? 'bg-amber-400 text-slate-950' : 'text-amber-300 hover:text-amber-200'}">
                   <span class="w-1.5 h-1.5 rounded-full ${state.viewMode === '3d' ? 'bg-slate-950' : 'bg-amber-400'}"></span>
-                  3D MODEL
+                  3D VIEW
                 </button>
-              </div>
+              </div>` : ''}
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-400/45 bg-slate-950/85 text-[11px] font-mono font-black text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.18)]">
                 <span>★ #${charRarity.estRank}</span>
                 <span class="text-slate-500">·</span>
@@ -1056,11 +1050,10 @@
               </div>
               <div class="mt-2 flex flex-col items-center gap-2">
                 ${renderCharacterHTML('aspect-square w-[min(76vw,325px)]', false, true, true)}
-                <div class="inline-flex items-center gap-1 p-0.5 rounded-full border border-violet-500/45 bg-slate-950/85 text-[10px] font-black">
+                ${canView3D() ? `<div class="inline-flex items-center gap-1 p-0.5 rounded-full border border-violet-500/45 bg-slate-950/85 text-[10px] font-black">
                   <button data-vmode="2d" class="btn-view-mode px-2.5 py-0.5 rounded-full ${state.viewMode === '2d' ? 'bg-violet-400 text-slate-950' : 'text-slate-300'}">2.5D</button>
-                  <button data-vmode="depth" class="btn-view-mode px-2 py-1 rounded-full text-[10px] font-black ${state.viewMode==='depth'?'bg-cyan-300 text-slate-950':'text-cyan-100'}">DEPTH</button>
-                <button data-vmode="3d"  class="btn-view-mode px-2.5 py-0.5 rounded-full ${state.viewMode === '3d' ? 'bg-amber-400 text-slate-950' : 'text-amber-300'}">3D MODEL</button>
-                </div>
+                <button data-vmode="3d"  class="btn-view-mode px-2.5 py-0.5 rounded-full ${state.viewMode === '3d' ? 'bg-amber-400 text-slate-950' : 'text-amber-300'}">3D VIEW</button>
+                </div>` : ''}
               </div>
             </div>
           </div>
@@ -1086,7 +1079,7 @@
               <div><div class="text-xs text-violet-300/75">Discord</div><div class="text-base sm:text-lg font-bold text-violet-200 truncate">${p.handle}</div></div>
               <div><div class="text-xs text-violet-300/75">Account Age</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${Number(p.ageDays || 0).toLocaleString('en-US')}d</div></div>
               <div><div class="text-xs text-violet-300/75">Servers</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${p.guildsCount || 0}</div></div>
-              <div><div class="text-xs text-violet-300/75">Top Network</div><div class="text-base sm:text-lg font-bold text-[#38bdf8]">${oc.topChainName || 'Ethereum'}</div></div>
+              <div><div class="text-xs text-violet-300/75">Top Network</div><div class="text-base sm:text-lg font-bold text-[#38bdf8]">${oc.topChainName || 'Unranked'}</div></div>
               <div><div class="text-xs text-violet-300/75">NFTs Held</div><div class="pixel-font text-2xl sm:text-3xl font-black text-[#38bdf8]">${oc.nftCount || 0}</div></div>
               <div><div class="text-xs text-violet-300/75">Followers</div><div class="pixel-font text-2xl sm:text-3xl font-black text-emerald-300">${Number(oc.totalFollowers || 0).toLocaleString('en-US')}</div></div>
               <div><div class="text-xs text-violet-300/75">Onchain Txs</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${Number(oc.totalTxs || 0).toLocaleString('en-US')}</div></div>
@@ -1108,7 +1101,7 @@
                 <div class="flex flex-wrap items-center gap-3 pt-1">
                   ${!state.walletAddress && acct.eligible ? `
                     <button id="btnSummaryConnectWallet" class="px-4 py-2.5 rounded-sm border border-cyan-400/70 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-100 text-xs font-black tracking-wide uppercase transition">
-                      Connect Wallet
+                      ${state.liveUser?.oauthVerified?"Connect Wallet":"Connect Discord"}
                     </button>
                   ` : ''}
                   <button id="btnSummaryMint" ${(state.mintBusy || !acct.eligible || !state.web3?.mintReady) ? 'disabled' : ''} class="px-5 py-2.5 rounded-sm bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 text-xs font-black tracking-wide uppercase transition">
@@ -1288,7 +1281,7 @@
       const p = getProfile();
       const isLive = state.profileId === 'live';
       const isOAuth = Boolean(isLive && p.oauthVerified);
-      const oauthOnly = Boolean(state.oauthConfigured);
+      const oauthOnly = true;
 
       document.getElementById('modalTitle').textContent = 'Connect Discord';
       const subEl = document.getElementById('modalSubtitle');
@@ -1474,6 +1467,7 @@
     }
 
     async function openWalletModal(autoMintAfter = false) {
+      if(!state.liveUser?.oauthVerified)return openConnectModal(false);
       const overlay = document.getElementById('modalOverlay');
       document.getElementById('modalTitle').textContent = 'Connect Wallet';
       const subEl = document.getElementById('modalSubtitle');
@@ -1591,7 +1585,16 @@
         const res = await fetch(`/api/onchain-profile?address=${encodeURIComponent(address)}${refresh ? '&refresh=1' : ''}`);
         const data = await res.json();
         if (res.ok && data.ok && data.onchain) {
-          const oc = data.onchain;
+          let oc = data.onchain;
+          for(let attempt=0;attempt<4 && oc.tradeStatus==='partial';attempt++){
+            await new Promise(resolve=>setTimeout(resolve,1600));
+            if(state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
+            const more=await fetch('/api/onchain-profile?address='+encodeURIComponent(address)).then(r=>r.json()).catch(()=>null);
+            if(!more?.onchain || more.onchain.tradeStatus==='unavailable')break;
+            const count=o=>Object.values(o.tradeCounts||{}).reduce((a,b)=>a+b,0);
+            if(more.onchain.tradeStatus==='partial' && count(more.onchain)<=count(oc))break;
+            oc=more.onchain;
+          }
           // If Cloudflare Worker shared IP was throttled on Routescan indexer, enrich directly via browser CORS!
           if ((oc.nftCount || 0) === 0 || (oc.erc20Count || 0) === 0) {
             try {
@@ -1611,9 +1614,10 @@
               }
             } catch {}
           }
+          if(state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
           state.onchain = oc;
-          if (!state.manualBgPicked && oc.topChain && BACKGROUNDS.some(b => b.id === oc.topChain)) {
-            state.equipped.bg = oc.topChain;
+          if (!state.manualBgPicked && oc.tradeStatus) {
+            state.equipped.bg = BACKGROUNDS.some(b=>b.id===oc.topChain)?oc.topChain:'lab-chamber';
           }
           ensureValidLoadout();
           return oc;
@@ -1630,7 +1634,7 @@
       const overlay = document.getElementById('modalOverlay');
       document.getElementById('modalTitle').textContent = 'Disclaimer & Rules';
       const subEl = document.getElementById('modalSubtitle');
-      subEl.textContent = 'Discord Yappers 2026 — Unofficial Community Project';
+      subEl.textContent = 'Onchain Wrapped — Unofficial Community Project';
       subEl.classList.remove('hidden');
       overlay.classList.remove('hidden');
       document.getElementById('modalBody').innerHTML = `
@@ -1654,6 +1658,7 @@
     }
 
     async function openMintWizardModal(requestedStep = null) {
+      if(!state.liveUser?.oauthVerified)return openConnectModal(false);
       const p = getProfile();
       const acct = getSnowflakeEligibility(p.discordId);
       const isDiscordReady = Boolean((state.oauthConfigured ? state.liveUser?.oauthVerified : (state.accountConfirmed || state.profileId !== 'preview')) && acct.eligible);
@@ -1770,7 +1775,7 @@
                   <button id="wizChangeWallet" class="text-[11px] text-slate-300 hover:text-white underline">Disconnect</button>
                 </div>
                 <div class="text-[11px] font-mono text-sky-300">
-                  ${state.onchainLoading ? 'Pulling OpenSea, Multi-chain RPCs & Followers...' : `Top Network: ${oc.topChainName || 'Ethereum'} · ${oc.nftCount || 0} NFTs · ${oc.totalFollowers || 0} Followers · ${rar.score} Score`}
+                  ${state.onchainLoading ? 'Pulling OpenSea, Multi-chain RPCs & Followers...' : `Top Network: ${oc.topChainName || 'Unranked'} · ${oc.nftCount || 0} NFTs · ${oc.totalFollowers || 0} Followers · ${rar.score} Score`}
                 </div>
               </div>
               <div class="rounded-lg border border-slate-800 bg-slate-950/75 p-3 text-[11px] text-slate-300">
@@ -1779,7 +1784,7 @@
                   : `Pre-deploy voucher mode (Ethereum Mainnet contract pending). Generates verified off-chain receipt, metadata JSON &amp; 800&times;800 NFT image.`}
               </div>
               <button id="wizConfirmMintBtn" ${state.mintBusy ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wide transition">
-                ${state.minted ? `View Minted NFT #${state.lastMintRecord?.tokenId || 1}` : (state.web3?.contractAddress ? 'Confirm Free Mint (0.00 ETH)' : 'Mint not open')}
+                ${state.minted ? `View Minted NFT #${state.lastMintRecord?.tokenId || 1}` : (state.web3?.mintReady ? 'Confirm Free Mint (0.00 ETH)' : 'Mint not open')}
               </button>
             ` : `
               <div class="space-y-2 text-xs">
@@ -2081,7 +2086,7 @@
       ctx.font = 'bold 42px sans-serif';
       ctx.fillText(`${rar.rank} · ${rar.label} (${rar.score} pts)`, 565, 195);
       const rows = [
-        ['Discord', `${p.handle} (${Number(p.ageDays || 0).toLocaleString('en-US')}d)`, 'Top Network', String(oc.topChainName || 'Ethereum')],
+        ['Discord', `${p.handle} (${Number(p.ageDays || 0).toLocaleString('en-US')}d)`, 'Top Network', String(oc.topChainName || 'Unranked')],
         ['NFTs Held', String(oc.nftCount || 0), 'Web3 Followers', Number(oc.totalFollowers || 0).toLocaleString('en-US')],
         ['OpenSea Score', `${rar.openseaScore} pts`, 'Discord Score', `${rar.discordScore} pts`],
         ['Yapper Tier', p.yapperTier || 'Yapper', 'Nitro Status', p.nitro ? 'Nitro VIP' : 'Standard']
@@ -2105,7 +2110,7 @@
       const seq = ++sync3dSeq;
       const host = document.getElementById('stage3dCanvasHost');
       if (state.viewMode !== '3d' || !host) {
-        if (state.stage3d && state.viewMode !== '3d') {
+        if (state.stage3d) {
           state.stage3d.dispose();
           state.stage3d = null;
         }
@@ -2120,7 +2125,7 @@
           if (!state.stage3d) {
             liveHost.innerHTML = '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-xs font-bold text-amber-300/90"><div class="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div><span>Loading model...</span></div>';
           }
-          const mod = await import('/viewer3d.js?v=2026v9');
+          const mod = await import('/volume-stage.js?v=orbit3');
           if (seq !== sync3dSeq || state.viewMode !== '3d') return;
           if (!state.stage3d) {
             state.stage3d = new mod.Yapper3DStage(liveHost);
@@ -2139,23 +2144,37 @@
       await sync3dPromise;
     }
 
+    function canView3D(){
+      if(state.minted && state.lastMintRecord?.packedTraits)return (BigInt(state.lastMintRecord.packedTraits)>>63n)===1n;
+      return Boolean(state.liveUser?.oauthVerified && state.walletAddress && state.onchain && computeCharacterRarity(state.equipped,getProfile()).rank==='S+');
+    }
     function render() {
+      if(state.minted&&state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
+      if(!canView3D())state.viewMode='2d';
       const p = getProfile();
       const screen = SCREENS[state.screenIdx];
+      const root=document.getElementById('appRoot');
+      if(root.dataset.scene!==screen.id){
+        root.dataset.scene=screen.id;
+        root.dataset.kind=screen.kind;
+        root.style.setProperty('--tone', ['#bcff38','#ff7aac','#6ef0ff','#ffbe38','#bda0ff'][screen.group%5]||'#bcff38');
+        const main=document.getElementById('mainStage');
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+          main.animate([{opacity:0,transform:'translateY(24px) scale(.94)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});
+          if(root.dataset.entered){
+            const wipe=document.createElement('div');
+            wipe.className='chapterWipe';
+            wipe.textContent=screen.kind==='summary'?'YOUR WRAPPED':String(state.screenIdx+1).padStart(2,'0');
+            root.append(wipe);setTimeout(()=>wipe.remove(),540);
+          }
+        }
+        root.dataset.entered='yes';
+      }
 
       const badgeEl = document.getElementById('topUserBadge');
-      if (state.accountConfirmed || state.profileId !== 'preview') {
-        badgeEl.textContent = p.handle;
-      } else {
-        badgeEl.textContent = '1. Connect Discord';
-      }
-      const wBadge = document.getElementById('topWalletBadge');
-      const wDot = document.getElementById('walletDot');
-      if (wBadge && wDot) {
-        wBadge.textContent = state.walletAddress ? shortAddr(state.walletAddress) : 'Connect Wallet';
-        wDot.className = `w-2 h-2 rounded-full ${state.walletAddress ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`;
-      }
-
+      const verified=Boolean(state.liveUser?.oauthVerified);
+      badgeEl.textContent=verified?(state.walletAddress?shortAddr(state.walletAddress):'Connect Wallet'):'Connect Discord';
+      badgeEl.parentElement.querySelector('svg').style.display=verified?'none':'';
       // Fundo + vinheta
       const bg = document.getElementById('stageBackdrop');
       const vig = document.getElementById('stageVignette');
@@ -2212,6 +2231,14 @@
         const map = { bg: BACKGROUNDS, base: BASES, colorway: COLORWAYS, outfits: OUTFITS, headwear: HEADWEARS, shoes: SHOES, wearable: WEARABLES, aura: AURAS, expressions: EXPRESSIONS };
         const items = screen.kind === 'finalize' ? map[currentKey] : screen.items;
 
+        document.getElementById('randomTrait')?.addEventListener('click',()=>{
+          const best=rarePool(currentKey,items,getProfile());
+          const pool=best.length>1?best.filter(x=>x.id!==state.equipped[currentKey]):best;
+          if(!pool.length)return;
+          state.equipped[currentKey]=pool[Math.floor(Math.random()*pool.length)].id;
+          if(currentKey==='bg')state.manualBgPicked=true;
+          state.previewLockedId=null;state.justEquipped=true;render();
+        });
         document.querySelectorAll('.trait-tile').forEach(btn => {
           btn.addEventListener('click', () => {
             const clicked = items.find(i => i.id === btn.dataset.trait);
@@ -2229,10 +2256,11 @@
         });
       }
 
+      if(state.minted)stage.querySelectorAll('#randomTrait,.trait-tile').forEach(b=>b.disabled=true);
       document.querySelectorAll('.btn-view-mode').forEach(btn => {
         btn.addEventListener('click', () => {
           const next = btn.dataset.vmode;
-          if (state.viewMode === next) return;
+          if (state.viewMode === next || (next==='3d'&&!canView3D())) return;
           state.viewMode = next;
           if (next !== '3d' && state.stage3d) {
             state.stage3d.dispose();
@@ -2291,8 +2319,10 @@
       render();
     });
     document.getElementById('btnReplay').addEventListener('click', () => { state.screenIdx = 0; render(); });
-    document.getElementById('btnConnectWallet').addEventListener('click', () => openWalletModal(false));
-    document.getElementById('btnOpenConnectModal').addEventListener('click', () => openConnectModal(false));
+    document.getElementById('btnOpenConnectModal').addEventListener('click',()=>{
+      if(!state.liveUser?.oauthVerified)location.assign('/api/auth/discord');
+      else openWalletModal(false);
+    });
     document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('modalOverlay').classList.add('hidden'));
 
     const musicLabel = document.getElementById('musicStatusText');
@@ -2317,6 +2347,7 @@
       try {
         const [sesRes, manRes] = await Promise.all([fetch('/api/session',{signal:AbortSignal.timeout(8000)}).catch(()=>({ok:false})), fetch('/assets/catalog-2026v8.json').then(r => r.ok ? r : fetch('/api/assets-manifest'))]);
         if (manRes.ok) state.customAssets = (await manRes.json()).manifest || {};
+        state.customAssets.bg={...state.customAssets.bg,...Object.fromEntries(EXTRA_NETWORKS.map(([id])=>[id,'/networks/'+id+'.png?v=orbit3']))};
         if (!sesRes.ok) state.mintStatusMsg = 'Session unavailable. Reload before minting.';
         if (sesRes.ok) {
           const s = await sesRes.json();
@@ -2370,6 +2401,7 @@
         }
       } catch {}
       ensureValidLoadout();
+      if(state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
       render();
       if (state.liveUser && state.web3?.mintReady && !state.minted) recoverMint(state.liveUser.discordId).catch(()=>{state.mintStatusMsg='Could not check receipt. Reload to retry.';});
       const sp = new URLSearchParams(location.search);
@@ -2380,5 +2412,17 @@
 
     boot();
   </script>
-</body>
+<script>
+const closeIntro=()=>document.getElementById('premiere')?.remove();
+const opening=document.getElementById('premiere');
+if(matchMedia('(prefers-reduced-motion: reduce)').matches||location.search.includes('oauth='))closeIntro();
+else {
+  opening.onended=opening.onerror=closeIntro;
+  opening.src=innerWidth<innerHeight?'/intro-mobile.mp4?v=star':'/intro.mp4?v=star';
+  opening.play().catch(closeIntro);
+  setTimeout(closeIntro,12000);
+}
+opening.style.pointerEvents='auto'; opening.addEventListener('click',closeIntro,{once:true});
+document.addEventListener('keydown',closeIntro,{once:true});
+</script></body>
 </html>
