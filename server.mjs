@@ -1,7 +1,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import { AbiCoder } from 'ethers';
 import { DEFAULT_ASSETS_MANIFEST, handleApiRequest } from './lib/core.mjs';
 
 const ROOT_DIR = process.cwd();
@@ -10,8 +9,6 @@ loadDotEnv(path.join(ROOT_DIR, '.env'));
 const PORT = Number(process.env.PORT || 4173);
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const DATA_DIR = path.join(ROOT_DIR, 'data');
-const MINTS_FILE = path.join(DATA_DIR, 'mints.json');
-const RECAPS_FILE = path.join(DATA_DIR, 'imported-recaps.json');
 const SNAPSHOTS_FILE = path.join(DATA_DIR, 'snapshots.json');
 
 function loadDotEnv(filePath) {
@@ -29,8 +26,6 @@ function loadDotEnv(filePath) {
 
 function ensureLocalDataFiles() {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  if (!fs.existsSync(MINTS_FILE)) fs.writeFileSync(MINTS_FILE, '[]', 'utf8');
-  if (!fs.existsSync(RECAPS_FILE)) fs.writeFileSync(RECAPS_FILE, '{}', 'utf8');
   if (!fs.existsSync(SNAPSHOTS_FILE)) fs.writeFileSync(SNAPSHOTS_FILE, '{}', 'utf8');
 }
 
@@ -47,31 +42,18 @@ function writeLocalJson(filePath, data) {
 const localDiskStorage = {
   mode: 'local-json',
   durable: true,
-  async getMints() { return readLocalJson(MINTS_FILE, []); },
-  async saveMints(mints) { writeLocalJson(MINTS_FILE, mints); return true; },
-  async getRecapsMap() { return readLocalJson(RECAPS_FILE, {}); },
-  async saveRecapsMap(map) { writeLocalJson(RECAPS_FILE, map); return true; },
-  async getUserSnapshot(discordId) {
+  async getUserSnapshot(subject) {
     const all = readLocalJson(SNAPSHOTS_FILE, {});
-    return all[discordId] || null;
+    return all[subject] || null;
   },
-  async saveUserSnapshot(discordId, snapshot) {
+  async saveUserSnapshot(subject, snapshot) {
     const all = readLocalJson(SNAPSHOTS_FILE, {});
-    if (all[discordId]) return all[discordId];
-    all[discordId] = snapshot;
+    if (all[subject]) return all[subject];
+    all[subject] = snapshot;
     writeLocalJson(SNAPSHOTS_FILE, all);
     return snapshot;
   },
-  async saveNftImage(id, bytes) {
-    const imgDir = path.join(DATA_DIR, 'images');
-    fs.mkdirSync(imgDir, { recursive: true });
-    fs.writeFileSync(path.join(imgDir, `${id}.png`), bytes);
-    return true;
-  },
-  async getNftImage(id) {
-    const p = path.join(DATA_DIR, 'images', `${id}.png`);
-    return fs.existsSync(p) ? fs.readFileSync(p) : null;
-  }
+
 };
 
 function scanAssetsManifest() {
@@ -94,6 +76,8 @@ function scanAssetsManifest() {
 }
 
 const MIME_TYPES = {
+  '.woff2':'font/woff2',
+  '.mp4':'video/mp4',
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.mjs': 'application/javascript; charset=utf-8',
@@ -144,97 +128,8 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.statusCode = 400;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ error: err.message }));
+      res.end(JSON.stringify({ error: 'Cannot process request.' }));
     }
-    return;
-  }
-
-  if (pathname === '/__deployer' && req.method === 'GET') {
-    const artifactPath = path.join(ROOT_DIR, 'out', 'DiscordYappers2026.sol', 'DiscordYappers2026.json');
-    if (!fs.existsSync(artifactPath)) {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end('Artifact not found. Run forge build first.');
-      return;
-    }
-    const artifact = JSON.parse(fs.readFileSync(artifactPath, 'utf8'));
-    const maxSupply = BigInt(process.env.MAX_SUPPLY || '10000');
-    const signerAddr = process.env.DEPLOY_SIGNER_ADDRESS || '0xF96dC0555Ee49801943e7FcE5DecaA8ED15eB90c';
-    const baseUri = process.env.DEPLOY_BASE_URI || 'https://discord-yappers-2026.pages.dev/api/metadata/';
-    const encodedArgs = AbiCoder.defaultAbiCoder().encode(['uint256', 'address', 'string'], [maxSupply, signerAddr, baseUri]);
-    const bytecode = artifact.bytecode.object.startsWith('0x') ? artifact.bytecode.object : ('0x' + artifact.bytecode.object);
-    const deployData = bytecode + encodedArgs.slice(2);
-    const deployerHtml = `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><title>Local Burner Deployer · DiscordYappers2026</title>
-<style>body{font-family:system-ui,sans-serif;background:#070c16;color:#e2e8f0;max-width:720px;margin:40px auto;padding:24px;border:1px solid #1e293b;border-radius:16px}
-.box{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:14px;margin:12px 0;font-family:monospace;font-size:13px;word-break:break-all}
-button{background:#22d3ee;color:#020617;border:0;padding:12px 18px;border-radius:10px;font-weight:800;cursor:pointer;margin-right:8px}
-button:disabled{opacity:.4;cursor:not-allowed}.ok{color:#34d399}.err{color:#fb7185}</style></head>
-<body>
-<h2>Deploy Local ERC-721 (Ethereum Mainnet · Chain 1)</h2>
-<p>Esta pagina roda apenas no localhost (nunca vai para o Cloudflare Pages). Use sua <strong>carteira burner/nova</strong>.</p>
-<div class="box">
-  <div><b>Rede:</b> Ethereum Mainnet (chainId 1)</div>
-  <div><b>Max Supply:</b> ${maxSupply.toString()}</div>
-  <div><b>Voucher Signer (Cloudflare Secret):</b> ${signerAddr}</div>
-  <div><b>Base URI:</b> ${baseUri}</div>
-</div>
-<div id="wallets" style="margin:14px 0">Detectando carteiras EIP-6963...</div>
-<div id="info" class="box">Nenhuma carteira conectada ainda.</div>
-<button id="btnDeploy" disabled>1-Click Deploy na Ethereum Mainnet</button>
-<div id="status" class="box">Aguardando conexao da carteira burner...</div>
-<script>
-const DEPLOY_DATA = ${JSON.stringify(deployData)};
-const providers = [];
-let activeProvider = null, activeAddr = '';
-window.addEventListener('eip6963:announceProvider', (e) => {
-  if (!providers.some(p => p.info?.uuid === e.detail?.info?.uuid)) { providers.push(e.detail); renderWallets(); }
-});
-window.dispatchEvent(new Event('eip6963:requestProvider'));
-setTimeout(() => { if (!providers.length && window.ethereum) { providers.push({ info: { name: 'Browser Wallet', uuid: 'win' }, provider: window.ethereum }); } renderWallets(); }, 350);
-function renderWallets() {
-  const wEl = document.getElementById('wallets');
-  if (!providers.length) { wEl.innerHTML = '<span class="err">Nenhuma wallet detectada neste navegador. Abra no Brave.</span>'; return; }
-  wEl.innerHTML = providers.map((p, i) => '<button onclick="connect(' + i + ')">Conectar ' + (p.info?.name || 'Wallet') + '</button>').join('');
-}
-async function connect(idx) {
-  const st = document.getElementById('status'), info = document.getElementById('info');
-  try {
-    activeProvider = providers[idx].provider;
-    const accs = await activeProvider.request({ method: 'eth_requestAccounts' });
-    activeAddr = accs[0];
-    try { await activeProvider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: '0x1' }] }); } catch (e) {}
-    const chainHex = await activeProvider.request({ method: 'eth_chainId' });
-    const [balHex, gasPriceHex, gasEstHex] = await Promise.all([
-      activeProvider.request({ method: 'eth_getBalance', params: [activeAddr, 'latest'] }),
-      activeProvider.request({ method: 'eth_gasPrice' }),
-      activeProvider.request({ method: 'eth_estimateGas', params: [{ from: activeAddr, data: DEPLOY_DATA, value: '0x0' }] }).catch(() => '0x1c2000')
-    ]);
-    const balEth = Number(BigInt(balHex)) / 1e18;
-    const estCostEth = (Number(BigInt(gasEstHex) * BigInt(gasPriceHex)) / 1e18);
-    info.innerHTML = '<div><b>Burner/Owner conectada:</b> ' + activeAddr + '</div><div><b>ChainId atual:</b> ' + parseInt(chainHex, 16) + '</div><div><b>Saldo ETH:</b> ' + balEth.toFixed(6) + ' ETH</div><div><b>Custo estimado agora:</b> ~' + estCostEth.toFixed(6) + ' ETH (' + parseInt(gasEstHex, 16).toLocaleString() + ' gas)</div>';
-    document.getElementById('btnDeploy').disabled = (parseInt(chainHex, 16) !== 1);
-    st.innerHTML = parseInt(chainHex, 16) === 1 ? '<span class="ok">Pronto! Confira se a carteira acima e a BURNER e clique em Deploy.</span>' : '<span class="err">Troque a carteira para Ethereum Mainnet (chainId 1).</span>';
-  } catch (err) { st.innerHTML = '<span class="err">Erro: ' + (err?.message || err) + '</span>'; }
-}
-document.getElementById('btnDeploy').onclick = async () => {
-  const st = document.getElementById('status');
-  try {
-    st.textContent = 'Confirme a transacao de Deploy na carteira...';
-    const txHash = await activeProvider.request({ method: 'eth_sendTransaction', params: [{ from: activeAddr, data: DEPLOY_DATA, value: '0x0' }] });
-    st.innerHTML = 'Tx enviada: <a style="color:#22d3ee" target="_blank" href="https://etherscan.io/tx/' + txHash + '">' + txHash + '</a><br>Aguardando mineracao...';
-    for (let i = 0; i < 120; i++) {
-      const r = await activeProvider.request({ method: 'eth_getTransactionReceipt', params: [txHash] });
-      if (r && r.contractAddress) {
-        st.innerHTML = '<div class="ok"><b>CONTRATO PUBLICADO!</b><br>CONTRACT_ADDRESS: <b>' + r.contractAddress + '</b><br>Tx: <a style="color:#22d3ee" target="_blank" href="https://etherscan.io/address/' + r.contractAddress + '">' + r.contractAddress + '</a></div>';
-        return;
-      }
-      await new Promise(ok => setTimeout(ok, 2000));
-    }
-  } catch (err) { st.innerHTML = '<span class="err">Deploy cancelado/erro: ' + (err?.message || err) + '</span>'; }
-};
-</script></body></html>`;
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    res.end(deployerHtml);
     return;
   }
 
@@ -250,6 +145,6 @@ document.getElementById('btnDeploy').onclick = async () => {
   fs.createReadStream(filePath).pipe(res);
 });
 
-server.listen(PORT, () => {
-  console.log(`Discord Yappers Mint rodando em http://localhost:${PORT}`);
+server.listen(PORT, '127.0.0.1', () => {
+  console.log(`Discord Yappers Mint rodando em http://127.0.0.1:${PORT}`);
 });

@@ -176,6 +176,14 @@ export function isTraitUnlocked(layerKey, traitId, p = {}) {
   const rarity = getTraitRarity(layerKey, traitId);
   if (!rarity) return false;
   if (layerKey === 'base' || layerKey === 'colorway' || rarity === 'DEFAULT' || rarity === 'NONE') return true;
+  // The creation flow only receives collection unlock bits, never a raw profile.
+  // The Discord and wallet conditions in the rules below are independent alternatives.
+  if (p?.unlocks) {
+    if (p.eligible === false) return false;
+    const idx = TRAIT_LISTS[layerKey].indexOf(traitId);
+    if (layerKey !== 'bg' && (Number(p.unlocks[layerKey]) & (1 << idx))) return true;
+    return isTraitUnlocked(layerKey, traitId, {onchain:p.onchain, eligible:true});
+  }
   if (rarity === 'NITRO') return Boolean(p?.nitro);
   if (p?.eligible === false) return false;
 
@@ -189,7 +197,7 @@ export function isTraitUnlocked(layerKey, traitId, p = {}) {
   const hasBadge = Boolean(p?.hasBadge || (Array.isArray(p?.badges) && p.badges.length > 0) || Number(p?.publicFlags || 0) > 0);
   const ogBadge = Boolean(p?.ogBadgeBonus);
   const hasDecor = Boolean(p?.hasDecoration);
-  const hasClan = Boolean(p?.clanTag);
+  const hasClan = Boolean(p?.hasClan);
 
   // OpenSea Wrapped + Onchain Multi-Chain + Web3 Followers signals
   const oc = p?.onchain || {};
@@ -271,8 +279,12 @@ export function getTraitUnlockHint(layerKey, traitId, p = {}) {
   const activeChains = Number(oc.activeChainsCount || 0);
   const followers = Number(oc.totalFollowers ?? p?.totalFollowers ?? 0);
 
+  if (p?.unlocks && layerKey !== 'bg') {
+    if (p.eligible === false) return 'Your account does not meet the age requirement yet.';
+    return ok ? 'Unlocked · ' + (RARITY_META[rarity]?.label || rarity) : 'Locked · ' + (RARITY_META[rarity]?.label || rarity);
+  }
   if (rarity === 'NITRO') return ok ? 'Unlocked via active Discord Nitro (NITRO VIP).' : 'Requires Discord Nitro (NITRO VIP).';
-  if (p?.eligible === false) return `Locked: ${age}d account (< 365d minimum).`;
+  if (p?.eligible === false) return 'Your account does not meet the age requirement yet.';
   const rLabel = RARITY_META[rarity]?.label || rarity;
   if (ok) {
     if (layerKey === 'bg' && oc.topChain === traitId) return `Auto-matched: #1 NFT trading network (${oc.topChainName || traitId}).`;
@@ -355,28 +367,29 @@ export function computeCharacterRarity(equipped = {}, p = {}) {
   const discordBadgePts = p?.ogBadgeBonus ? 40 : ((p?.hasBadge || (Array.isArray(p?.badges) && p.badges.length > 0)) ? 18 : 0);
   const discordRolePts = owned >= 1 ? 15 : admin >= 1 ? 8 : 0;
   const discordLegacyPts = discordAgePts + discordGuildPts + discordBadgePts + discordRolePts + (p?.nitro ? 25 : 0);
-  const discordScore = traitsScore + discordLegacyPts;
+  const discordScore = traitsScore + (p?.unlocks ? p.legacyPoints : discordLegacyPts);
 
   const score = openseaScore + discordScore;
 
-  const tier = score >= 620 ? { rank: 'S+', label: 'ONCHAIN GOD', cls: 'bg-amber-400 text-slate-950', topPct: 'Top 0.5%', estRank: Math.max(1, 25 - Math.min(24, Math.floor((score - 620) / 15))) }
-    : score >= 440 ? { rank: 'S',  label: 'WHALE',       cls: 'bg-orange-500 text-white',      topPct: 'Top 2.5%', estRank: 26 + Math.max(0, Math.floor((620 - score) * 0.4)) }
-      : score >= 260 ? { rank: 'A',  label: 'HOLDER',      cls: 'bg-violet-500 text-white',      topPct: 'Top 8%',   estRank: 100 + Math.max(0, Math.floor((440 - score) * 1.1)) }
-        : score >= 130 ? { rank: 'B',  label: 'DEGEN',       cls: 'bg-sky-400 text-slate-950',     topPct: 'Top 22%',  estRank: 300 + Math.max(0, Math.floor((260 - score) * 2.5)) }
-          : score >= 55  ? { rank: 'C',  label: 'POOR',        cls: 'bg-emerald-500 text-slate-950', topPct: 'Top 55%',  estRank: 650 + Math.max(0, Math.floor((130 - score) * 3.5)) }
-            : { rank: 'D', label: 'BROKE', cls: 'bg-slate-400 text-slate-950', topPct: 'Bottom 45%', estRank: 950 };
+  const tier = score >= 620 ? { rank: 'S+', label: 'ONCHAIN GOD', cls: 'bg-amber-400 text-slate-950' }
+    : score >= 440 ? { rank: 'S',  label: 'WHALE',       cls: 'bg-orange-500 text-white' }
+      : score >= 260 ? { rank: 'A',  label: 'HOLDER',      cls: 'bg-violet-500 text-white' }
+        : score >= 130 ? { rank: 'B',  label: 'DEGEN',       cls: 'bg-sky-400 text-slate-950' }
+          : score >= 55  ? { rank: 'C',  label: 'POOR',        cls: 'bg-emerald-500 text-slate-950' }
+            : { rank: 'D', label: 'BROKE', cls: 'bg-slate-400 text-slate-950' };
 
   const powerPct = Math.min(100, Math.max(4, Math.round((score / 850) * 100)));
   return { score, openseaScore, discordScore, traitsScore, followerPts, powerPct, ...tier };
 }
 
-// Encoder ABI exato para freeMint(uint256 discordId, uint64 packedTraits, uint256 deadline, bytes signature)
-// Selector exato keccak256("freeMint(uint256,uint64,uint256,bytes)")[:4]
-export const FREE_MINT_SELECTOR = '0xd62a90a1';
+// ABI for freeMint(bytes32,uint64,uint256,bytes). Reject legacy numeric IDs.
+export const FREE_MINT_SELECTOR = '0x4caf4d68';
 
 const pad64 = (hexNoPrefix) => hexNoPrefix.padStart(64, '0');
-export function encodeFreeMintCalldata(discordId, packedTraits, deadline, signatureHex, selector = FREE_MINT_SELECTOR) {
-  const dIdHex = BigInt(discordId).toString(16);
+export function encodeFreeMintCalldata(passId, packedTraits, deadline, signatureHex, selector = FREE_MINT_SELECTOR) {
+  if (selector !== FREE_MINT_SELECTOR || !/^0x[0-9a-f]{64}$/i.test(passId) || BigInt(passId) <= 0xffffffffffffffffn) throw Error('Invalid mint pass.');
+  if (!/^0x[0-9a-f]{130}$/i.test(signatureHex) || !/^\d+$/.test(packedTraits) || BigInt(packedTraits) > 0xffffffffffffffffn || !Number.isSafeInteger(Number(deadline)) || Number(deadline) < 1) throw Error('Invalid voucher.');
+  const passHex = passId.slice(2);
   const trHex = BigInt(packedTraits).toString(16);
   const dlHex = BigInt(deadline || 0).toString(16);
   const cleanSig = String(signatureHex || '0x').replace(/^0x/i, '');
@@ -385,7 +398,7 @@ export function encodeFreeMintCalldata(discordId, packedTraits, deadline, signat
   const sigData = cleanSig.padEnd(sigPaddedLen, '0');
   const offset = (4 * 32).toString(16);
   return selector +
-    pad64(dIdHex) +
+    pad64(passHex) +
     pad64(trHex) +
     pad64(dlHex) +
     pad64(offset) +
@@ -396,10 +409,9 @@ export function encodeFreeMintCalldata(discordId, packedTraits, deadline, signat
 const KNOWN_ERROR_SELECTORS = {
   '589ed34b': 'Mint is currently closed on contract.',
 
-  '113acfa8': 'This Discord account has already minted.',
+  'a0811a93': 'This Discord account has already minted.',
   'de99dafe': 'This wallet has already minted.',
-  '169abf57': 'Invalid Discord ID.',
-  '831e567b': 'Discord account too new: minimum 1 year required for Checkpoint 2026.',
+  '2057e0e2': 'Invalid mint pass.',
   '8baa579f': 'Invalid voucher signature.',
   'ee5806a2': 'Voucher expired. Please try again.'
 };
@@ -411,8 +423,7 @@ export function parseWeb3Error(err) {
   const raw = String(err?.data || err?.error?.data || err?.message || '');
   const hexSel = raw.match(/0x([0-9a-fA-F]{8})/)?.[1]?.toLowerCase();
   if (hexSel && KNOWN_ERROR_SELECTORS[hexSel]) return KNOWN_ERROR_SELECTORS[hexSel];
-  if (/AccountTooNew/i.test(raw)) return 'Discord account too new: minimum 1 year required for Checkpoint 2026.';
-  if (/AlreadyMintedDiscord/i.test(raw)) return 'This Discord account has already minted.';
+  if (/AlreadyMintedAccount/i.test(raw)) return 'This Discord account has already minted.';
   if (/AlreadyMintedWallet/i.test(raw)) return 'This wallet has already minted.';
   if (/insufficient funds/i.test(raw)) return 'Insufficient funds for gas (mint is 0.00 ETH free).';
   return clean(err?.shortMessage || err?.message || 'Wallet communication error.', 160);
@@ -449,7 +460,7 @@ export async function executeOnchainFreeMint({ provider, account, voucher, chain
   await switchOrAddChain(provider, chainConfig);
 
   const calldata = encodeFreeMintCalldata(
-    voucher.discordId,
+    voucher.passId,
     voucher.packedTraits,
     voucher.deadline,
     voucher.signature,

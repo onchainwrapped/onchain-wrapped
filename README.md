@@ -1,6 +1,6 @@
 # Onchain Wrapped (`@Wrapped_2026`)
 
-Interactive **Discord Checkpoint x OpenSea 2026** identity card builder, 2.5D / interactive WebGL viewer, and EIP-191 verified free-mint platform hosted on Cloudflare Pages, with D1, KV, and Workers AI.
+Interactive **Discord Checkpoint x OpenSea 2026** identity card builder, 2.5D / interactive WebGL viewer, and EIP-191 verified free-mint platform hosted on Cloudflare Pages, with D1 and KV.
 
 Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@Wrapped_2026](https://x.com/Wrapped_2026)
 
@@ -10,7 +10,7 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
 - **Artwork.** Art stays the existing layered PNG character art. Onchain rendering composites those same layers.
 - **Free mint.** Mint price is **0.00 ETH**. Network gas still applies when minting opens.
 - **Mint status.** Mint is **closed** until the contract is deployed later.
-- **Profile data.** Discord connect and wallet connect pull the profile data. No upload is required.
+- **Profile data.** Connect Discord first, then a wallet. No checkpoint uploads. Only wearable unlocks and a combined point value are persisted under an opaque lookup key.
 - **Preview.** [`/onchain-preview.html`](https://onchainwrapped.pages.dev/onchain-preview.html) shows site art, the onchain image, and the 3D model for the same packed traits.
 
 ## Architecture
@@ -19,10 +19,9 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
 - **API & Edge Worker (`functions/api/[[path]].js`, `lib/core.mjs`)**:
   - Discord OAuth2 verification + first-verification snapshot lock.
   - Multi-chain on-chain & follower aggregation powering weighted rarity tiers (`Poor` -> `Degen` -> `Holder` -> `Whale` -> `S+ Onchain God`).
-  - Cloudflare Workers AI OCR fallback (`env.AI`) for Checkpoint card verification.
+  - Checkpoint uploads are disabled. The sharing action exports a square image of the art only.
   - Cloudflare D1 (`MINT_DB`) & KV (`YAPPERS_KV`) persistence + fail-closed Web3 mint gate until `CONTRACT_ADDRESS`, `MINT_SIGNER_PRIVATE_KEY`, and `MINT_DB` are configured.
 - **Smart Contract (`contracts/DiscordYappers2026.sol`, `test/DiscordYappers2026.t.sol`)**: ERC-721 with compact uint64 packed trait encoding and EIP-191 mint voucher verification. Collection metadata is intended to be fully onchain once the contract is deployed.
-- **Optional Discord Companion (`bot/import-bot.mjs`)**: Lightweight Node 24 WebSocket listener for Checkpoint share ingestion.
 - **Hosting**: Cloudflare Pages.
 
 ## Security & Open-Source Model
@@ -34,9 +33,10 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
 ## Local Development
 
 ```bash
-npm install
+npm ci
+npm run build:ui
 cp .env.example .env
-# Fill in DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, SESSION_SECRET, etc.
+# Fill in DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET, SESSION_SECRET and a separate development ACCOUNT_KEY.
 node server.mjs
 ```
 
@@ -46,19 +46,29 @@ node server.mjs
    ```bash
    npx wrangler d1 execute discord-yappers-2026-mints --remote --file=mint-schema.sql
    ```
-2. Configure bindings in `wrangler.jsonc` (`MINT_DB`, `YAPPERS_KV`, `AI`) and set secrets with `wrangler pages secret put`:
+2. Configure bindings in `wrangler.jsonc` (`MINT_DB`, `YAPPERS_KV`) and set secrets with `wrangler pages secret put`:
    - `DISCORD_CLIENT_ID`
    - `DISCORD_CLIENT_SECRET`
    - `SESSION_SECRET`
-   - `GEMINI_API_KEY` (optional fallback alongside `env.AI`)
+   - `ACCOUNT_KEY` (32 random bytes as 64 hex digits, in a secret store, stable for the collection lifetime)
+   - `OPENSEA_API_KEY` (NFT trade history)
    - `MINT_SIGNER_PRIVATE_KEY` (only when enabling live contract minting)
 3. Deploy static assets + Pages Functions:
    ```bash
    npx wrangler pages deploy public --project-name discord-yappers-2026
+   npx wrangler pages deploy public --project-name onchainwrapped
    ```
+
+### Privacy and local validation
+
+See [identity boundaries](contracts/ONCHAIN.md#identity-boundaries). The first eligible check locks the items that Discord unlocks. Individual Discord names, dates, servers, connections, tags and IDs are not stored in the unlock record, receipt, public artwork or metadata. The ERC-721 wallet and transactions remain public. A receipt is restored from the connected mint wallet, independently of the login.
 
 ### Smart Contract Tests (Foundry)
 
 ```bash
 forge test
+node scripts/check-privacy.mjs
+node scripts/check-networks.mjs
+node scripts/check-combinations.mjs
+node scripts/rehearse.mjs
 ```

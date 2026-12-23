@@ -1,4 +1,4 @@
-import {TRAIT_LISTS} from '/wallet.js?v=super1';
+import {TRAIT_LISTS} from '/wallet.js?v=unlock3';
 const filters=['none','brightness(0.76) hue-rotate(195deg) saturate(1.25)','hue-rotate(255deg) saturate(1.35) brightness(.95)','hue-rotate(95deg) saturate(1.2) brightness(.9)','brightness(1.35) saturate(.45) contrast(1.06)'];
 export function paths(sel){
  return ['bg','aura','wearable','base','outfits','shoes','base','expressions','headwear'].flatMap((k,i)=>{

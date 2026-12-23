@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Onchain Wrapped — Discord &amp; Web3</title>
   <link rel="icon" href="data:," />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600;700&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="referrer" content="no-referrer" />
+  <link href="/ui.css?v=unlock3" rel="stylesheet" />
   <style>
+    @font-face {font-family:'Pixelify Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url('/fonts/pixelify-latin.woff2') format('woff2')}
     :root { color-scheme: dark; }
     html, body {
       margin: 0;
@@ -126,7 +125,7 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style><link rel="stylesheet" href="/wrapped.css?v=release1">
+</style><link rel="stylesheet" href="/wrapped.css?v=unlock3">
 </head>
 <body class="select-none">
   <video id="premiere" muted playsinline preload="none" aria-hidden="true"></video>
@@ -184,9 +183,9 @@
   </div>
 
   <script type="module">
-    import { Yapper3DStage } from '/volume-stage.js?v=orbit3';
+    import { Yapper3DStage } from '/volume-stage.js?v=unlock3';
     import { siteMusic } from '/music.js?v=release1';
-    import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=super1';
+    import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=unlock3';
     // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
 
     const escapeText=value=>{const el=document.createElement('span');el.textContent=String(value);return el.innerHTML};
@@ -370,18 +369,18 @@
     // Sequência completa: Discord Checkpoint + OpenSea 2026 Wrapped & Top Chain Backdrops
     const SCREENS = [
       { id: 'voice-intro', kind: 'intro', group: 0, icon: 'mic' },
-      { id: 'expressions-lab', kind: 'lab', group: 0, layerKey: 'expressions', slotTitle: 'Expressions Earned:', metricLabel: 'DAYS ON DISCORD', pct: (p) => p.oauthVerified ? `SINCE ${p.accountYear}` : 'DISCORD', val: (p) => Number(p.ageDays || 0).toLocaleString('en-US'), items: EXPRESSIONS },
+      { id: 'expressions-lab', kind: 'lab', group: 0, layerKey: 'expressions', slotTitle: 'Expressions Earned:', items: EXPRESSIONS },
       { id: 'messages-intro', kind: 'intro', group: 1, icon: 'chat' },
-      { id: 'outfits-lab', kind: 'lab', group: 1, layerKey: 'outfits', slotTitle: 'Outfits Earned:', metricLabel: 'SERVERS JOINED', pct: (p) => `${p.guildsCount || 0} GUILDS`, val: (p) => String(p.guildsCount || 0), items: OUTFITS },
+      { id: 'outfits-lab', kind: 'lab', group: 1, layerKey: 'outfits', slotTitle: 'Outfits Earned:', items: OUTFITS },
       { id: 'servers-intro', kind: 'intro', group: 2, icon: 'server' },
       { id: 'servers-days', kind: 'intro', group: 2, icon: 'server' },
-      { id: 'headwear-lab', kind: 'lab', group: 2, layerKey: 'headwear', slotTitle: 'Headwear Earned:', metricLabel: 'OWNED / ADMIN', pct: (p) => `${p.ownedGuildsCount || 0} OWNED`, val: (p) => String(p.adminGuildsCount || 0), items: HEADWEARS },
+      { id: 'headwear-lab', kind: 'lab', group: 2, layerKey: 'headwear', slotTitle: 'Headwear Earned:', items: HEADWEARS },
       { id: 'emoji-intro', kind: 'intro', group: 3, icon: 'emoji' },
-      { id: 'shoes-lab', kind: 'lab', group: 3, layerKey: 'shoes', slotTitle: 'Shoes Earned:', metricLabel: 'LINKED ACCOUNTS', pct: (p) => p.hasAvatar ? 'AVATAR SET' : 'DEFAULT AVATAR', val: (p) => String(p.connectionsCount || 0), items: SHOES },
+      { id: 'shoes-lab', kind: 'lab', group: 3, layerKey: 'shoes', slotTitle: 'Shoes Earned:', items: SHOES },
       { id: 'games-intro', kind: 'intro', group: 4, icon: 'game' },
-      { id: 'wearable-lab', kind: 'lab', group: 4, layerKey: 'wearable', slotTitle: 'Wearables Earned:', metricLabel: 'GAMING / CREATOR', pct: (p) => String(p.topConnection || 'DISCORD').toUpperCase(), val: (p) => String(p.gamingConnectionsCount || 0), items: WEARABLES },
+      { id: 'wearable-lab', kind: 'lab', group: 4, layerKey: 'wearable', slotTitle: 'Wearables Earned:', items: WEARABLES },
       { id: 'gamedays-intro', kind: 'intro', group: 5, icon: 'cal' },
-      { id: 'aura-lab', kind: 'lab', group: 5, layerKey: 'aura', slotTitle: 'Auras Earned:', metricLabel: 'OG LEGACY', pct: (p) => String(p.yapperTier || 'YAPPER').toUpperCase(), val: (p) => String(p.accountYear || 2024), items: AURAS },
+      { id: 'aura-lab', kind: 'lab', group: 5, layerKey: 'aura', slotTitle: 'Auras Earned:', items: AURAS },
       { id: 'opensea-intro', kind: 'intro', group: 6, icon: 'sail' },
       { id: 'bg-lab', kind: 'lab', group: 6, layerKey: 'bg', slotTitle: 'Backdrops Earned:', metricLabel: 'TOP NFT MARKET', pct: (p) => `${p.onchain?.activeChainsCount || 0} CHAINS · ${p.onchain?.nftCount || 0} NFTs`, val: (p) => String(p.onchain?.topChainName || 'Unranked').toUpperCase(), items: BACKGROUNDS },
       { id: 'squad-intro', kind: 'intro', group: 7, icon: 'friends' },
@@ -413,7 +412,6 @@
       lastMintRecord: null,
       oauthConfigured: false,
       guildGateRequired: false,
-      ocrConfigured: false,
       minAccountAgeDays: 365,
       totalMints: 0,
       customAssets: {},
@@ -441,28 +439,9 @@
       return baseP;
     }
 
-    const DISCORD_EPOCH_MS = 1420070400000;
-    function getSnowflakeEligibility(discordId) {
-      const minAgeDays = Math.max(0, Number(state.minAccountAgeDays ?? state.web3?.minAccountAgeDays ?? 365));
-      try {
-        const raw = String(discordId || '').trim();
-        if (!/^\d+$/.test(raw)) return { eligible: false, createdAt: '—', ageDays: 0, minAgeDays, reason: 'Invalid Discord ID.' };
-        const sf = BigInt(raw);
-        if (sf <= 0n) return { eligible: false, createdAt: '—', ageDays: 0, minAgeDays, reason: 'Invalid Discord ID.' };
-        const createdAtMs = Number((sf >> 22n) + BigInt(DISCORD_EPOCH_MS));
-        const ageDays = Math.floor((Date.now() - createdAtMs) / 86400000);
-        const createdAt = new Date(createdAtMs).toISOString().slice(0, 10);
-        const eligible = createdAtMs >= DISCORD_EPOCH_MS && ageDays >= minAgeDays;
-        return {
-          eligible,
-          createdAt,
-          ageDays,
-          minAgeDays,
-          reason: eligible ? '' : `Account created ${createdAt} (${ageDays}d). Minimum ${minAgeDays} days (1 year) required.`
-        };
-      } catch {
-        return { eligible: false, createdAt: '—', ageDays: 0, minAgeDays, reason: 'Invalid Discord ID.' };
-      }
+    function accountEligibility(profile) {
+      const min = state.minAccountAgeDays ?? 365;
+      return {eligible:profile.eligible === true && !!profile.oauthVerified,reason:'A verified Discord account at least '+min+' days old is required.'};
     }
 
     function ensureValidLoadout() {
@@ -661,92 +640,40 @@
       return `<div class="w-5 h-5 rounded-full bg-cyan-300/40"></div>`;
     }
 
-    function renderIntroContent(screen, p) {
-      if (screen.id === 'voice-intro') {
-        return `<div class="anim-slideup flex flex-col items-center justify-center text-center space-y-3 py-8">
-          <div class="relative w-80 h-80 sm:w-96 sm:h-96 flex flex-col items-center justify-center p-6">
-            <div class="anim-ring absolute inset-0 rounded-full border-2 border-dashed border-cyan-400/50 bg-cyan-950/15 shadow-[0_0_80px_rgba(34,211,238,0.14)] pointer-events-none"></div>
-            <div class="relative z-10 text-xs font-bold tracking-widest text-cyan-300 uppercase mb-2">DAYS ON DISCORD</div>
-            <div data-count="${Number(p.ageDays || 0)}" class="count-num relative z-10 pixel-font text-5xl sm:text-6xl font-black text-cyan-300">${Number(p.ageDays || 0).toLocaleString('en-US')}</div>
-            <p class="relative z-10 text-xs sm:text-sm text-cyan-100/90 mt-3 max-w-xs">
-              ${p.oauthVerified ? `Member since <span class="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 font-black">${p.accountYear}</span> · Unlocks Expression tiers by account age.` : 'Connect Discord to load your real account age and unlock Expression tiers.'}
-            </p>
+    const unlockGroups = {
+      expressions: EXPRESSIONS, outfits: OUTFITS, headwear: HEADWEARS,
+      shoes: SHOES, wearable: WEARABLES, aura: AURAS
+    };
+    function available(items,p) {
+      return items.filter(i=>i.id!=='none'&&i.check(p));
+    }
+    const unlockedTotal=p=>Object.values(unlockGroups).reduce((n,group)=>n+available(group,p).length,0);
+    function renderIntroContent(screen,p) {
+      const chapter = {
+        'voice-intro':['expressions', 'Expressions', 'Pick the face for your year.'],
+        'messages-intro':['outfits', 'Outfits', 'Choose a fit. Change the colors later.'],
+        'servers-intro':['headwear', 'Headwear', 'Find your signature piece.'],
+        'servers-days':['headwear','Highest tier','Your rarest headwear is ready to try on.'],
+        'emoji-intro':['shoes', 'Shoes', 'From slippers to wings.'],
+        'games-intro':['wearable','Wearables','Choose what travels with you.'],
+        'gamedays-intro':['aura','Auras','Give your character a little atmosphere.']
+      }[screen.id];
+      if(chapter) {
+        const [key,title,sub]=chapter;
+        const group=unlockGroups[key];
+        const pieces=available(group,p);
+        const top=rarePool(key,group,p);
+        const focus=screen.id==='servers-days';
+        const display=(focus?top:pieces).slice().reverse().slice(0,3);
+        const tier=top.length?RARITY_META[getTraitRarity(key,top[0].id)].label:'Starter';
+        return `<section class="w-full max-w-xl text-center space-y-4">
+          <div class="text-cyan-300 font-black uppercase tracking-widest">${title}</div>
+          <div class="pixel-font font-black text-5xl sm:text-6xl">${focus?tier:pieces.length+' unlocked'}</div>
+          <div class="flex justify-center items-center gap-3 py-3">
+            ${display.map(i=>`<div class="rounded-2xl overflow-hidden border border-white/20 bg-slate-950/50 w-20 h-20 flex justify-center items-center">${renderThumbHTML(key,i)}</div>`).join('')}
           </div>
-        </div>`;
-      }
-      if (screen.id === 'messages-intro') {
-        return `<div class="max-w-3xl w-full grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
-          <div class="hidden sm:flex items-center justify-center">
-            <div class="w-48 h-48 border-2 border-cyan-400/60 rounded-2xl rotate-[-8deg] flex items-center justify-center bg-cyan-500/5">
-              <svg class="w-24 h-24 text-cyan-300/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            </div>
-          </div>
-          <div class="text-left space-y-2">
-            <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">SERVERS JOINED</div>
-            <div class="pixel-font text-5xl sm:text-6xl font-black text-cyan-300">${p.guildsCount || 0}</div>
-            <p class="text-sm text-cyan-100/90">
-              ${p.oauthVerified ? `You are active across <span class="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 font-black">${p.guildsCount || 0} SERVERS</span> · Unlocks Outfit tiers.` : 'Your Discord server count unlocks Common through Ultra Outfits.'}
-            </p>
-          </div>
-        </div>`;
-      }
-      if (screen.id === 'servers-intro') {
-        return `<div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div class="space-y-2 text-left">
-            <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">TOP</div>
-            <h2 class="text-4xl font-black text-cyan-300 tracking-tight">SERVERS</h2>
-            <p class="text-sm text-cyan-100/80">Communities you belong to or lead on Discord.</p>
-          </div>
-          <div class="space-y-3">
-            ${(p.topServers || []).map((s, idx) => `
-              <div class="border border-cyan-400/45 bg-cyan-950/25 p-3 flex items-center justify-between gap-3">
-                <div class="space-y-1">
-                  <span class="inline-block px-1.5 py-0.5 bg-cyan-300 text-slate-950 text-[11px] font-black">#${idx+1}</span>
-                  <div class="text-base font-bold text-white">${escapeText(s.name)}</div>
-                  <div class="text-xs text-cyan-200/80">${s.owner ? 'Server Owner' : 'Member'}</div>
-                </div>
-                <div class="w-12 h-12 rounded bg-slate-950 border border-cyan-400/40 flex items-center justify-center font-black text-cyan-300 text-xs">${escapeText(s.badge)}</div>
-              </div>
-            `).join('')}
-          </div>
-        </div>`;
-      }
-      if (screen.id === 'servers-days') {
-        return `<div class="max-w-3xl w-full grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-          <div class="space-y-3 text-left">
-            <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">ADMIN &amp; FOUNDER</div>
-            <div class="pixel-font text-5xl font-black text-cyan-300">${p.adminGuildsCount || 0}</div>
-            <p class="text-sm text-cyan-100/90">Owning or moderating servers unlocks <span class="px-1.5 py-0.5 rounded bg-cyan-300 text-slate-950 font-black">EPIC / ULTRA</span> Headwear.</p>
-          </div>
-          <div class="border border-cyan-400/50 bg-slate-950/80 p-6 text-center space-y-2">
-            <div class="text-3xl font-black tracking-tight text-white">${p.topServer || 'Discord'}</div>
-            <div class="text-xs text-cyan-300 font-mono">${p.ownedGuildsCount || 0} owned · ${p.guildsCount || 0} joined</div>
-          </div>
-        </div>`;
-      }
-      if (screen.id === 'emoji-intro') {
-        return `<div class="max-w-3xl w-full text-center space-y-4">
-          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">LINKED CONNECTIONS</div>
-          <div class="pixel-font text-6xl font-black text-cyan-300">${p.connectionsCount || 0}</div>
-          <p class="text-sm text-cyan-100/90">Verified platforms linked on your Discord profile unlock Shoes.</p>
-          <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
-            ${(p.connections?.length ? p.connections : ['discord']).map((c, i) => `<span class="px-3 py-1.5 border border-cyan-400/45 bg-cyan-950/35 text-cyan-200 text-xs font-mono uppercase">#${i+1} ${c}</span>`).join('')}
-          </div>
-        </div>`;
-      }
-      if (screen.id === 'games-intro') {
-        return `<div class="max-w-4xl w-full text-center space-y-4">
-          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">GAMING &amp; CREATOR LINKS</div>
-          <div class="pixel-font text-6xl font-black text-cyan-300">${p.gamingConnectionsCount || 0}</div>
-          <p class="text-sm text-cyan-100/90">Steam, Twitch, YouTube, Xbox, PlayStation, Riot or Epic links unlock Wearables.</p>
-        </div>`;
-      }
-      if (screen.id === 'gamedays-intro') {
-        return `<div class="max-w-2xl w-full text-center space-y-3">
-          <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">DISCORD LEGACY TIER</div>
-          <div class="pixel-font text-5xl sm:text-6xl font-black text-cyan-300">${String(p.yapperTier || 'Yapper').toUpperCase()}</div>
-          <p class="text-sm text-cyan-100/90">${Number(p.ageDays || 0).toLocaleString('en-US')} days · ${p.guildsCount || 0} servers · ${p.nitro ? 'Nitro Active' : 'Standard'}.</p>
-        </div>`;
+          <p class="text-sm text-cyan-100/90">${sub}</p>
+        </section>`;
       }
       if (screen.id === 'opensea-intro') {
         const oc = p.onchain || {};
@@ -760,7 +687,7 @@
                 <span class="px-2 py-0.5 rounded bg-[#2081E2] text-white text-[11px] font-black tracking-wide uppercase">OpenSea 2026 Wrapped</span>
                 <span class="px-2 py-0.5 rounded text-[11px] font-black ${rarity.cls}">${rarity.rank} · ${rarity.label}</span>
               </div>
-              <span class="text-xs font-mono text-sky-300">${state.onchainLoading ? 'Syncing...' : (oc.osDisplayName || shortAddr(state.walletAddress) || 'Connect wallet')}</span>
+              <span class="text-xs font-mono text-sky-300">${state.onchainLoading ? 'Syncing...' : (shortAddr(state.walletAddress) || 'Connect wallet')}</span>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
               <div class="rounded border border-slate-800 bg-slate-950/75 p-2.5">
@@ -819,14 +746,14 @@
       return `<div class="max-w-4xl w-full text-center space-y-5">
         <div class="space-y-1">
           <div class="text-xs font-bold tracking-widest text-cyan-300 uppercase">CHECKPOINT + OPENSEA STATUS</div>
-          <h2 class="text-4xl font-black text-cyan-300">${p.handle}</h2>
-          <p class="text-xs text-cyan-100/80">${p.nitro ? 'Discord Nitro VIP active — Nitro traits unlocked.' : 'Standard Discord account — Nitro unlocks pink NITRO VIP traits.'}</p>
+          <h2 class="text-4xl font-black text-cyan-300">Your character</h2>
+          <p class="text-xs text-cyan-100/80">Your collectible shows the artwork you choose.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-left">
           <div class="border border-cyan-400/45 bg-cyan-950/25 p-4 space-y-1">
-            <div class="text-xs font-black text-cyan-200 uppercase">DISCORD AGE &amp; BADGES</div>
-            <div class="text-xs text-slate-300">${Number(p.ageDays || 0).toLocaleString('en-US')}d (since ${p.accountYear})</div>
-            <div class="text-[11px] text-cyan-300">${Array.isArray(p.badges) && p.badges.length ? p.badges.slice(0, 3).join(', ') : `${p.guildsCount || 0} guilds`}</div>
+            <div class="text-xs font-black text-cyan-200 uppercase">COLLECTION</div>
+            <div class="text-xs text-slate-300">${unlockedTotal(p)} pieces available</div>
+            <div class="text-[11px] text-cyan-300">Six accessory categories</div>
           </div>
           <div class="border border-[#2081E2]/55 bg-[#0a162c]/70 p-4 space-y-1">
             <div class="text-xs font-black text-sky-300 uppercase">TOP NETWORK &amp; NFTS</div>
@@ -882,7 +809,7 @@
             <span class="text-base font-bold text-cyan-300">Lock in your character.</span>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="px-2 py-0.5 text-[11px] font-black ${charRarity.cls}">${charRarity.rank} · ${charRarity.label}</span>
-              <span class="px-2 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 text-[11px] font-black font-mono">#${charRarity.estRank} · ${charRarity.score} pts · ${charRarity.topPct}</span>
+              <span class="px-2 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 text-[11px] font-black font-mono">${charRarity.score} pts</span>
             </div>
           </div>
           <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden border border-cyan-400/20">
@@ -899,27 +826,22 @@
       ` : `
         <div class="space-y-1.5">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="inline-block px-2 py-0.5 bg-cyan-300 text-slate-950 text-[11px] font-black tracking-wide uppercase">${screen.pct(p)}</span>
+            <span class="inline-block px-2 py-0.5 bg-cyan-300 text-slate-950 text-[11px] font-black tracking-wide uppercase">${screen.pct ? screen.pct(p) : 'COLLECTION'}</span>
             <span class="px-2 py-0.5 text-[11px] font-black ${charRarity.cls}">${charRarity.rank} · ${charRarity.label}</span>
-            <span class="px-2 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 text-[11px] font-black font-mono">#${charRarity.estRank} · ${charRarity.score} pts · ${charRarity.topPct}</span>
+            <span class="px-2 py-0.5 border border-amber-400/50 bg-amber-400/15 text-amber-200 text-[11px] font-black font-mono">${charRarity.score} pts</span>
           </div>
           <div class="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden border border-cyan-400/20">
             <div class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-400 transition-all duration-500" style="width:${charRarity.powerPct}%"></div>
           </div>
           <div class="flex items-baseline gap-2.5 flex-wrap">
-            <span class="pixel-font text-3xl sm:text-4xl font-black text-cyan-300 leading-none">${screen.val(p)}</span>
-            <span class="text-xs font-bold uppercase tracking-wider text-cyan-200/90">${screen.metricLabel}</span>
+            <span class="pixel-font text-3xl sm:text-4xl font-black text-cyan-300 leading-none">${screen.val ? screen.val(p) : unlockedCount}</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-200/90">${screen.metricLabel || 'UNLOCKED'}</span>
           </div>
           <div class="flex items-center justify-between text-xs font-semibold text-slate-200 flex-wrap gap-2">
             <button id="randomTrait" ${best.length?'':'disabled'} title="Highest unlocked tier in this category" class="rounded-full px-3 py-1.5 bg-lime-300 text-black font-bold disabled:opacity-40">⚄ Random · ${best.length?RARITY_META[getTraitRarity(currentKey,best[0].id)].label:'Locked'}</button>
             <span><span class="text-white font-bold">${unlockedCount}/${countable.length}</span> ${screen.slotTitle} Unlocked</span>
             <span class="text-[11px] font-mono text-sky-300">OpenSea ${charRarity.openseaScore} · Discord ${charRarity.discordScore}</span>
           </div>
-          ${Array.isArray(p.badges) && p.badges.length ? `
-            <div class="flex flex-wrap gap-1 pt-0.5">
-              ${p.badges.slice(0, 4).map(b => `<span class="px-1.5 py-0.5 rounded bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-[10px] font-bold">${b}</span>`).join('')}
-            </div>
-          ` : ''}
         </div>
       `;
 
@@ -978,7 +900,7 @@
                 </button>
               </div>` : ''}
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-400/45 bg-slate-950/85 text-[11px] font-mono font-black text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.18)]">
-                <span>★ #${charRarity.estRank}</span>
+                <span>★ ${charRarity.rank}</span>
                 <span class="text-slate-500">·</span>
                 <span class="text-cyan-300">${charRarity.score} pts</span>
               </div>
@@ -1008,21 +930,13 @@
       const oc = p.onchain || {};
       const rar = computeCharacterRarity(state.equipped, p);
       return `
-        <div class="w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-10 items-center py-4">
+        <div class="wrapSummary w-full max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 md:gap-10 items-center py-4">
           <!-- POSTER CARD 2026 -->
           <div class="md:col-span-5 flex justify-center">
             <div class="summary-card-bg w-80 sm:w-[365px] p-4 shadow-2xl relative overflow-hidden border border-violet-300/60">
-              <div class="flex items-start justify-between">
-                <div class="space-y-1.5">
-                  <div class="w-10 h-10 bg-slate-950 text-[#bfb2f3] flex items-center justify-center">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
-                  </div>
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-black uppercase ${rar.cls}">${rar.rank} · ${rar.label}</span>
-                    <span class="inline-block px-2 py-0.5 text-[10px] font-black font-mono bg-slate-950 text-amber-300 border border-amber-400/50">#${rar.estRank} · ${rar.topPct}</span>
-                  </div>
-                </div>
-                <div class="pixel-font text-6xl font-bold text-violet-700/75 leading-none select-none" style="writing-mode: vertical-rl;">2026</div>
+              <div class="text-slate-950 flex gap-2 items-center justify-between">
+                <span class="text-sm font-black tracking-tight">ONCHAIN WRAPPED</span>
+                <span class="pixel-font font-bold text-xl">2026</span>
               </div>
               <div class="mt-2 flex flex-col items-center gap-2">
                 ${renderCharacterHTML('aspect-square w-[min(76vw,325px)]', false, true, true)}
@@ -1038,12 +952,12 @@
           <div class="md:col-span-7 space-y-5">
             <div class="flex items-start justify-between gap-3 flex-wrap">
               <div>
-                <div class="text-xs font-bold tracking-widest text-violet-300/85 uppercase">CHECKPOINT + OPENSEA WRAPPED</div>
+                <div class="text-xs font-bold tracking-widest text-violet-300/85 uppercase">ONCHAIN WRAPPED</div>
                 <h2 class="text-4xl sm:text-5xl font-black text-violet-400 tracking-tight">SUMMARY</h2>
               </div>
               <div class="rounded-lg border border-amber-400/45 bg-slate-950/75 px-3.5 py-2 text-right min-w-[205px]">
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Weighted Rarity · ${rar.topPct}</div>
-                <div class="text-lg font-black text-amber-300">#${rar.estRank} · ${rar.score} pts · ${rar.rank}</div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Character score</div>
+                <div class="text-lg font-black text-amber-300">${rar.score} pts · ${rar.rank}</div>
                 <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden my-1">
                   <div class="h-full bg-gradient-to-r from-cyan-400 via-violet-400 to-amber-400" style="width:${rar.powerPct}%"></div>
                 </div>
@@ -1052,18 +966,18 @@
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div><div class="text-xs text-violet-300/75">Discord</div><div class="text-base sm:text-lg font-bold text-violet-200 truncate">${p.handle}</div></div>
-              <div><div class="text-xs text-violet-300/75">Account Age</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${Number(p.ageDays || 0).toLocaleString('en-US')}d</div></div>
-              <div><div class="text-xs text-violet-300/75">Servers</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${p.guildsCount || 0}</div></div>
+              <div><div class="text-xs text-violet-300/75">Discord</div><div class="text-base sm:text-lg font-bold text-violet-200 truncate">Verified</div></div>
+              <div><div class="text-xs text-violet-300/75">Items unlocked</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${unlockedTotal(p)}</div></div>
+              <div><div class="text-xs text-violet-300/75">Palette</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${state.equipped.colorway}</div></div>
               <div><div class="text-xs text-violet-300/75">Top Network</div><div class="text-base sm:text-lg font-bold text-[#38bdf8]">${oc.topChainName || 'Unranked'}</div></div>
               <div><div class="text-xs text-violet-300/75">NFTs Held</div><div class="pixel-font text-2xl sm:text-3xl font-black text-[#38bdf8]">${oc.nftCount || 0}</div></div>
               <div><div class="text-xs text-violet-300/75">Followers</div><div class="pixel-font text-2xl sm:text-3xl font-black text-emerald-300">${Number(oc.totalFollowers || 0).toLocaleString('en-US')}</div></div>
               <div><div class="text-xs text-violet-300/75">Onchain Txs</div><div class="pixel-font text-2xl sm:text-3xl font-black text-violet-300">${Number(oc.totalTxs || 0).toLocaleString('en-US')}</div></div>
-              <div><div class="text-xs text-violet-300/75">Nitro Tier</div><div class="text-base sm:text-lg font-bold text-violet-200">${p.nitro ? 'Nitro VIP' : 'Standard'}</div></div>
+              <div><div class="text-xs text-violet-300/75">View</div><div class="text-base sm:text-lg font-bold text-violet-200">${canView3D()?'2.5D + 3D':'2.5D'}</div></div>
             </div>
 
             ${(() => {
-              const acct = getSnowflakeEligibility(p.discordId);
+              const acct = accountEligibility(p);
               return `
                 ${!acct.eligible ? `
                   <div class="rounded border border-rose-500/50 bg-rose-950/60 px-3.5 py-2 text-xs text-rose-200">
@@ -1071,7 +985,7 @@
                   </div>
                 ` : `
                   <div class="text-[11px] font-mono text-emerald-300/85">
-                    Eligible · Created ${acct.createdAt} (${acct.ageDays}d)${p.snapshotLocked ? ` · Snapshot Locked (${String(p.firstVerifiedAt || '').slice(0, 10) || '1st check'})` : ''}
+                    Eligible · Your Discord name and ID stay off the NFT.
                   </div>
                 `}
                 <div class="flex flex-wrap items-center gap-3 pt-1">
@@ -1090,7 +1004,7 @@
               `;
             })()}
             <div id="summaryWalletMeta" class="text-[11px] text-slate-400 font-mono">
-              ${state.walletAddress ? `Wallet: <span class="text-emerald-300">${shortAddr(state.walletAddress)}</span> (${state.walletName || 'Web3'})` : 'Free Mint · 0.00 ETH'} · ${state.totalMints} minted
+              ${state.walletAddress ? `Wallet connected` : 'Free Mint · 0.00 ETH'} · ${state.totalMints} minted
             </div>
             <div id="summaryMintStatus" class="text-xs ${(state.minted || state.mintStatusMsg) ? '' : 'hidden'} ${state.mintStatusMsg?.startsWith('Error:') ? 'text-rose-300' : 'text-emerald-300'}">
               ${state.mintStatusMsg ? escapeText(state.mintStatusMsg) : (state.lastMintRecord ? `Minted #${state.lastMintRecord.tokenId} ${state.lastMintRecord.txHash && state.web3?.explorerUrl ? `· <a href="${state.web3.explorerUrl}/tx/${state.lastMintRecord.txHash}" target="_blank" class="underline text-emerald-200">Tx</a>` : ''} · <a href="/api/metadata/${state.lastMintRecord.tokenId}" target="_blank" class="underline text-cyan-300">Metadata JSON</a>` : '')}
@@ -1105,7 +1019,7 @@
       if (!m) return;
       document.getElementById('modalTitle').textContent = `Free Mint #${m.tokenId}`;
       const subEl = document.getElementById('modalSubtitle');
-      subEl.textContent = `${m.handle}`;
+      subEl.textContent = 'Onchain Wrapped';
       subEl.classList.remove('hidden');
       document.getElementById('modalOverlay').classList.remove('hidden');
       const txLine = m.txHash && state.web3?.explorerUrl
@@ -1115,10 +1029,7 @@
         <div class="space-y-3 text-xs">
           <div class="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3.5 space-y-1.5 font-mono">
             <div><span class="text-slate-400">Token ID:</span> <span class="text-emerald-300 font-bold">#${m.tokenId}</span></div>
-            <div><span class="text-slate-400">Discord:</span> <span class="text-white">${m.handle} (${m.discordId})</span></div>
-            <div><span class="text-slate-400">Wallet:</span> <span class="text-cyan-300 break-all">${m.wallet}</span></div>
             <div><span class="text-slate-400">Traits:</span> <span class="text-slate-200">${m.packedTraits}</span></div>
-            <div><span class="text-slate-400">Voucher:</span> <span class="text-violet-300 break-all">${m.voucherHash}</span></div>
           </div>
           <div class="flex flex-wrap gap-2">
             ${txLine}
@@ -1128,129 +1039,6 @@
         </div>
       `;
       document.getElementById('btnReceiptPng')?.addEventListener('click', downloadCompositePNG);
-    }
-
-    async function preprocessImageForOcr(dataUrl) {
-      return new Promise((resolve) => {
-        const im = new Image();
-        im.onload = () => {
-          try {
-            const scale = im.width < 2200 ? Math.min(2, 2200 / Math.max(1, im.width)) : 1;
-            const c = document.createElement('canvas');
-            c.width = Math.round(im.width * scale);
-            c.height = Math.round(im.height * scale);
-            const ctx = c.getContext('2d');
-            ctx.drawImage(im, 0, 0, c.width, c.height);
-            const imgData = ctx.getImageData(0, 0, c.width, c.height);
-            const d = imgData.data;
-            for (let i = 0; i < d.length; i += 4) {
-              const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-              const v = lum > 52 ? 0 : 255;
-              d[i] = d[i + 1] = d[i + 2] = v;
-              d[i + 3] = 255;
-            }
-            ctx.putImageData(imgData, 0, 0);
-            resolve(c.toDataURL('image/png'));
-          } catch {
-            resolve(dataUrl);
-          }
-        };
-        im.onerror = () => resolve(dataUrl);
-        im.src = dataUrl;
-      });
-    }
-
-    async function runBrowserOcr(dataUrl, onProgress) {
-      if (!window.Tesseract) {
-        onProgress('Loading scanner...');
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
-          s.onload = resolve;
-          s.onerror = () => reject(new Error('Failed to load screenshot scanner'));
-          document.head.appendChild(s);
-        });
-      }
-      onProgress('Scanning Checkpoint card...');
-      const cleanImg = await preprocessImageForOcr(dataUrl);
-      const res = await window.Tesseract.recognize(cleanImg, 'eng');
-      const words = (res?.data?.words || []).filter(w => w?.text?.trim() && w?.bbox);
-
-      const findPhrase = (reList) => {
-        for (let i = 0; i <= words.length - reList.length; i++) {
-          let ok = true;
-          for (let j = 0; j < reList.length; j++) {
-            const w = words[i + j];
-            if (!reList[j].test(w.text.trim())) { ok = false; break; }
-            if (j > 0 && (Math.abs(w.bbox.y0 - words[i].bbox.y0) > 28 || w.bbox.x0 < words[i + j - 1].bbox.x0)) {
-              ok = false; break;
-            }
-          }
-          if (ok) {
-            const nextW = words[i + reList.length];
-            return { x0: words[i].bbox.x0, y1: words[i].bbox.y1, nextText: nextW?.text || '' };
-          }
-        }
-        return null;
-      };
-
-      const findNumberBelow = (anchor) => {
-        if (!anchor) return 0;
-        const cands = words
-          .filter(w => w.bbox.y0 >= anchor.y1 - 6 && w.bbox.y0 <= anchor.y1 + 115 && Math.abs(w.bbox.x0 - anchor.x0) <= 130)
-          .sort((a, b) => (a.bbox.y0 - b.bbox.y0) || (a.bbox.x0 - b.bbox.x0));
-        for (const w of cands) {
-          const digits = w.text.replace(/[^0-9]/g, '');
-          if (digits.length > 0) return Number(digits);
-        }
-        return 0;
-      };
-
-      const findTextBelow = (anchor) => {
-        if (!anchor) return '';
-        const cands = words
-          .filter(w => w.bbox.y0 >= anchor.y1 - 6 && w.bbox.y0 <= anchor.y1 + 115 && w.bbox.x0 >= anchor.x0 - 40 && w.bbox.x0 <= anchor.x0 + 360)
-          .sort((a, b) => a.bbox.y0 - b.bbox.y0);
-        if (!cands.length) return '';
-        const topY = cands[0].bbox.y0;
-        return cands
-          .filter(w => Math.abs(w.bbox.y0 - topY) <= 22)
-          .sort((a, b) => a.bbox.x0 - b.bbox.x0)
-          .map(w => w.text.trim())
-          .filter(Boolean)
-          .join(' ')
-          .trim();
-      };
-
-      const voiceAnchor = findPhrase([/^voice$/i, /^minutes?$/i]);
-      const msgAnchor = findPhrase([/^messages?$/i, /^sent$/i]);
-      const srvDaysAnchor = findPhrase([/^top$/i, /^server$/i, /^days?$/i]);
-      let srvAnchor = null;
-      for (let i = 0; i < words.length - 1; i++) {
-        if (/^top$/i.test(words[i].text.trim()) && /^server$/i.test(words[i + 1].text.trim()) && Math.abs(words[i + 1].bbox.y0 - words[i].bbox.y0) <= 28) {
-          const third = words[i + 2];
-          if (!(third && /^days?$/i.test(third.text.trim()) && Math.abs(third.bbox.y0 - words[i].bbox.y0) <= 28)) {
-            srvAnchor = { x0: words[i].bbox.x0, y1: words[i].bbox.y1 };
-            break;
-          }
-        }
-      }
-      const emojiAnchor = findPhrase([/^emoji$/i, /^(sent|used)$/i]);
-      const favEmojiAnchor = findPhrase([/^fav/i, /^emoji$/i]);
-      const gameDaysAnchor = findPhrase([/^game$/i, /^days?$/i]);
-      const gameAnchor = findPhrase([/^most$/i, /^played$/i]);
-
-      return {
-        voiceMinutes: findNumberBelow(voiceAnchor),
-        messagesSent: findNumberBelow(msgAnchor),
-        topServerDays: findNumberBelow(srvDaysAnchor),
-        topServer: findTextBelow(srvAnchor) || 'Discord',
-        emojisSent: findNumberBelow(emojiAnchor),
-        favoriteEmoji: findTextBelow(favEmojiAnchor) || ':gm:',
-        gameDays: findNumberBelow(gameDaysAnchor),
-        mostPlayedGame: findTextBelow(gameAnchor) || '—',
-        source: 'browser-ocr'
-      };
     }
 
     function openConnectModal(autoMintAfter = false) {
@@ -1271,10 +1059,10 @@
             <div class="rounded-lg border ${p.eligible ? 'border-emerald-400/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-950/50'} px-3.5 py-3 flex items-center justify-between gap-3">
               <div class="text-xs space-y-0.5">
                 <div class="font-bold ${p.eligible ? 'text-emerald-300' : 'text-rose-200'}">
-                  Verified via Discord · ${p.handle}
+                  Discord verified
                 </div>
                 <div class="text-[11px] text-slate-300">
-                  Member since ${p.accountYear} (${p.ageDays ?? 0}d) · ${p.nitro ? 'Nitro Active' : 'Standard'} · ${p.eligible ? 'Eligible' : 'Ineligible (< 1 year)'}${p.snapshotLocked ? ` · Snapshot Locked (${String(p.firstVerifiedAt || '').slice(0, 10)})` : ''}
+                  Account verified · ${p.eligible ? 'Eligible' : 'Account too new'}
                 </div>
               </div>
               <button id="mLogoutBtn" type="button" class="px-2.5 py-1 rounded border border-slate-600 hover:border-rose-400 text-[11px] text-slate-200">
@@ -1297,7 +1085,7 @@
         `;
 
         document.getElementById('mLogoutBtn')?.addEventListener('click', async () => {
-          await fetch('/api/auth/logout', { method: 'POST' });
+          await fetch('/api/auth/logout', { method: 'POST' }); clearPending();
           state.liveUser = null;
           state.profileId = 'guest';
           state.accountConfirmed = false;
@@ -1356,10 +1144,13 @@
             </div>
           `}
         </div>
+        <button id="logoutAccount" type="button" class="text-sm font-semibold text-slate-300 hover:text-white">Disconnect Discord</button>
         <div id="walletModalErr" class="hidden text-rose-300 font-semibold"></div>
       `;
 
+      document.getElementById('logoutAccount')?.addEventListener('click',()=>openConnectModal());
       document.getElementById('btnModalDisconnectWallet')?.addEventListener('click', () => {
+        resetReceipt();
         state.walletAddress = '';
         state.walletName = '';
         state.walletChainId = 0;
@@ -1378,6 +1169,7 @@
             const addr = normalizeAccount(accounts?.[0]);
             if (!addr) throw new Error('No wallet account returned.');
             const cid = parseChainId(await item.provider.request({ method: 'eth_chainId' }));
+            if (state.walletAddress!==addr)resetReceipt();
             state.walletProvider = item.provider;
             state.walletAddress = addr;state.onchain=null;state.manualBgPicked=false;
             state.walletName = item.info.name;
@@ -1385,6 +1177,7 @@
             if (typeof item.provider.on === 'function') {
               item.provider.on('accountsChanged', (accs) => {
                 if(state.walletProvider!==item.provider)return;
+                resetReceipt();
                 state.walletAddress = normalizeAccount(accs?.[0]) || '';state.syncError=false;
                 state.onchain = null;
                 state.manualBgPicked = false;
@@ -1414,14 +1207,15 @@
       const request=state.syncSeq=(state.syncSeq||0)+1;state.syncError=false;state.onchainLoading=true;
       render();
       try {
-        const res = await fetch(`/api/onchain-profile?address=${encodeURIComponent(address)}${refresh ? '&refresh=1' : ''}`);
+        const profileRequest=(refresh=false)=>fetch('/api/onchain-profile',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({address,refresh})});
+        const res = await profileRequest(refresh);
         const data = await res.json();
         if (res.ok && data.ok && data.onchain) {
           let oc = data.onchain;
           for(let attempt=0;attempt<4 && oc.tradeStatus==='partial';attempt++){
             await new Promise(resolve=>setTimeout(resolve,1600));
             if(request!==state.syncSeq||state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
-            const more=await fetch('/api/onchain-profile?address='+encodeURIComponent(address)).then(r=>r.json()).catch(()=>null);
+            const more=await profileRequest().then(r=>r.json()).catch(()=>null);
             if(!more?.onchain || more.onchain.tradeStatus==='unavailable')break;
             const count=o=>Object.values(o.tradeCounts||{}).reduce((a,b)=>a+b,0);
             if(more.onchain.tradeStatus==='partial' && count(more.onchain)<=count(oc))break;
@@ -1429,6 +1223,7 @@
           }
           if(request!==state.syncSeq||state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
           state.onchain = oc;
+          if(state.web3?.contractAddress && !state.minted && await recoverMint(address))return oc;
           if (!state.manualBgPicked && oc.tradeStatus) {
             state.equipped.bg = BACKGROUNDS.some(b=>b.id===oc.topChain)?oc.topChain:'lab-chamber';
           }
@@ -1457,9 +1252,10 @@
           </div>
           <ul class="space-y-2 rounded-lg border border-slate-800 bg-slate-950/75 p-3">
             <li><strong class="text-white">1. Strict 1-Year Account Gate:</strong> Only Discord accounts aged &ge; ${state.minAccountAgeDays || 365} days are eligible to mint.</li>
-            <li><strong class="text-white">2. First-Verification Snapshot Lock:</strong> Your Discord stats tier is permanently locked on your first OAuth2 check. Disconnecting, clearing cache, or joining servers later does not elevate your snapshot.</li>
+            <li><strong class="text-white">2. First-Verification Snapshot Lock:</strong> Your item unlocks and points are fixed at your first eligible check.</li>
             <li><strong class="text-white">3. OpenSea + Multi-Chain Weighted Score:</strong> On-chain NFTs, OpenSea events, top active network (auto-matched to your Background), and Web3 followers account for the majority of your Score, while Discord unlocks rare outfit &amp; badge perks.</li>
-            <li><strong class="text-white">4. Zero Mint Fee (0.00 ETH):</strong> Community free mint — no paid mint price, strictly 1 mint per Discord &amp; wallet. Discord login required. Network fees apply when minting opens.</li>
+            <li><strong class="text-white">4. Privacy</strong> We check Discord eligibility and retain a pseudonymous record of your unlocks. Your Discord name and ID stay off the site and the token. Wallets and mint transactions are public.</li>
+            <li><strong class="text-white">5. Zero Mint Fee (0.00 ETH):</strong> Community free mint — no paid mint price, strictly 1 mint per Discord &amp; wallet. Discord login required. Network fees apply when minting opens.</li>
           </ul>
           <button id="btnDiscAcceptClose" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black uppercase tracking-wide transition">Got It &amp; Close</button>
         </div>
@@ -1472,7 +1268,7 @@
     async function openMintWizardModal(requestedStep = null) {
       if(!state.liveUser?.oauthVerified)return openConnectModal(false);
       const p = getProfile();
-      const acct = getSnowflakeEligibility(p.discordId);
+      const acct = accountEligibility(p);
       const isDiscordReady = Boolean(state.liveUser?.oauthVerified && acct.eligible);
       const autoStep = !isDiscordReady ? 1 : (!state.disclaimerAccepted ? 2 : 3);
       let step = requestedStep ? Math.max(1, Math.min(3, Number(requestedStep))) : autoStep;
@@ -1506,15 +1302,15 @@
               ${isDiscordReady ? `
                 <div class="flex items-center justify-between gap-2">
                   <div>
-                    <div class="font-bold text-emerald-300">Verified: ${p.handle}</div>
-                    <div class="text-slate-300">Created ${acct.createdAt} (${acct.ageDays}d) · ${p.guildsCount || 0} guilds · ${p.nitro ? 'Nitro VIP' : 'Standard'}</div>
+                    <div class="font-bold text-emerald-300">Discord verified</div>
+                    <div class="text-slate-300">Ready to continue</div>
                     ${p.snapshotLocked ? `<div class="text-[10px] font-mono text-emerald-300/80">1st-Verification Snapshot Locked</div>` : ''}
                   </div>
                   ${isOAuth ? `<button id="wizDisconnectDc" class="px-2 py-1 rounded border border-slate-600 hover:border-rose-400 text-[11px] text-slate-300">Switch</button>` : ''}
                 </div>
               ` : `
                 <div class="font-bold text-white">Connect your Discord Account (&ge; ${state.minAccountAgeDays || 365} days)</div>
-                <p class="text-slate-400">Your account creation age, server count, verified badges, and Nitro status are fetched read-only and permanently locked on first check.</p>
+                <p class="text-slate-400">Only item unlocks and points are saved on your first eligible check.</p>
                 ${isOAuth && !acct.eligible ? `<div class="text-rose-300 font-semibold">${acct.reason}</div>` : ''}
                 ${state.oauthConfigured ? `
                   <a href="/api/auth/discord" class="block w-full text-center py-2.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition">Authorize with Discord</a>
@@ -1527,7 +1323,7 @@
           </div>
         `;
         document.getElementById('wizDisconnectDc')?.addEventListener('click', async () => {
-          await fetch('/api/auth/logout', { method: 'POST' });
+          await fetch('/api/auth/logout', { method: 'POST' }); clearPending();
           state.liveUser = null; state.profileId = 'guest'; state.accountConfirmed = false;
           location.replace('/');
         });
@@ -1540,7 +1336,7 @@
               <div class="shrink-0">${renderCharacterHTML('w-20 h-20', false, true)}</div>
               <div class="text-xs space-y-1 flex-1">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <span class="font-bold text-white">${p.handle}</span>
+                  <span class="font-bold text-white">Onchain Wrapped</span>
                   <span class="px-1.5 py-0.5 text-[10px] font-black ${rar.cls}">${rar.rank} · ${rar.label}</span>
                 </div>
                 <div class="text-slate-300 font-mono">Score: ${rar.score} pts (OS ${rar.openseaScore} + Discord ${rar.discordScore})</div>
@@ -1587,9 +1383,9 @@
                 </div>
               </div>
               <div class="rounded-lg border border-slate-800 bg-slate-950/75 p-3 text-[11px] text-slate-300">
-                ${state.web3?.contractAddress
+                ${state.web3?.mintReady
                   ? `Contract live on <strong>${state.web3.chainName}</strong> · Mint Price: <strong class="text-emerald-300">0.00 ETH</strong> (+ gas).`
-                  : `Pre-deploy voucher mode (Ethereum Mainnet contract pending). Generates verified off-chain receipt, metadata JSON &amp; 800&times;800 NFT image.`}
+                  : `Mint closed. You can still download your artwork.`}
               </div>
               <button id="wizConfirmMintBtn" ${state.mintBusy || (!state.minted && !state.web3?.mintReady) ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wide transition">
                 ${state.minted ? `View Minted NFT #${state.lastMintRecord?.tokenId || 1}` : (state.web3?.mintReady ? 'Confirm Free Mint (0.00 ETH)' : 'Mint closed')}
@@ -1609,7 +1405,7 @@
           </div>
         `;
         document.getElementById('wizChangeWallet')?.addEventListener('click', () => {
-          state.walletAddress = ''; state.walletName = ''; state.walletProvider = null; state.onchain = null;state.syncError=false;
+          resetReceipt(); state.walletAddress = ''; state.walletName = ''; state.walletProvider = null; state.onchain = null;state.syncError=false;
           render(); void openMintWizardModal(3);
         });
         bodyEl.querySelectorAll('.wiz-w-pick').forEach(b => {
@@ -1620,7 +1416,8 @@
               const accs = await item.provider.request({ method: 'eth_requestAccounts' });
               const addr = normalizeAccount(accs?.[0]);
               if (!addr) throw new Error('No wallet returned.');
-              state.walletProvider = item.provider; state.walletAddress = addr; state.onchain=null;state.manualBgPicked=false;state.walletName = item.info.name;
+              if (state.walletAddress!==addr)resetReceipt();
+                state.walletProvider = item.provider; state.walletAddress = addr; state.onchain=null;state.manualBgPicked=false;state.walletName = item.info.name;
               state.walletChainId = parseChainId(await item.provider.request({ method: 'eth_chainId' }));
               await syncWalletOnchain(addr, false);
               void openMintWizardModal(3);
@@ -1645,22 +1442,53 @@
       });
     }
 
-    function receiptKey(id) {
-      return ['yapper-receipt',state.web3.chainId,state.web3.contractAddress,id].join(':');
+    // Recovery is scoped to a wallet and a chain in this tab, never a Discord ID.
+    function resetReceipt() {
+      state.lastMintRecord=null;
+      state.minted=false;
+      state.mintStatusMsg='';
+      state.disclaimerAccepted=false;
+      state.previewLockedId=null;
     }
-    async function recoverMint(id) {
-      const key = receiptKey(id);
-      const pending = JSON.parse(localStorage.getItem(key) || 'null');
-      if (!pending?.txHash || state.minted) return false;
-      const result = await fetch('/api/mint',{method:'POST',headers:{'Content-Type':'application/json'},body: JSON.stringify({...pending,imageBase64:await renderNftSquareDataUrl(pending.equipped)})});
+    function dropPending(key) {
+      try { sessionStorage.removeItem(key); } catch {}
+    }
+    function clearPending() {
+      try { for(const k of Object.keys(sessionStorage))if(k.startsWith('wrapped-pending-v2:'))sessionStorage.removeItem(k) } catch {}
+    }
+    function receiptKey(wallet) {
+      return ['wrapped-pending-v2',state.web3.chainId,state.web3.contractAddress,normalizeAccount(wallet)].join(':');
+    }
+    async function recoverMint(wallet) {
+      if(!wallet || !state.web3?.contractAddress || state.minted) return false;
+      const key = receiptKey(wallet);
+      let pending;
+      try { pending=JSON.parse(sessionStorage.getItem(key) || 'null'); } catch {}
+      if (!pending && !state.mintBusy) {
+        const result=await fetch('/api/receipt',{method:'POST', credentials:'omit',
+          headers:{'Content-Type':'application/json'}, body:JSON.stringify({wallet})});
+        const data=await result.json();
+        if (state.walletAddress!==wallet) return true;
+        if (result.ok&&data.mint) {
+          state.minted=true;
+          state.lastMintRecord=data.mint;
+          state.mintStatusMsg='';
+          return true;
+        }
+      }
+      if (!pending?.txHash || pending.wallet!==wallet) return false;
+      const result = await fetch('/api/mint',{method:'POST',headers:{'Content-Type':'application/json'},body: JSON.stringify({wallet,txHash:pending.txHash,equipped:pending.equipped})});
       const data = await result.json();
+      if(state.walletAddress!==wallet)return true;
       if (data.ok && data.mint) {
         state.minted=true;
         state.lastMintRecord=data.mint;
-        localStorage.removeItem(key);
+        dropPending(key);
         state.mintStatusMsg='';
+      } else if (result.status===401 || result.status===403) {
+        state.mintStatusMsg='Reconnect the account used for this transaction.';
       } else if (data.reverted) {
-        localStorage.removeItem(key);
+        dropPending(key);
         state.mintStatusMsg='Transaction reverted. You can try again.';
       } else state.mintStatusMsg='Receipt pending. Reload to check again.';
       render();
@@ -1673,7 +1501,7 @@
         void openMintWizardModal(1);
         return;
       }
-      const acct = getSnowflakeEligibility(p.discordId);
+      const acct = accountEligibility(p);
       if (!acct.eligible) {
         state.mintStatusMsg = `Error: ${acct.reason}`;
         render();
@@ -1692,17 +1520,16 @@
       render();
 
       try {
-        if (await recoverMint(p.discordId)) return;
+        if (await recoverMint(state.walletAddress)) return;
         const equipped = {...state.equipped};
         const wallet = state.walletAddress;
-        const nftImg = await renderNftSquareDataUrl(equipped);
         if (state.web3?.contractAddress && state.walletProvider) {
           state.mintStatusMsg = 'Preparing mint voucher...';
           render();
           const prepRes = await fetch('/api/mint', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ prepareVoucher: true, discordId: p.discordId, wallet, equipped, imageBase64: nftImg })
+            body: JSON.stringify({ prepareVoucher: true, wallet, equipped })
           });
           const prepData = await prepRes.json();
           if (!prepRes.ok) throw new Error(prepData.error || 'Failed to prepare mint');
@@ -1714,14 +1541,14 @@
           }
           const voucher=prepData.voucher;
           if(!voucher || voucher.contractAddress?.toLowerCase()!==state.web3.contractAddress.toLowerCase() ||
-            Number(voucher.chainId)!==Number(state.web3.chainId) || String(voucher.discordId)!==String(p.discordId) ||
+            Number(voucher.chainId)!==Number(state.web3.chainId) || !/^0x[0-9a-f]{64}$/i.test(voucher.passId) ||
             String(voucher.packedTraits)!==packTraitsUint64(equipped,canView3D()) ||
             state.walletAddress!==wallet) throw Error('Your wallet or character changed. Refresh and review before minting.');
           const tx = await executeOnchainFreeMint({
             provider: state.walletProvider,
             account: wallet,
             voucher: prepData.voucher,
-            onSubmitted: txHash => localStorage.setItem(receiptKey(p.discordId),JSON.stringify({txHash,wallet,equipped})),
+            onSubmitted: txHash => { try { sessionStorage.setItem(receiptKey(wallet),JSON.stringify({txHash,wallet,equipped})); } catch {} },
             chainConfig: state.web3,
             onStatus: (m) => { state.mintStatusMsg = m; render(); }
           });
@@ -1729,18 +1556,15 @@
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              discordId: p.discordId, handle: p.handle, wallet,
-              txHash: tx.txHash, onchainTokenId: tx.tokenId,
-              equipped,
-              imageBase64: nftImg,
-              stats: { ageDays: p.ageDays || 0, accountYear: p.accountYear || 0, guildsCount: p.guildsCount || 0, connectionsCount: p.connectionsCount || 0, yapperTier: p.yapperTier || 'Yapper', nitro: Boolean(p.nitro) }
+              wallet, txHash:tx.txHash, equipped
             })
           });
           const cData = await confirmRes.json();
+          if (state.walletAddress!==wallet)return;
           if (cData.ok && cData.mint) {
             state.minted = true;
             state.lastMintRecord = cData.mint;
-            localStorage.removeItem(receiptKey(p.discordId));
+            dropPending(receiptKey(wallet));
             if (!cData.alreadyMinted) state.totalMints = (state.totalMints || 0) + 1;
             state.mintStatusMsg = '';
           } else throw new Error(cData.error || 'Receipt pending');
@@ -1819,94 +1643,9 @@
     }
 
     async function downloadCompositePNG() {
-      const p = getProfile();
-      const m = state.customAssets || {};
-      const oc = p.onchain || {};
-      const rar = computeCharacterRarity(state.equipped, p);
-      const { bg, base, colorway, expressions, outfits, headwear, shoes, wearable, aura } = state.equipped;
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200; canvas.height = 675;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = '#090512';
-      ctx.fillRect(0, 0, 1200, 675);
-
-      const loadImg = (src) => new Promise((res) => {
-        if (!src) return res(null);
-        const im = new Image();
-        im.onload = () => res(im);
-        im.onerror = () => res(null);
-        im.src = src;
-      });
-      const bgIm = await loadImg(m.bg?.[bg]);
-      if (bgIm) {
-        ctx.drawImage(bgIm, 140, 88, 360, 495);
-      } else {
-        ctx.fillStyle = '#bfb2f3';
-        ctx.fillRect(140, 88, 360, 495);
-      }
-
-      const cwFilterMap = {
-        original: 'none',
-        shadow:   'brightness(0.76) hue-rotate(195deg) saturate(1.25)',
-        dusk:     'hue-rotate(255deg) saturate(1.35) brightness(0.95)',
-        wildwood: 'hue-rotate(95deg) saturate(1.2) brightness(0.90)',
-        winter:   'brightness(1.35) saturate(0.45) contrast(1.06)'
-      };
-      const baseSrc = m.base?.[base] || m.base?.iridescent;
-      const layerSpecs = [
-        [m.aura?.[aura], 'none'],
-        [m.wearable?.[wearable], 'none'],
-        [baseSrc, 'none'],
-        [m.outfits?.[outfits], cwFilterMap[colorway] || 'none'],
-        [m.shoes?.[shoes], 'none'],
-        [baseSrc, 'none', 0.608],
-        [m.expressions?.[expressions], 'none'],
-        [m.headwear?.[headwear], 'none']
-      ];
-      const loaded = await Promise.all(layerSpecs.map(([src]) => loadImg(src)));
-      // Ground shadow under shoes
-      ctx.save();
-      const grad = ctx.createRadialGradient(320, 462, 6, 320, 462, 68);
-      grad.addColorStop(0, 'rgba(9, 5, 18, 0.55)');
-      grad.addColorStop(1, 'rgba(9, 5, 18, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath(); ctx.ellipse(320, 462, 68, 12, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-
-      loaded.forEach((im, idx) => {
-        if (!im) return;
-        ctx.filter = layerSpecs[idx][1];
-        const cropRatio = layerSpecs[idx][2];
-        if (cropRatio) {
-          ctx.drawImage(im, 0, 0, im.width, Math.round(im.height * cropRatio), 160, 165, 320, Math.round(320 * cropRatio));
-        } else {
-          ctx.drawImage(im, 160, 165, 320, 320);
-        }
-      });
-      ctx.filter = 'none';
-
-      ctx.fillStyle = '#38bdf8';
-      ctx.font = 'bold 18px monospace';
-      ctx.fillText(`CHECKPOINT + OPENSEA WRAPPED · ${p.handle}`, 565, 145);
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 42px sans-serif';
-      ctx.fillText(`${rar.rank} · ${rar.label} (${rar.score} pts)`, 565, 195);
-      const rows = [
-        ['Discord', `${p.handle} (${Number(p.ageDays || 0).toLocaleString('en-US')}d)`, 'Top Network', String(oc.topChainName || 'Unranked')],
-        ['NFTs Held', String(oc.nftCount || 0), 'Web3 Followers', Number(oc.totalFollowers || 0).toLocaleString('en-US')],
-        ['OpenSea Score', `${rar.openseaScore} pts`, 'Discord Score', `${rar.discordScore} pts`],
-        ['Yapper Tier', p.yapperTier || 'Yapper', 'Nitro Status', p.nitro ? 'Nitro VIP' : 'Standard']
-      ];
-      rows.forEach((r, idx) => {
-        const y = 265 + idx * 82;
-        ctx.fillStyle = '#94a3b8'; ctx.font = '15px sans-serif';
-        ctx.fillText(r[0], 565, y); ctx.fillText(r[2], 870, y);
-        ctx.fillStyle = '#a78bfa'; ctx.font = 'bold 28px monospace';
-        ctx.fillText(r[1], 565, y + 34); ctx.fillText(r[3], 870, y + 34);
-      });
-      const a = document.createElement('a');
-      a.download = `discord-yapper-${p.handle.replace('@', '')}.png`;
-      a.href = canvas.toDataURL('image/png');
+      const a=document.createElement('a');
+      a.download='onchain-wrapped.png';
+      a.href=await renderNftSquareDataUrl();
       a.click();
     }
 
@@ -1993,6 +1732,8 @@
       const screen = SCREENS[state.screenIdx];
       const root=document.getElementById('appRoot');
       if(root.dataset.scene!==screen.id){
+        window.scrollTo(0,0);
+        document.body.scrollTop=0;
         root.dataset.scene=screen.id;
         root.dataset.kind=screen.kind;
         root.style.setProperty('--tone', ['#bcff38','#ff7aac','#6ef0ff','#ffbe38','#bda0ff'][screen.group%5]||'#bcff38');
@@ -2011,7 +1752,7 @@
 
       const badgeEl = document.getElementById('topUserBadge');
       const verified=Boolean(state.liveUser?.oauthVerified);
-      badgeEl.textContent=verified?(state.walletAddress?shortAddr(state.walletAddress):'Connect Wallet'):'Connect Discord';
+      badgeEl.textContent=verified?(state.walletAddress?'Wallet connected':'Connect Wallet'):'Connect Discord';
       badgeEl.parentElement.querySelector('svg').style.display=verified?'none':'';
       // Fundo + vinheta
       const bg = document.getElementById('stageBackdrop');
@@ -2127,10 +1868,10 @@
       // Rodapé: 10 grupos (Discord Checkpoint + OpenSea 2026 Wrapped + Status + Finalize + Summary)
       const dots = document.getElementById('bottomProgressDots');
       const groupTargets = [1, 3, 6, 8, 10, 12, 14, 15, 16, 17];
-      const labels = ['Age', 'Servers', 'Admin', 'Links', 'Gaming', 'Legacy', 'OpenSea', 'Status', 'Finalize', 'Summary'];
+      const labels = ['Expressions', 'Outfits', 'Headwear', 'Shoes', 'Wearables', 'Auras', 'Backgrounds', 'Status', 'Finalize', 'Summary'];
       dots.innerHTML = groupTargets.map((targetIdx, gIdx) => {
         const active = screen.group === gIdx;
-        return `<button data-target="${targetIdx}" title="${labels[gIdx]}" class="prog-dot transition ${
+        return `<button data-target="${targetIdx}" aria-label="${labels[gIdx]}" title="${labels[gIdx]}" class="prog-dot transition ${
           active ? 'w-4 h-2.5 rounded-full bg-cyan-300 shadow-[0_0_8px_rgba(34,211,238,0.8)]' : 'w-2 h-2 rounded-full bg-cyan-300/35 hover:bg-cyan-300/70'
         }"></button>`;
       }).join('');
@@ -2182,6 +1923,8 @@
     });
 
     async function boot() {
+      // Pre-launch builds used a raw profile-derived storage key. No live mints used it.
+      try { for (const k of Object.keys(localStorage)) if (/^yapper-receipt:[0-9]+:[^:]*:[0-9]+$/.test(k)) localStorage.removeItem(k); } catch {}
       try {
         const [sesRes, manRes] = await Promise.all([fetch('/api/session',{signal:AbortSignal.timeout(8000)}).catch(()=>({ok:false})), fetch('/assets/catalog-2026v8.json').then(r => r.ok ? r : fetch('/api/assets-manifest'))]);
         if (manRes.ok) state.customAssets = (await manRes.json()).manifest || {};
@@ -2191,63 +1934,31 @@
           const s = await sesRes.json();
           state.oauthConfigured = Boolean(s.oauthConfigured);
           state.guildGateRequired = Boolean(s.guildGateRequired);
-          state.ocrConfigured = Boolean(s.ocrConfigured);
           state.minAccountAgeDays = Number(s.minAccountAgeDays ?? s.web3?.minAccountAgeDays ?? 365);
           state.totalMints = Number(s.totalMints || 0);
           state.web3 = s.web3 || null;
-          if (s.authenticated && s.user) {
-            const ageDays = Number(s.user.ageDays || 0);
-            const guildsCount = Number(s.user.guildsCount || 0);
-            const connsCount = Number(s.user.connectionsCount || 0);
-            const gamingCount = Number(s.user.gamingConnectionsCount || 0);
-            const yapperTier = (ageDays >= 2190 && guildsCount >= 50)
-              ? 'OG Legend'
-              : (ageDays >= 1460 && (guildsCount >= 30 || connsCount >= 2))
-                ? 'Senior Yapper'
-                : (ageDays >= 730)
-                  ? 'Veteran'
-                  : 'Verified Yapper';
+          if (s.authenticated && s.user && s.user.unlocks) {
+            const unlocks = Object.fromEntries(Object.keys(unlockGroups).map(key=>[key,Number(s.user.unlocks?.[key])||0]));
             state.liveUser = {
-              id: 'live', label: s.user.handle, handle: s.user.handle, discordId: s.user.discordId,
-              oauthVerified: true,
-              snapshotLocked: Boolean(s.user.snapshotLocked),
-              firstVerifiedAt: s.user.firstVerifiedAt || '',
-              accountYear: s.user.accountYear, createdAt: s.user.createdAt, ageDays, eligible: s.user.eligible,
-              nitro: Boolean(s.user.nitro), hasAvatar: s.user.hasAvatar !== false,
-              badges: Array.isArray(s.user.badges) ? s.user.badges : [],
-              hasBadge: Boolean(s.user.hasBadge),
-              ogBadgeBonus: Boolean(s.user.ogBadgeBonus),
-              clanTag: String(s.user.clanTag || ''),
-              hasDecoration: Boolean(s.user.hasDecoration),
-              guildsCount,
-              ownedGuildsCount: Number(s.user.ownedGuildsCount || 0),
-              adminGuildsCount: Number(s.user.adminGuildsCount || 0),
-              topServers: Array.isArray(s.user.topServers) && s.user.topServers.length
-                ? s.user.topServers
-                : [{ name: s.user.topServer || 'Discord', owner: false, badge: 'DC' }],
-              topServer: s.user.topServer || 'Discord',
-              connectionsCount: connsCount,
-              gamingConnectionsCount: gamingCount,
-              connections: Array.isArray(s.user.connections) ? s.user.connections : [],
-              topConnection: s.user.topConnection || 'Discord',
-              yapperTier
+              id:'live', label:'Verified', oauthVerified:true, eligible:s.user.eligible===true,
+              snapshotLocked:s.user.snapshotLocked===true, unlocks,
+              legacyPoints:Number(s.user.legacyPoints)||0
             };
             state.profileId = 'live';
             state.accountConfirmed = true;
-            if (s.existingMint) { state.minted = true; state.lastMintRecord = s.existingMint; }
           }
         }
       } catch {}
       if(state.liveUser)ensureValidLoadout();
       if(state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
       render();
-      if (state.liveUser && state.web3?.contractAddress && !state.minted) recoverMint(state.liveUser.discordId).catch(()=>{state.mintStatusMsg='Could not check receipt. Reload to retry.';});
       const sp = new URLSearchParams(location.search);
       if (sp.get('oauth') === '1') {
         history.replaceState({}, '', '/');
       }
     }
 
+    window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
     boot();
   </script>
 <script>

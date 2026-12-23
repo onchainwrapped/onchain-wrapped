@@ -43,9 +43,9 @@ contract DiscordYappers2026Test {
         nft.setMintOpen(true);
     }
 
-    function _signVoucher(address minter, uint256 discordId, uint64 traits, uint256 deadline) internal returns (bytes memory) {
+    function _signVoucher(address minter, bytes32 passId, uint64 traits, uint256 deadline) internal returns (bytes memory) {
         bytes32 payloadHash = keccak256(
-            abi.encodePacked(block.chainid, address(nft), minter, discordId, traits, deadline)
+            abi.encodePacked(block.chainid, address(nft), minter, uint256(2), uint256(365 days), passId, traits, deadline)
         );
         bytes32 digest = keccak256(abi.encodePacked("\x19Ethereum Signed Message:\n32", payloadHash));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(SIGNER_PK, digest);
@@ -58,9 +58,9 @@ contract DiscordYappers2026Test {
         nft.setMintOpen(true);
         uint256 deadline=block.timestamp+60;
         address alice=address(0xBEEF);
-        bytes memory sig=_signVoucher(alice,900000000000000001,0,deadline);
+        bytes memory sig=_signVoucher(alice,keccak256("fixture-900000000000000001"),0,deadline);
         vm.prank(alice);
-        assert(nft.freeMint(900000000000000001,0,deadline,sig)==10001);
+        assert(nft.freeMint(keccak256("fixture-900000000000000001"),0,deadline,sig)==10001);
         assert(nft.ownerOf(10001)==alice);
     }
 
@@ -72,24 +72,24 @@ contract DiscordYappers2026Test {
         fresh.setRenderer(address(renderer));
         assert(!fresh.mintOpen());
         vm.expectRevert(DiscordYappers2026.MintClosed.selector);
-        fresh.freeMint(1,0,block.timestamp+60,"");
+        fresh.freeMint(keccak256("fixture-1"),0,block.timestamp+60,"");
     }
 
     function testFreeMintWithValidVoucher() public {
         address alice = address(0xBEEF);
-        uint256 discordId = 900000000000000001;
+        bytes32 passId = keccak256("fixture");
         uint64 traits = 0x0102030405060708;
         uint256 deadline = block.timestamp + 600;
-        bytes memory sig = _signVoucher(alice, discordId, traits, deadline);
+        bytes memory sig = _signVoucher(alice, passId, traits, deadline);
 
         vm.prank(alice);
-        uint256 id = nft.freeMint(discordId, traits, deadline, sig);
+        uint256 id = nft.freeMint(passId, traits, deadline, sig);
 
         assert(id == 1);
         assert(nft.totalSupply() == 1);
 
         assert(nft.ownerOf(1) == alice);
-        assert(nft.tokenDiscordId(1) == discordId);
+        assert(nft.spentPass(passId));
         assert(nft.tokenTraits(1) == traits);
 
         string memory uri = nft.tokenURI(1);
@@ -102,13 +102,13 @@ contract DiscordYappers2026Test {
         nft.tokenURI(1);
 
         address alice = address(0xBEEF);
-        uint256 discordId = 900000000000000001;
+        bytes32 passId = keccak256("fixture");
         uint64 traits = 0x0102030405060708;
         uint256 deadline = block.timestamp + 600;
-        bytes memory sig = _signVoucher(alice, discordId, traits, deadline);
+        bytes memory sig = _signVoucher(alice, passId, traits, deadline);
 
         vm.prank(alice);
-        nft.freeMint(discordId, traits, deadline, sig);
+        nft.freeMint(passId, traits, deadline, sig);
 
         vm.expectRevert(DiscordYappers2026.NonexistentToken.selector);
         nft.tokenURI(2);
@@ -137,13 +137,13 @@ contract DiscordYappers2026Test {
         art.writeImage(9, 0, 0, bytes("window.YAPPER_READY=1;"));
 
         address alice = address(0xBEEF);
-        uint256 discordId = 900000000000000001;
+        bytes32 passId = keccak256("fixture");
         uint64 traits = (uint64(0x08) << 48) | (uint64(1)<<63); // wearable mechwings
         uint256 deadline = block.timestamp + 600;
-        bytes memory sig = _signVoucher(alice, discordId, traits, deadline);
+        bytes memory sig = _signVoucher(alice, passId, traits, deadline);
 
         vm.prank(alice);
-        uint256 id = nft.freeMint(discordId, traits, deadline, sig);
+        uint256 id = nft.freeMint(passId, traits, deadline, sig);
         string memory uri = nft.tokenURI(id);
         assert(_startsWith(uri, "data:application/json;base64,"));
         assert(!_contains(uri, "http"));
@@ -151,13 +151,13 @@ contract DiscordYappers2026Test {
 
     function testTokenURIIsFullyOnchainAfterMint() public {
         address alice = address(0xBEEF);
-        uint256 discordId = 900000000000000001;
+        bytes32 passId = keccak256("fixture");
         uint64 traits = 0x0102030405060708;
         uint256 deadline = block.timestamp + 600;
-        bytes memory sig = _signVoucher(alice, discordId, traits, deadline);
+        bytes memory sig = _signVoucher(alice, passId, traits, deadline);
 
         vm.prank(alice);
-        uint256 id = nft.freeMint(discordId, traits, deadline, sig);
+        uint256 id = nft.freeMint(passId, traits, deadline, sig);
         assert(id == 1);
 
         string memory uri = nft.tokenURI(id);
@@ -165,19 +165,19 @@ contract DiscordYappers2026Test {
         assert(!_contains(uri, "http"));
     }
 
-    function testBlocksDuplicateDiscordId() public {
+    function testBlocksDuplicateAccountPass() public {
         address alice = address(0xBEEF);
         address bob = address(0xCAFE);
-        uint256 discordId = 123456789012345678;
+        bytes32 passId = keccak256("fixture");
         uint256 deadline = block.timestamp + 600;
 
         vm.prank(alice);
-        nft.freeMint(discordId, 42, deadline, _signVoucher(alice, discordId, 42, deadline));
+        nft.freeMint(passId, 42, deadline, _signVoucher(alice, passId, 42, deadline));
 
-        bytes memory bobSig = _signVoucher(bob, discordId, 42, deadline);
+        bytes memory bobSig = _signVoucher(bob, passId, 42, deadline);
         vm.prank(bob);
-        vm.expectRevert(DiscordYappers2026.AlreadyMintedDiscord.selector);
-        nft.freeMint(discordId, 42, deadline, bobSig);
+        vm.expectRevert(DiscordYappers2026.AlreadyMintedAccount.selector);
+        nft.freeMint(passId, 42, deadline, bobSig);
     }
 
     function testBlocksDuplicateWallet() public {
@@ -185,53 +185,67 @@ contract DiscordYappers2026Test {
         uint256 deadline = block.timestamp + 600;
 
         vm.prank(alice);
-        nft.freeMint(111, 1, deadline, _signVoucher(alice, 111, 1, deadline));
+        nft.freeMint(keccak256("fixture-111"), 1, deadline, _signVoucher(alice, keccak256("fixture-111"), 1, deadline));
 
-        bytes memory sig2 = _signVoucher(alice, 222, 1, deadline);
+        bytes memory sig2 = _signVoucher(alice, keccak256("fixture-222"), 1, deadline);
         vm.prank(alice);
         vm.expectRevert(DiscordYappers2026.AlreadyMintedWallet.selector);
-        nft.freeMint(222, 1, deadline, sig2);
+        nft.freeMint(keccak256("fixture-222"), 1, deadline, sig2);
     }
 
     function testRejectsBadSignatureAndExpiredVoucher() public {
         address alice = address(0xBEEF);
         uint256 deadline = block.timestamp + 100;
-        bytes memory badSig = _signVoucher(address(0xDEAD), 999, 7, deadline);
+        bytes memory badSig = _signVoucher(address(0xDEAD), keccak256("fixture-999"), 7, deadline);
 
         vm.prank(alice);
         vm.expectRevert(DiscordYappers2026.InvalidSignature.selector);
-        nft.freeMint(999, 7, deadline, badSig);
+        nft.freeMint(keccak256("fixture-999"), 7, deadline, badSig);
 
-        bytes memory goodSig = _signVoucher(alice, 999, 7, deadline);
+        bytes memory goodSig = _signVoucher(alice, keccak256("fixture-999"), 7, deadline);
         vm.warp(deadline + 1);
         vm.prank(alice);
         vm.expectRevert(DiscordYappers2026.ExpiredVoucher.selector);
-        nft.freeMint(999, 7, deadline, goodSig);
+        nft.freeMint(keccak256("fixture-999"), 7, deadline, goodSig);
     }
 
     function testUnsignedMintRejected() public {
         vm.expectRevert(DiscordYappers2026.InvalidSignature.selector);
-        nft.freeMint(555666777, 99, block.timestamp + 60, "");
+        nft.freeMint(keccak256("fixture-555666777"), 99, block.timestamp + 60, "");
     }
 
-    function testRejectsNewDiscordAccountUnderOneYear() public {
-        address newbie = address(0xF00D);
-        uint256 createdSec = block.timestamp - 30 days;
-        uint256 newDiscordId = ((createdSec - 1420070400) * 1000) << 22;
-        uint256 deadline = block.timestamp + 600;
-        bytes memory sig = _signVoucher(newbie, newDiscordId, 5, deadline);
+    function testOldPolicyPassCannotBeReused() public {
+        bytes32 passId = keccak256("policy");
+        address minter = address(0xBEEF);
+        uint256 deadline = block.timestamp + 120;
+        bytes memory sig = _signVoucher(minter, passId, 1, deadline);
+        nft.setMinAccountAge(730 days);
+        vm.prank(minter);
+        vm.expectRevert(DiscordYappers2026.InvalidSignature.selector);
+        nft.freeMint(passId, 1, deadline, sig);
+    }
 
-        vm.prank(newbie);
-        vm.expectRevert(DiscordYappers2026.AccountTooNew.selector);
-        nft.freeMint(newDiscordId, 5, deadline, sig);
+    function testRejectsRawAccountNumbersEvenIfSigned() public {
+        address minter = address(0xBEEF);
+        uint256 deadline = block.timestamp + 120;
+        bytes32 raw = bytes32(uint256(type(uint64).max));
+        bytes memory sig = _signVoucher(minter, raw, 1, deadline);
+        vm.prank(minter);
+        vm.expectRevert(DiscordYappers2026.InvalidPass.selector);
+        nft.freeMint(raw, 1, deadline, sig);
+    }
 
-        // Exactly 365 days later becomes eligible
-        vm.warp(createdSec + 365 days);
-        uint256 deadline2 = block.timestamp + 600;
-        bytes memory sig2 = _signVoucher(newbie, newDiscordId, 5, deadline2);
-        vm.prank(newbie);
-        uint256 id = nft.freeMint(newDiscordId, 5, deadline2, sig2);
-        assert(id == 1);
+    function testPassIsBoundToWalletAndArt() public {
+        bytes32 passId = keccak256("bound");
+        address minter = address(0xBEEF);
+        uint256 deadline = block.timestamp + 120;
+        bytes memory sig = _signVoucher(minter, passId, 1, deadline);
+        vm.prank(minter);
+        vm.expectRevert(DiscordYappers2026.InvalidSignature.selector);
+        nft.freeMint(passId, 2, deadline, sig);
+        vm.prank(minter);
+        vm.expectRevert(DiscordYappers2026.InvalidSignature.selector);
+        nft.freeMint(keccak256("another"), 1, deadline, sig);
     }
 
     function _startsWith(string memory value, string memory prefix) internal pure returns (bool) {

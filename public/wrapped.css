@@ -48,3 +48,34 @@ video#premiere{display:block;width:100%;height:100%;object-fit:contain;backgroun
 @media(prefers-reduced-motion:reduce){.halo,.collectible{animation:none}}
 
 #appRoot[data-entry=true] #btnToggleMusic{border-radius:24px;padding:0 16px;border-color:#ffffff40;color:#efeefe;background:#190f33} .cover h1{overflow-wrap:normal} @media(max-width:480px){.cover h1{font-size:min(13vw,58px)}}
+
+/* Keep the artwork and review actions together on narrow screens. */
+@media(max-width:767px){
+#appRoot[data-kind=summary] #mainStage{padding:4px 16px 12px}
+.wrapSummary{padding:0;gap:15px}
+.wrapSummary .summary-card-bg{padding:8px 10px;width:min(76vw,285px);border-radius:13px}
+.wrapSummary .summary-card-bg .aspect-square{width:min(60vw,28svh)}
+.wrapSummary .summary-card-bg>div:first-child{padding:0 5px}
+.wrapSummary .summary-card-bg>.mt-2{margin-top:2px}
+.wrapSummary .md\:col-span-7>*+*{margin-top:12px}
+.wrapSummary .md\:col-span-7>div:first-child{gap:5px;align-items:center}
+.wrapSummary .md\:col-span-7 h2{font-size:26px}
+.wrapSummary .md\:col-span-7>div:first-child>div:first-child>div{font-size:9px}
+.wrapSummary .md\:col-span-7>div:first-child>div:last-child{min-width:0;padding:6px 9px}
+.wrapSummary .md\:col-span-7>div:first-child>div:last-child .text-lg{font-size:15px;line-height:1.25}
+.wrapSummary .md\:col-span-7>div.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wrapSummary .md\:col-span-7>div.grid>div{min-width:0}
+.wrapSummary .md\:col-span-7>div.grid>div>div:first-child{font-size:10px;line-height:1.25}
+.wrapSummary .md\:col-span-7>div.grid>div>div:nth-child(2){font:700 14px/1.5 system-ui;overflow-wrap:anywhere}
+.wrapSummary #btnSummaryMint,.wrapSummary #btnSummarySharePng{padding:12px 11px}
+}
+@media(max-width:360px){
+.wrapSummary .md\:col-span-7>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.wrapSummary .summary-card-bg{width:248px}
+}
+@media(max-width:660px){
+#appRoot:not([data-entry]) footer{display:grid;grid-template-columns:1fr auto;gap:8px}
+#appRoot:not([data-entry]) #bottomProgressDots{grid-column:1/-1;grid-row:1;gap:6px;flex-wrap:nowrap}
+#appRoot:not([data-entry]) .prog-dot{position:relative;border:7px solid transparent;background-clip:padding-box;box-sizing:content-box}
+#appRoot:not([data-entry]) footer button{white-space:nowrap}
+}

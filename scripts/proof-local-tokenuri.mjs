@@ -52,15 +52,15 @@ const equipped = {
   aura: "bubbles"
 };
 const packed = packTraits(equipped);
-const discordId = 900000000000000001n;
+const passId = ethers.hexlify(ethers.randomBytes(32));
 const deadline = BigInt((await provider.getBlock("latest")).timestamp + 600);
 const chainId = (await provider.getNetwork()).chainId;
 const payloadHash = ethers.solidityPackedKeccak256(
-  ["uint256", "address", "address", "uint256", "uint64", "uint256"],
-  [chainId, await nft.getAddress(), minter.address, discordId, packed, deadline]
+  ["uint256", "address", "address", "uint256", "uint256", "bytes32", "uint64", "uint256"],
+  [chainId, await nft.getAddress(), minter.address, 2, await nft.minAccountAge(), passId, packed, deadline]
 );
 const signature = await signer.signMessage(ethers.getBytes(payloadHash));
-await (await nft.connect(minter).freeMint(discordId, packed, deadline, signature)).wait();
+await (await nft.connect(minter).freeMint(passId, packed, deadline, signature)).wait();
 
 const t0 = Date.now();
 console.log({uploaded,gas,maxWrite});

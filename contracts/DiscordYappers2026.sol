@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 /// @title DiscordYappers2026
-/// @notice Community Free Mint ERC-721 inspired by Discord Checkpoint 2026 (1 per Discord account + packed 8-layer traits).
+/// @notice Community Free Mint ERC-721 inspired by Discord Checkpoint 2026 (1 per Discord account + nine visual traits).
 interface IYappersRenderer {
     function tokenURI(uint256 tokenId, uint64 packedTraits) external view returns (string memory);
 }
@@ -27,9 +27,11 @@ contract DiscordYappers2026 {
     mapping(uint256 => address) private _tokenApprovals;
     mapping(address => mapping(address => bool)) private _operatorApprovals;
 
-    mapping(uint256 => bool) public mintedByDiscord;
+    // One server-authorized, collection-specific pass per eligible account.
+    // No account number or account-to-token mapping is accepted.
+    mapping(bytes32 => bool) public spentPass;
+    uint256 public constant authorizationVersion = 2;
     mapping(address => bool) public mintedByWallet;
-    mapping(uint256 => uint256) public tokenDiscordId;
     mapping(uint256 => uint64) public tokenTraits;
 
     uint256 private _locked = 1;
@@ -37,7 +39,7 @@ contract DiscordYappers2026 {
     event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);
     event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);
     event ApprovalForAll(address indexed owner, address indexed operator, bool approved);
-    event YapperMinted(address indexed minter, uint256 indexed tokenId, uint256 indexed discordId, uint64 packedTraits);
+    event YapperMinted(address indexed minter, uint256 indexed tokenId, uint64 packedTraits);
     event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);
     event SignerUpdated(address indexed newSigner);
     event RendererUpdated(address indexed newRenderer);
@@ -45,10 +47,9 @@ contract DiscordYappers2026 {
     error NotOwner();
     error MintClosed();
 
-    error AlreadyMintedDiscord();
+    error AlreadyMintedAccount();
     error AlreadyMintedWallet();
-    error InvalidDiscordId();
-    error AccountTooNew();
+    error InvalidPass();
     error ExpiredVoucher();
     error InvalidSignature();
     error ZeroAddress();
@@ -119,27 +120,23 @@ contract DiscordYappers2026 {
     }
 
     function freeMint(
-        uint256 discordId,
+        bytes32 passId,
         uint64 packedTraits,
         uint256 deadline,
         bytes calldata signature
     ) external nonReentrant returns (uint256 tokenId) {
         if (!mintOpen) revert MintClosed();
 
-        if (discordId == 0) revert InvalidDiscordId();
-        if (minAccountAge > 0) {
-            uint256 createdSec = (discordId >> 22) / 1000 + 1420070400;
-            if (createdSec > block.timestamp || block.timestamp - createdSec < minAccountAge) {
-                revert AccountTooNew();
-            }
-        }
-        if (mintedByDiscord[discordId]) revert AlreadyMintedDiscord();
+        // The signer verifies the account age on login. The signed minimum
+        // prevents a voucher from surviving a change in the eligibility policy.
+        if (uint256(passId) <= type(uint64).max) revert InvalidPass();
+        if (spentPass[passId]) revert AlreadyMintedAccount();
         if (mintedByWallet[msg.sender]) revert AlreadyMintedWallet();
 
         {
             if (block.timestamp > deadline) revert ExpiredVoucher();
             bytes32 payloadHash = keccak256(
-                abi.encodePacked(block.chainid, address(this), msg.sender, discordId, packedTraits, deadline)
+                abi.encodePacked(block.chainid, address(this), msg.sender, authorizationVersion, minAccountAge, passId, packedTraits, deadline)
             );
             bytes32 ethSigned = keccak256(
                 abi.encodePacked("\x19Ethereum Signed Message:\n32", payloadHash)
@@ -147,18 +144,17 @@ contract DiscordYappers2026 {
             if (_recover(ethSigned, signature) != signer) revert InvalidSignature();
         }
 
-        mintedByDiscord[discordId] = true;
+        spentPass[passId] = true;
         mintedByWallet[msg.sender] = true;
 
         tokenId = ++totalSupply;
-        tokenDiscordId[tokenId] = discordId;
         tokenTraits[tokenId] = packedTraits;
 
         _balances[msg.sender] += 1;
         _owners[tokenId] = msg.sender;
 
         emit Transfer(address(0), msg.sender, tokenId);
-        emit YapperMinted(msg.sender, tokenId, discordId, packedTraits);
+        emit YapperMinted(msg.sender, tokenId, packedTraits);
     }
 
     // Minimal ERC-721 + ERC-165 + ERC-2981 (5% community reporting)
