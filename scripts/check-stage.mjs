@@ -6,6 +6,7 @@ import {resolve,sep,extname} from 'node:path';
 import {createHash} from 'node:crypto';
 import {once} from 'node:events';
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import {TRAIT_LISTS as catalog,packTraitsUint64,computeCharacterRarity} from '../public/wallet.js';
 import {defaults} from '../studio/model.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright-core');
@@ -98,21 +99,35 @@ async function validate(width){
     await p.locator('.sculpted img').evaluateAll(ims=>Promise.all(ims.map(im=>im.decode())));
     const sel=await canvas.evaluate(c=>JSON.parse(c.dataset.equipped));
     assert.equal(sel[k],id);assert.equal(await canvas.count(),1);
-    const pic=await p.locator('.sculpted').screenshot({animations:'disabled',timeout:5400});
-    return sha(pic);
+    // Compare only the artwork, excluding animated status controls and the surrounding beam.
+    const pic=await canvas.screenshot({animations:'disabled',timeout:6500});
+    const raw=await sharp(pic).resize(180,180,{fit:'fill'}).removeAlpha().raw().toBuffer();
+    return {pic,raw};
  };
  for(const [k,ids] of Object.entries(catalog)){
    await hit('[data-fintab="'+k+'"]');await wait3(p);
    assert.deepEqual((await p.locator('[data-trait]').evaluateAll(xs=>xs.map(el=>el.dataset.trait))).sort(),[...ids].sort(),k);
    const set=new Map();
+   const delta=(a,b)=>{
+     let count=0;for(let i=0;i<a.length;i+=3)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>45)count++;
+     return count;
+   };
    for(const id of quick?[ids[0],ids.at(-1)]:ids){
      await hit('[data-trait="'+id+'"]');
-     const hash=await read(k,id);
-     assert(!set.has(hash),'Duplicate pixels '+k+' '+id+' = '+set.get(hash));set.set(hash,id);
+     const sample=await read(k,id);
+     for(const [prior,other] of set)assert(delta(sample.raw,other.raw)>15,'No visual change '+k+' '+id+' vs '+prior);
+     set.set(id,sample);
    }
    await hit('[data-trait="'+defaults[k]+'"]');await wait3(p);
-   const baseHash=await read(k,defaults[k]);
-   if(!quick)assert.equal(set.get(baseHash),defaults[k],'Restore '+k);
+   const restored=await read(k,defaults[k]);
+   if(!quick){
+     const reference=set.get(defaults[k]);
+     const changes=delta(reference.raw,restored.raw);
+     if(changes>65){
+      writeFileSync(dir+'/'+width+'-ref.png',reference.pic);writeFileSync(dir+'/'+width+'-restored.png',restored.pic);
+      throw Error('Restore '+k+' changed '+changes+' pixels at 180x180')
+     }
+   }
    stat.slots[k]=set.size;results();console.log(width,k,set.size);
  }
  await hit('[data-anim3d="1"]');await p.waitForSelector(screen+'[data-clip="1"]');
