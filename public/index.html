@@ -126,7 +126,7 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style><link rel="stylesheet" href="/wrapped.css">
+</style><link rel="stylesheet" href="/wrapped.css?v=release1">
 </head>
 <body class="select-none">
   <video id="premiere" muted playsinline preload="none" aria-hidden="true"></video>
@@ -185,35 +185,11 @@
 
   <script type="module">
     import { Yapper3DStage } from '/volume-stage.js?v=orbit3';
-    import { siteMusic } from '/music.js?v=2026v8';
+    import { siteMusic } from '/music.js?v=release1';
     import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=super1';
     // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
-    const PROFILES = [
-      {
-        id: 'preview', label: 'OG Showcase', handle: '@yapper_demo', discordId: '450000000000000001',
-        accountYear: 2018, ageDays: 2920, eligible: true, nitro: false, hasAvatar: true,
-        badges: ['Early Supporter', 'Bravery'], hasBadge: true, ogBadgeBonus: true, clanTag: 'YAP', hasDecoration: true,
-        guildsCount: 92, ownedGuildsCount: 2, adminGuildsCount: 5,
-        topServers: [
-          { name: 'Community HQ', owner: true, badge: 'CH' },
-          { name: 'Gaming Hub', owner: true, badge: 'GH' },
-          { name: 'Creators Club', owner: false, badge: 'CC' }
-        ],
-        topServer: 'Community HQ',
-        connectionsCount: 4, gamingConnectionsCount: 3,
-        connections: ['twitch', 'steam', 'spotify', 'twitter'], topConnection: 'twitch',
-        yapperTier: 'OG Legend',
-        onchain: {
-          topChain: 'base', topChainName: 'Base', topChainTxs: 142, totalTxs: 248, activeChainsCount: 5,
-          chains: { ethereum: { txCount: 52 }, base: { txCount: 142 }, arbitrum: { txCount: 28 }, optimism: { txCount: 16 }, polygon: { txCount: 10 }, zora: { txCount: 4 } },
-          topChains: [{ id: 'base', name: 'Base', txCount: 142 }, { id: 'ethereum', name: 'Ethereum', txCount: 52 }, { id: 'arbitrum', name: 'Arbitrum', txCount: 28 }],
-          nftCount: 38, erc20Count: 14, topCollections: ['Pudgy Penguins', 'Base Gods', 'Zora Energy'],
-          osUsername: 'yapper_demo', osDisplayName: 'yapper.eth', osVerified: false, osJoinedYear: 2022, osEventsCount: 12,
-          osFollowers: 48, efpFollowers: 22, farcasterFollowers: 214, lensFollowers: 34, totalFollowers: 318
-        }
-      }
-    ];
 
+    const escapeText=value=>{const el=document.createElement('span');el.textContent=String(value);return el.innerHTML};
     const RARITY_BADGE = RARITY_META;
 
     const checkSlot = (slot, id) => (p) => isTraitUnlocked(slot, id, p);
@@ -394,7 +370,7 @@
     // Sequência completa: Discord Checkpoint + OpenSea 2026 Wrapped & Top Chain Backdrops
     const SCREENS = [
       { id: 'voice-intro', kind: 'intro', group: 0, icon: 'mic' },
-      { id: 'expressions-lab', kind: 'lab', group: 0, layerKey: 'expressions', slotTitle: 'Expressions Earned:', metricLabel: 'DAYS ON DISCORD', pct: (p) => p.oauthVerified ? `SINCE ${p.accountYear}` : 'PREVIEW', val: (p) => Number(p.ageDays || 0).toLocaleString('en-US'), items: EXPRESSIONS },
+      { id: 'expressions-lab', kind: 'lab', group: 0, layerKey: 'expressions', slotTitle: 'Expressions Earned:', metricLabel: 'DAYS ON DISCORD', pct: (p) => p.oauthVerified ? `SINCE ${p.accountYear}` : 'DISCORD', val: (p) => Number(p.ageDays || 0).toLocaleString('en-US'), items: EXPRESSIONS },
       { id: 'messages-intro', kind: 'intro', group: 1, icon: 'chat' },
       { id: 'outfits-lab', kind: 'lab', group: 1, layerKey: 'outfits', slotTitle: 'Outfits Earned:', metricLabel: 'SERVERS JOINED', pct: (p) => `${p.guildsCount || 0} GUILDS`, val: (p) => String(p.guildsCount || 0), items: OUTFITS },
       { id: 'servers-intro', kind: 'intro', group: 2, icon: 'server' },
@@ -417,7 +393,7 @@
       viewMode: '2d',
       animMode: 'idle',
       stage3d: null,
-      profileId: 'preview',
+      profileId: 'guest',
       accountConfirmed: false,
       screenIdx: 1, // Começa no Expressions Lab
       finalizeTab: 'bg',
@@ -458,7 +434,7 @@
     function getProfile() {
       const baseP = (state.profileId === 'live' && state.liveUser)
         ? state.liveUser
-        : (PROFILES.find(p => p.id === state.profileId) || PROFILES[0]);
+        : {};
       if (state.onchain) {
         return { ...baseP, onchain: state.onchain, totalFollowers: state.onchain.totalFollowers || 0 };
       }
@@ -726,10 +702,10 @@
               <div class="border border-cyan-400/45 bg-cyan-950/25 p-3 flex items-center justify-between gap-3">
                 <div class="space-y-1">
                   <span class="inline-block px-1.5 py-0.5 bg-cyan-300 text-slate-950 text-[11px] font-black">#${idx+1}</span>
-                  <div class="text-base font-bold text-white">${s.name}</div>
+                  <div class="text-base font-bold text-white">${escapeText(s.name)}</div>
                   <div class="text-xs text-cyan-200/80">${s.owner ? 'Server Owner' : 'Member'}</div>
                 </div>
-                <div class="w-12 h-12 rounded bg-slate-950 border border-cyan-400/40 flex items-center justify-center font-black text-cyan-300 text-xs">${s.badge}</div>
+                <div class="w-12 h-12 rounded bg-slate-950 border border-cyan-400/40 flex items-center justify-center font-black text-cyan-300 text-xs">${escapeText(s.badge)}</div>
               </div>
             `).join('')}
           </div>
@@ -784,7 +760,7 @@
                 <span class="px-2 py-0.5 rounded bg-[#2081E2] text-white text-[11px] font-black tracking-wide uppercase">OpenSea 2026 Wrapped</span>
                 <span class="px-2 py-0.5 rounded text-[11px] font-black ${rarity.cls}">${rarity.rank} · ${rarity.label}</span>
               </div>
-              <span class="text-xs font-mono text-sky-300">${state.onchainLoading ? 'Syncing...' : (oc.osDisplayName || shortAddr(state.walletAddress) || 'Preview Wallet')}</span>
+              <span class="text-xs font-mono text-sky-300">${state.onchainLoading ? 'Syncing...' : (oc.osDisplayName || shortAddr(state.walletAddress) || 'Connect wallet')}</span>
             </div>
             <div class="grid grid-cols-3 gap-2.5">
               <div class="rounded border border-slate-800 bg-slate-950/75 p-2.5">
@@ -1104,8 +1080,8 @@
                       ${state.liveUser?.oauthVerified?"Connect Wallet":"Connect Discord"}
                     </button>
                   ` : ''}
-                  <button id="btnSummaryMint" ${(state.mintBusy || !acct.eligible || !state.web3?.mintReady) ? 'disabled' : ''} class="px-5 py-2.5 rounded-sm bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 text-xs font-black tracking-wide uppercase transition">
-                    ${!state.web3?.mintReady ? 'Mint not open' : !acct.eligible ? 'Ineligible (< 1 Year)' : state.mintBusy ? 'Minting...' : state.minted ? `Mint #${state.lastMintRecord?.tokenId || 1} (View Receipt)` : 'Start Mint Steps (1-3)'}
+                  <button id="btnSummaryMint" ${(state.mintBusy || (!state.minted && (!acct.eligible || !state.web3?.mintReady || state.onchainLoading))) ? 'disabled' : ''} class="px-5 py-2.5 rounded-sm bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 text-xs font-black tracking-wide uppercase transition">
+                    ${state.minted ? 'View receipt' : !state.web3?.mintReady ? 'Mint closed' : !acct.eligible ? 'Ineligible (< 1 Year)' : state.mintBusy ? 'Minting...' : 'Review free mint'}
                   </button>
                   <button id="btnSummarySharePng" class="px-4 py-2.5 rounded-sm border border-violet-400/70 bg-violet-500/20 hover:bg-violet-500/35 text-violet-100 text-xs font-bold uppercase transition">
                     Download PNG
@@ -1117,7 +1093,7 @@
               ${state.walletAddress ? `Wallet: <span class="text-emerald-300">${shortAddr(state.walletAddress)}</span> (${state.walletName || 'Web3'})` : 'Free Mint · 0.00 ETH'} · ${state.totalMints} minted
             </div>
             <div id="summaryMintStatus" class="text-xs ${(state.minted || state.mintStatusMsg) ? '' : 'hidden'} ${state.mintStatusMsg?.startsWith('Error:') ? 'text-rose-300' : 'text-emerald-300'}">
-              ${state.mintStatusMsg ? state.mintStatusMsg : (state.lastMintRecord ? `Minted #${state.lastMintRecord.tokenId} ${state.lastMintRecord.txHash && state.web3?.explorerUrl ? `· <a href="${state.web3.explorerUrl}/tx/${state.lastMintRecord.txHash}" target="_blank" class="underline text-emerald-200">Tx</a>` : ''} · <a href="/api/metadata/${state.lastMintRecord.tokenId}" target="_blank" class="underline text-cyan-300">Metadata JSON</a>` : '')}
+              ${state.mintStatusMsg ? escapeText(state.mintStatusMsg) : (state.lastMintRecord ? `Minted #${state.lastMintRecord.tokenId} ${state.lastMintRecord.txHash && state.web3?.explorerUrl ? `· <a href="${state.web3.explorerUrl}/tx/${state.lastMintRecord.txHash}" target="_blank" class="underline text-emerald-200">Tx</a>` : ''} · <a href="/api/metadata/${state.lastMintRecord.tokenId}" target="_blank" class="underline text-cyan-300">Metadata JSON</a>` : '')}
             </div>
           </div>
         </div>
@@ -1323,13 +1299,9 @@
         document.getElementById('mLogoutBtn')?.addEventListener('click', async () => {
           await fetch('/api/auth/logout', { method: 'POST' });
           state.liveUser = null;
-          state.profileId = 'preview';
+          state.profileId = 'guest';
           state.accountConfirmed = false;
-          state.minted = false;
-          state.lastMintRecord = null;
-          ensureValidLoadout();
-          render();
-          openConnectModal(autoMintAfter);
+          location.replace('/');
         });
         document.getElementById('mCloseContinueBtn')?.addEventListener('click', () => {
           document.getElementById('modalOverlay').classList.add('hidden');
@@ -1338,132 +1310,6 @@
         });
         return;
       }
-
-      const initHandle = isLive ? p.handle : (state.profileId === 'tooNew' ? p.handle : '');
-      const initDiscordId = isLive ? p.discordId : (state.profileId === 'tooNew' ? p.discordId : '');
-
-      document.getElementById('modalBody').innerHTML = `
-        <div class="space-y-3.5">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-300 mb-1">Handle</label>
-              <input id="mHandle" type="text" value="${initHandle}" placeholder="@username" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none text-white"/>
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="text-[11px] font-semibold text-slate-300">Discord ID</label>
-                <span id="mIdStatus" class="text-[10px] font-bold"></span>
-              </div>
-              <input id="mDiscordId" type="text" value="${initDiscordId}" placeholder="18-digit User ID" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 focus:border-cyan-400 outline-none text-white font-mono"/>
-            </div>
-          </div>
-
-          <div id="mApplyMsg" class="hidden rounded border border-rose-500/40 bg-rose-950/50 px-3 py-2 text-xs text-rose-200"></div>
-
-          <button id="mApplyBtn" class="w-full py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black uppercase tracking-wide transition">
-            ${autoMintAfter ? 'Continue to Mint' : 'Continue'}
-          </button>
-
-          <div class="flex items-center justify-between text-[11px] text-slate-500 pt-1">
-            <span>Requires Discord account &ge; ${state.minAccountAgeDays || 365} days</span>
-            <div class="flex items-center gap-2">
-              ${PROFILES.map(prof => `<button data-prof="${prof.id}" class="m-prof-btn hover:text-cyan-300 ${prof.id === state.profileId ? 'text-cyan-300 underline' : ''}">${prof.label}</button>`).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-
-      const updateIdStatus = () => {
-        const val = (document.getElementById('mDiscordId').value || '').trim();
-        const badge = document.getElementById('mIdStatus');
-        const errBox = document.getElementById('mApplyMsg');
-        errBox.classList.add('hidden');
-        if (!val) { badge.textContent = ''; return; }
-        const chk = getSnowflakeEligibility(val);
-        if (chk.eligible) {
-          badge.className = 'text-[10px] font-bold text-emerald-400';
-          badge.textContent = `Eligible (${chk.ageDays}d)`;
-        } else {
-          badge.className = 'text-[10px] font-bold text-rose-400';
-          badge.textContent = chk.createdAt !== '—' ? `${chk.ageDays}d (< 1y)` : 'Invalid';
-        }
-      };
-      updateIdStatus();
-      document.getElementById('mDiscordId').addEventListener('input', updateIdStatus);
-
-      document.querySelectorAll('.m-prof-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.profileId = btn.dataset.prof;
-          state.accountConfirmed = (btn.dataset.prof !== 'preview');
-          state.minted = false;
-          state.lastMintRecord = null;
-          state.mintStatusMsg = '';
-          state.previewLockedId = null;
-          ensureValidLoadout();
-          document.getElementById('modalOverlay').classList.add('hidden');
-          render();
-          if (autoMintAfter && btn.dataset.prof !== 'tooNew') void doMint();
-        });
-      });
-
-      document.getElementById('mApplyBtn').addEventListener('click', async () => {
-        const rawHandle = (document.getElementById('mHandle').value || '').trim();
-        const discordId = (document.getElementById('mDiscordId').value || '').trim();
-        const msgEl = document.getElementById('mApplyMsg');
-        if (!rawHandle || !discordId) {
-          msgEl.textContent = 'Enter your Discord handle and User ID.';
-          msgEl.classList.remove('hidden');
-          return;
-        }
-        const handle = rawHandle.startsWith('@') ? rawHandle : `@${rawHandle}`;
-        const check = getSnowflakeEligibility(discordId);
-        if (!check.eligible) {
-          msgEl.textContent = check.reason;
-          msgEl.classList.remove('hidden');
-          return;
-        }
-        const payload = {
-          discordId,
-          voiceMinutes: 0, voicePct: 100, messagesSent: 0, msgPct: 100,
-          topServer: 'Discord', topServerDays: 0, serverPct: 100,
-          emojisSent: 0, emojiPct: 100, favoriteEmoji: '—',
-          gamesPlayed: 0, gamesPct: 100, mostPlayedGame: '—',
-          gameDays: 0, gameDaysPct: 100, source: 'starter-profile'
-        };
-        const res = await fetch('/api/import-recap', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          msgEl.textContent = data.error || 'Could not verify Discord account.';
-          msgEl.classList.remove('hidden');
-          return;
-        }
-        state.liveUser = {
-          ...payload,
-          id: 'live',
-          label: handle,
-          handle,
-          discordId,
-          oauthVerified: Boolean(state.liveUser?.oauthVerified),
-          nitro: Boolean(state.liveUser?.nitro),
-          createdAt: check.createdAt,
-          ageDays: check.ageDays,
-          eligible: true,
-          hasRecapImport: false,
-          topServers: [{ name: 'Discord', voice: 0, msgs: 0, badge: 'DC' }],
-          topEmojis: [],
-          topGames: [],
-          squad: []
-        };
-        state.profileId = 'live';
-        state.accountConfirmed = true;
-        state.minted = false;
-        state.lastMintRecord = null;
-        state.mintStatusMsg = '';
-        ensureValidLoadout();
-        document.getElementById('modalOverlay').classList.add('hidden');
-        render();
-        if (autoMintAfter) void doMint();
-      });
     }
 
     async function openWalletModal(autoMintAfter = false) {
@@ -1480,13 +1326,12 @@
       bodyEl.innerHTML = `<div class="p-4 text-center text-cyan-300">Detecting wallets...</div>`;
 
       const found = await discoverProviders(350);
-      const isLocalPreview = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !state.web3?.contractAddress;
 
       bodyEl.innerHTML = `
         ${state.walletAddress ? `
           <div class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-emerald-200">${state.walletName} connected</div>
+              <div class="font-bold text-emerald-200">${escapeText(state.walletName)} connected</div>
               <div class="font-mono text-slate-300 text-[11px]">${shortAddr(state.walletAddress)} · Chain ${state.walletChainId}</div>
             </div>
             <button id="btnModalDisconnectWallet" class="px-3 py-1 rounded border border-rose-400/50 bg-rose-500/15 hover:bg-rose-500/30 text-rose-200 font-bold">Disconnect</button>
@@ -1496,9 +1341,9 @@
           ${found.length ? found.map((w, idx) => `
             <button data-widx="${idx}" class="w-pick-btn w-full flex items-center justify-between p-3 rounded-lg border border-slate-700 hover:border-cyan-400 bg-slate-950/80 hover:bg-slate-900 transition text-left">
               <div class="flex items-center gap-3">
-                ${w.info.icon ? `<img src="${w.info.icon}" alt="" class="w-6 h-6 rounded" />` : `<div class="w-6 h-6 rounded bg-cyan-500/20 border border-cyan-400/40"></div>`}
+                ${w.info.icon && /^[a-zA-Z0-9+:,;=/]+$/.test(w.info.icon) ? `<img src="${w.info.icon}" alt="" class="w-6 h-6 rounded" />` : `<div class="w-6 h-6 rounded bg-cyan-500/20 border border-cyan-400/40"></div>`}
                 <div>
-                  <div class="font-bold text-white">${w.info.name}</div>
+                  <div class="font-bold text-white">${escapeText(w.info.name)}</div>
                   <div class="text-[11px] text-slate-400">${w.info.legacy ? 'Injected Provider' : 'EIP-6963'}</div>
                 </div>
               </div>
@@ -1511,12 +1356,6 @@
             </div>
           `}
         </div>
-        ${isLocalPreview ? `
-          <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-            <span class="text-slate-500">Local mode:</span>
-            <button id="btnDemoLocalWallet" class="px-2.5 py-1 rounded border border-slate-700 hover:border-slate-500 text-slate-300">Use Local Test Wallet</button>
-          </div>
-        ` : ''}
         <div id="walletModalErr" class="hidden text-rose-300 font-semibold"></div>
       `;
 
@@ -1524,20 +1363,11 @@
         state.walletAddress = '';
         state.walletName = '';
         state.walletChainId = 0;
-        state.walletProvider = null;
+        state.walletProvider = null;state.onchain=null;state.manualBgPicked=false;state.syncError=false;
         overlay.classList.add('hidden');
         render();
       });
 
-      document.getElementById('btnDemoLocalWallet')?.addEventListener('click', () => {
-        state.walletAddress = '0x7a3b0000000000000000000000000000000009f2';
-        state.walletName = 'Local Test Wallet';
-        state.walletChainId = 31337;
-        state.walletProvider = null;
-        overlay.classList.add('hidden');
-        render();
-        void syncWalletOnchain(state.walletAddress, false).then(() => { if (autoMintAfter) void doMint(); });
-      });
 
       bodyEl.querySelectorAll('.w-pick-btn').forEach(btn => {
         btn.addEventListener('click', async () => {
@@ -1549,18 +1379,20 @@
             if (!addr) throw new Error('No wallet account returned.');
             const cid = parseChainId(await item.provider.request({ method: 'eth_chainId' }));
             state.walletProvider = item.provider;
-            state.walletAddress = addr;
+            state.walletAddress = addr;state.onchain=null;state.manualBgPicked=false;
             state.walletName = item.info.name;
             state.walletChainId = cid;
             if (typeof item.provider.on === 'function') {
               item.provider.on('accountsChanged', (accs) => {
-                state.walletAddress = normalizeAccount(accs?.[0]) || '';
+                if(state.walletProvider!==item.provider)return;
+                state.walletAddress = normalizeAccount(accs?.[0]) || '';state.syncError=false;
                 state.onchain = null;
                 state.manualBgPicked = false;
                 render();
                 if (state.walletAddress) void syncWalletOnchain(state.walletAddress, false);
               });
               item.provider.on('chainChanged', (hex) => {
+                if(state.walletProvider!==item.provider)return;
                 state.walletChainId = parseChainId(hex);
                 render();
               });
@@ -1579,7 +1411,7 @@
 
     async function syncWalletOnchain(address, refresh = false) {
       if (!/^0x[0-9a-fA-F]{40}$/.test(String(address || ''))) return null;
-      state.onchainLoading = true;
+      const request=state.syncSeq=(state.syncSeq||0)+1;state.syncError=false;state.onchainLoading=true;
       render();
       try {
         const res = await fetch(`/api/onchain-profile?address=${encodeURIComponent(address)}${refresh ? '&refresh=1' : ''}`);
@@ -1588,33 +1420,14 @@
           let oc = data.onchain;
           for(let attempt=0;attempt<4 && oc.tradeStatus==='partial';attempt++){
             await new Promise(resolve=>setTimeout(resolve,1600));
-            if(state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
+            if(request!==state.syncSeq||state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
             const more=await fetch('/api/onchain-profile?address='+encodeURIComponent(address)).then(r=>r.json()).catch(()=>null);
             if(!more?.onchain || more.onchain.tradeStatus==='unavailable')break;
             const count=o=>Object.values(o.tradeCounts||{}).reduce((a,b)=>a+b,0);
             if(more.onchain.tradeStatus==='partial' && count(more.onchain)<=count(oc))break;
             oc=more.onchain;
           }
-          // If Cloudflare Worker shared IP was throttled on Routescan indexer, enrich directly via browser CORS!
-          if ((oc.nftCount || 0) === 0 || (oc.erc20Count || 0) === 0) {
-            try {
-              const lower = address.toLowerCase();
-              const [r721, r1155, r20] = await Promise.all([
-                fetch(`https://api.routescan.io/v2/network/mainnet/evm/all/address/${lower}/erc721-holdings?limit=25&count=true`).then(r => r.ok ? r.json() : null).catch(() => null),
-                fetch(`https://api.routescan.io/v2/network/mainnet/evm/all/address/${lower}/erc1155-holdings?limit=15&count=true`).then(r => r.ok ? r.json() : null).catch(() => null),
-                fetch(`https://api.routescan.io/v2/network/mainnet/evm/all/address/${lower}/erc20-holdings?limit=25&count=true`).then(r => r.ok ? r.json() : null).catch(() => null)
-              ]);
-              const c721 = Number(r721?.count ?? r721?.items?.length ?? 0);
-              const c1155 = Number(r1155?.count ?? r1155?.items?.length ?? 0);
-              if (c721 + c1155 > (oc.nftCount || 0)) oc.nftCount = c721 + c1155;
-              const c20 = Number(r20?.count ?? r20?.items?.length ?? 0);
-              if (c20 > (oc.erc20Count || 0)) oc.erc20Count = c20;
-              if (Array.isArray(r721?.items) && r721.items.length && (!oc.topCollections || !oc.topCollections.length)) {
-                oc.topCollections = [...new Set(r721.items.map(x => x?.collectionName).filter(Boolean))].slice(0, 4);
-              }
-            } catch {}
-          }
-          if(state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
+          if(request!==state.syncSeq||state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
           state.onchain = oc;
           if (!state.manualBgPicked && oc.tradeStatus) {
             state.equipped.bg = BACKGROUNDS.some(b=>b.id===oc.topChain)?oc.topChain:'lab-chamber';
@@ -1624,8 +1437,7 @@
         }
       } catch {}
       finally {
-        state.onchainLoading = false;
-        render();
+        if(request===state.syncSeq){state.onchainLoading=false;state.syncError=!!state.walletAddress&&!state.onchain;render();}
       }
       return null;
     }
@@ -1661,7 +1473,7 @@
       if(!state.liveUser?.oauthVerified)return openConnectModal(false);
       const p = getProfile();
       const acct = getSnowflakeEligibility(p.discordId);
-      const isDiscordReady = Boolean((state.oauthConfigured ? state.liveUser?.oauthVerified : (state.accountConfirmed || state.profileId !== 'preview')) && acct.eligible);
+      const isDiscordReady = Boolean(state.liveUser?.oauthVerified && acct.eligible);
       const autoStep = !isDiscordReady ? 1 : (!state.disclaimerAccepted ? 2 : 3);
       let step = requestedStep ? Math.max(1, Math.min(3, Number(requestedStep))) : autoStep;
       if (step > 1 && !isDiscordReady) step = 1;
@@ -1707,7 +1519,7 @@
                 ${state.oauthConfigured ? `
                   <a href="/api/auth/discord" class="block w-full text-center py-2.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition">Authorize with Discord</a>
                 ` : `
-                  <button id="wizDemoConfirm" class="w-full py-2.5 rounded-lg bg-[#5865F2] hover:bg-[#4752C4] text-white font-bold transition">Confirm Preview Account (${p.handle})</button>
+                  Discord is unavailable. Reload to try again.
                 `}
               `}
             </div>
@@ -1716,11 +1528,8 @@
         `;
         document.getElementById('wizDisconnectDc')?.addEventListener('click', async () => {
           await fetch('/api/auth/logout', { method: 'POST' });
-          state.liveUser = null; state.profileId = 'preview'; state.accountConfirmed = false;
-          ensureValidLoadout(); render(); openMintWizardModal(1);
-        });
-        document.getElementById('wizDemoConfirm')?.addEventListener('click', () => {
-          state.accountConfirmed = true; render(); openMintWizardModal(2);
+          state.liveUser = null; state.profileId = 'guest'; state.accountConfirmed = false;
+          location.replace('/');
         });
         document.getElementById('wizNext2')?.addEventListener('click', () => openMintWizardModal(2));
       } else if (step === 2) {
@@ -1764,14 +1573,13 @@
         next3?.addEventListener('click', () => { if (state.disclaimerAccepted) void openMintWizardModal(3); });
       } else {
         const found = await discoverProviders(250);
-        const isLocalPreview = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && !state.web3?.contractAddress;
         bodyEl.innerHTML = `
           <div class="space-y-4">
             ${stepperHtml}
             ${state.walletAddress ? `
               <div class="rounded-lg border border-emerald-500/45 bg-emerald-500/10 p-3 space-y-1.5 text-xs">
                 <div class="flex items-center justify-between gap-2">
-                  <span class="font-bold text-emerald-300">${state.walletName} · ${shortAddr(state.walletAddress)}</span>
+                  <span class="font-bold text-emerald-300">${escapeText(state.walletName)} · ${shortAddr(state.walletAddress)}</span>
                   <button id="wizChangeWallet" class="text-[11px] text-slate-300 hover:text-white underline">Disconnect</button>
                 </div>
                 <div class="text-[11px] font-mono text-sky-300">
@@ -1783,33 +1591,26 @@
                   ? `Contract live on <strong>${state.web3.chainName}</strong> · Mint Price: <strong class="text-emerald-300">0.00 ETH</strong> (+ gas).`
                   : `Pre-deploy voucher mode (Ethereum Mainnet contract pending). Generates verified off-chain receipt, metadata JSON &amp; 800&times;800 NFT image.`}
               </div>
-              <button id="wizConfirmMintBtn" ${state.mintBusy ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wide transition">
-                ${state.minted ? `View Minted NFT #${state.lastMintRecord?.tokenId || 1}` : (state.web3?.mintReady ? 'Confirm Free Mint (0.00 ETH)' : 'Mint not open')}
+              <button id="wizConfirmMintBtn" ${state.mintBusy || (!state.minted && !state.web3?.mintReady) ? 'disabled' : ''} class="w-full py-3 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 disabled:opacity-50 text-slate-950 font-black uppercase tracking-wide transition">
+                ${state.minted ? `View Minted NFT #${state.lastMintRecord?.tokenId || 1}` : (state.web3?.mintReady ? 'Confirm Free Mint (0.00 ETH)' : 'Mint closed')}
               </button>
             ` : `
               <div class="space-y-2 text-xs">
                 <div class="font-bold text-white">Connect Web3 Wallet (Pulls OpenSea &amp; Top Network BG)</div>
                 ${found.length ? found.map((w, idx) => `
                   <button data-widx="${idx}" class="wiz-w-pick w-full flex items-center justify-between p-2.5 rounded-lg border border-slate-700 hover:border-cyan-400 bg-slate-950/80 text-left">
-                    <span class="font-bold text-white">${w.info.name}</span>
+                    <span class="font-bold text-white">${escapeText(w.info.name)}</span>
                     <span class="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-bold">Connect</span>
                   </button>
                 `).join('') : `<div class="p-3 rounded border border-amber-500/40 bg-amber-500/10 text-amber-200">No browser wallet extension found. Unlock MetaMask, Rabby, or Phantom.</div>`}
-                ${isLocalPreview ? `<button id="wizLocalWalletBtn" class="w-full py-2 rounded border border-slate-700 text-slate-300 hover:border-slate-500">Use Local Test Wallet (0x7a3b...09f2)</button>` : ''}
               </div>
             `}
             <div id="wizErrMsg" class="hidden text-xs text-rose-300 font-semibold"></div>
           </div>
         `;
         document.getElementById('wizChangeWallet')?.addEventListener('click', () => {
-          state.walletAddress = ''; state.walletName = ''; state.walletProvider = null; state.onchain = null;
+          state.walletAddress = ''; state.walletName = ''; state.walletProvider = null; state.onchain = null;state.syncError=false;
           render(); void openMintWizardModal(3);
-        });
-        document.getElementById('wizLocalWalletBtn')?.addEventListener('click', async () => {
-          state.walletAddress = '0x7a3b0000000000000000000000000000000009f2';
-          state.walletName = 'Local Test Wallet'; state.walletChainId = 31337; state.walletProvider = null;
-          await syncWalletOnchain(state.walletAddress, false);
-          void openMintWizardModal(3);
         });
         bodyEl.querySelectorAll('.wiz-w-pick').forEach(b => {
           b.addEventListener('click', async () => {
@@ -1819,7 +1620,7 @@
               const accs = await item.provider.request({ method: 'eth_requestAccounts' });
               const addr = normalizeAccount(accs?.[0]);
               if (!addr) throw new Error('No wallet returned.');
-              state.walletProvider = item.provider; state.walletAddress = addr; state.walletName = item.info.name;
+              state.walletProvider = item.provider; state.walletAddress = addr; state.onchain=null;state.manualBgPicked=false;state.walletName = item.info.name;
               state.walletChainId = parseChainId(await item.provider.request({ method: 'eth_chainId' }));
               await syncWalletOnchain(addr, false);
               void openMintWizardModal(3);
@@ -1866,9 +1667,9 @@
       return true;
     }
     async function doMint() {
-      if (state.mintBusy || !state.web3?.mintReady) return;
+      if (state.mintBusy || state.onchainLoading || !state.web3?.mintReady) return;
       const p = getProfile();
-      if (state.oauthConfigured ? !state.liveUser?.oauthVerified : (!state.accountConfirmed && state.profileId === 'preview')) {
+      if (!state.liveUser?.oauthVerified) {
         void openMintWizardModal(1);
         return;
       }
@@ -1911,6 +1712,11 @@
             state.mintStatusMsg = '';
             return;
           }
+          const voucher=prepData.voucher;
+          if(!voucher || voucher.contractAddress?.toLowerCase()!==state.web3.contractAddress.toLowerCase() ||
+            Number(voucher.chainId)!==Number(state.web3.chainId) || String(voucher.discordId)!==String(p.discordId) ||
+            String(voucher.packedTraits)!==packTraitsUint64(equipped,canView3D()) ||
+            state.walletAddress!==wallet) throw Error('Your wallet or character changed. Refresh and review before minting.');
           const tx = await executeOnchainFreeMint({
             provider: state.walletProvider,
             account: wallet,
@@ -2138,7 +1944,7 @@
           }
         } catch (err) {
           const curHost = document.getElementById('stage3dCanvasHost');
-          if (curHost) curHost.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300 font-bold text-center px-4">3D Viewer error: ${err?.message || err}</div>`;
+          if (curHost) curHost.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300 font-bold text-center px-4">3D Viewer error: ${escapeText(err?.message || err)}</div>`;
         }
       })();
       await sync3dPromise;
@@ -2148,7 +1954,39 @@
       if(state.minted && state.lastMintRecord?.packedTraits)return (BigInt(state.lastMintRecord.packedTraits)>>63n)===1n;
       return Boolean(state.liveUser?.oauthVerified && state.walletAddress && state.onchain && computeCharacterRarity(state.equipped,getProfile()).rank==='S+');
     }
+    function renderEntry(){
+      const signed=Boolean(state.liveUser?.oauthVerified), pending=state.onchainLoading;
+      const ready=state.oauthConfigured&&state.web3;
+      document.getElementById('appRoot').dataset.entry='true';
+      const wrap=document.getElementById('mainStage');
+      wrap.innerHTML=`<section class="arrival">
+        <div class="cover">
+          <div class="edition">✳ &nbsp; ONCHAIN WRAPPED &nbsp; / &nbsp; 2026</div>
+          <h1>${signed?'Connect your<br><i>wallet.</i>':'Your year.<br><i>Your look.</i>'}</h1>
+          <p>${!ready?'We couldn’t load your session. Please try again.':!signed?'Turn your Discord and NFT activity into a character you can customize.':state.syncError?'We couldn’t read this wallet. Retry or switch wallets.':'Unlock traits from your NFT activity. No signature needed to explore.'}</p>
+          <button class="entryAction" id="entryAction" ${pending?'disabled':''}>${!ready?'Try again':!signed?'Connect Discord':pending?'Reading wallet…':state.syncError?'Retry wallet':'Connect Wallet'} <span>↗</span></button>
+          <div class="fine">${state.web3?.mintReady?'Free mint · Network fees apply':'Mint closed · Explore for free'} </div>
+          ${signed?'<button id="switchAccount">Switch Discord account</button>':''}
+          ${state.syncError?'<button id="switchWallet">Switch wallet</button>':''}
+        </div>
+        <div class="jewel" aria-hidden="true"><div class="halo"></div><div class="collectible">
+        ${['aura/bubbles','wearable/mechwings','base/iridescent','outfits/mage','shoes/icarus','base/iridescent','expressions/smitten','headwear/brain'].map((path,i)=>'<img alt="" '+(i===5?'style="clip-path:inset(0 0 39.2% 0)"':'')+' src="/assets/'+path+'.png">').join('')}</div></div>
+      </section>`;
+      document.getElementById('entryAction').onclick=()=>{
+        if(!ready)return location.reload();
+        if(!signed)return location.assign('/api/auth/discord');
+        if(state.syncError&&state.walletAddress)return syncWalletOnchain(state.walletAddress,true);
+        openWalletModal();
+      };
+      document.getElementById('switchAccount')?.addEventListener('click',()=>openConnectModal());
+      document.getElementById('switchWallet')?.addEventListener('click',()=>openWalletModal());
+    }
     function render() {
+      if(!state.liveUser?.oauthVerified||(!state.minted&&(!state.walletAddress||!state.onchain))){
+        state.stage3d?.dispose();state.stage3d=null;
+        return renderEntry();
+      }
+      delete document.getElementById('appRoot').dataset.entry;
       if(state.minted&&state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
       if(!canView3D())state.viewMode='2d';
       const p = getProfile();
@@ -2302,8 +2140,8 @@
 
       document.getElementById('btnReplay').classList.toggle('hidden', screen.kind !== 'summary');
       const nextBtn = document.getElementById('btnNextScreen');
-      if (screen.kind === 'finalize') nextBtn.textContent = 'SAVE →';
-      else if (screen.kind === 'summary') nextBtn.textContent = 'SHARE';
+      if (screen.kind === 'finalize') nextBtn.textContent = 'Review →';
+      else if (screen.kind === 'summary') nextBtn.textContent = 'Save PNG';
       else nextBtn.textContent = '→';
     }
 
@@ -2370,7 +2208,7 @@
                   ? 'Veteran'
                   : 'Verified Yapper';
             state.liveUser = {
-              id: 'live', label: `${s.user.handle} (Real)`, handle: s.user.handle, discordId: s.user.discordId,
+              id: 'live', label: s.user.handle, handle: s.user.handle, discordId: s.user.discordId,
               oauthVerified: true,
               snapshotLocked: Boolean(s.user.snapshotLocked),
               firstVerifiedAt: s.user.firstVerifiedAt || '',
@@ -2400,10 +2238,10 @@
           }
         }
       } catch {}
-      ensureValidLoadout();
+      if(state.liveUser)ensureValidLoadout();
       if(state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
       render();
-      if (state.liveUser && state.web3?.mintReady && !state.minted) recoverMint(state.liveUser.discordId).catch(()=>{state.mintStatusMsg='Could not check receipt. Reload to retry.';});
+      if (state.liveUser && state.web3?.contractAddress && !state.minted) recoverMint(state.liveUser.discordId).catch(()=>{state.mintStatusMsg='Could not check receipt. Reload to retry.';});
       const sp = new URLSearchParams(location.search);
       if (sp.get('oauth') === '1') {
         history.replaceState({}, '', '/');

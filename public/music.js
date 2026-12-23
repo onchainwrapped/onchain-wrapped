@@ -48,26 +48,15 @@ class AmbientMusicPlayer {
 
   _tick() {
     if (!this.playing || this.muted || !this.ctx || this.ctx.state !== 'running') return;
-    // Dreamy cyber progression: Am9 -> Fmaj7 -> Cmaj9 -> G6
-    const chords = [
-      { bass: 110.0, pad: [220.0, 261.63, 329.63, 392.0, 493.88], arp: [523.25, 659.25, 493.88, 783.99] },
-      { bass: 87.31, pad: [174.61, 220.0, 261.63, 329.63], arp: [440.0, 523.25, 659.25, 523.25] },
-      { bass: 130.81, pad: [261.63, 329.63, 392.0, 493.88, 587.33], arp: [659.25, 783.99, 587.33, 987.77] },
-      { bass: 98.0,  pad: [196.0, 246.94, 293.66, 329.63], arp: [493.88, 587.33, 659.25, 783.99] }
-    ];
-    const bar = Math.floor(this._step / 8) % chords.length;
-    const sub = this._step % 8;
-    const ch = chords[bar];
-
-    if (sub === 0) {
-      this._playVoice(ch.bass, 2.75, 0.14, 'triangle', 0.18);
-      ch.pad.forEach(f => this._playVoice(f, 2.8, 0.042, 'sine', 0.55));
-    }
-    if (sub % 2 === 0) {
-      const note = ch.arp[(sub / 2) % ch.arp.length];
-      this._playVoice(note, 0.65, 0.038, 'triangle', 0.04);
-    }
-    this._step++;
+    const step=this._step++, beat=step%16, bar=Math.floor(step/16)%8;
+    const note=n=>440*2**((n-69)/12);
+    const [root,third,seventh]=[[38,3,10],[34,4,11],[41,4,11],[36,4,10],[38,3,10],[43,3,10],[34,4,11],[33,4,10]][bar];
+    if(beat===0||beat===10)this._playVoice(note(root),beat===0?1.86:1.12,.18,'triangle',.045);
+    if(!beat)[12,12+third,19,12+seventh].forEach(i=>this._playVoice(note(root+i),3.88,.055,'sine',.46));
+    if([0,6,8,14].includes(beat))this._playVoice(52,.19,.16,'sine',.008);
+    const melody=[[2,7,9,14],[3,5,10,12],[2,6,11],[1,7,10],[3,6,9,12],[2,5,10,13],[1,4,7],[2,10]][bar];
+    const i=melody.indexOf(beat);
+    if(i>=0){const n=note(root+24+[7,seventh,12+third,12][i]);this._playVoice(n,.78,.068,'triangle',.025);this._playVoice(n*2,.43,.017,'sine',.03)}
   }
 
   async start() {
@@ -83,7 +72,7 @@ class AmbientMusicPlayer {
       this.master.gain.cancelScheduledValues(t);
       this.master.gain.setTargetAtTime(0.24, t, 0.35);
       this._tick();
-      this._timer = setInterval(() => this._tick(), 345);
+      this._timer = setInterval(() => this._tick(), 235);
     }
     return true;
   }
