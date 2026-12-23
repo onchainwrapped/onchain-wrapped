@@ -125,7 +125,7 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style><link rel="stylesheet" href="/wrapped.css?v=unlock3">
+</style><link rel="stylesheet" href="/wrapped.css?v=sculpt1">
 </head>
 <body class="select-none">
   <video id="premiere" muted playsinline preload="none" aria-hidden="true"></video>
@@ -183,7 +183,6 @@
   </div>
 
   <script type="module">
-    import { Yapper3DStage } from '/volume-stage.js?v=unlock3';
     import { siteMusic } from '/music.js?v=release1';
     import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=unlock3';
     // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
@@ -542,10 +541,11 @@
         ? `<img src="${bgSrc}" alt="bg:${bg}" class="absolute inset-2 rounded-2xl w-[calc(100%-16px)] h-[calc(100%-16px)] object-cover border border-cyan-400/25 shadow-2xl opacity-95 pointer-events-none" />`
         : '';
 
-      if (allow3D && state.viewMode === '3d') {
-        return `<div class="relative ${sizeClass}">
+      if (allow3D && canView3D() && state.viewMode === '3d') {
+        return `<div class="relative sculpted ${sizeClass}">
           ${bgLayer}
-          <div id="stage3dCanvasHost" class="relative z-10 w-full h-full cursor-grab active:cursor-grabbing"></div>
+          ${aura!=='none'?imgTag('aura',aura,'','transform:scale(.935)'):''}
+          <div id="stage3dCanvasHost" class="relative z-10 w-full h-full cursor-grab active:cursor-grabbing" aria-busy="true"></div>
           <div class="absolute -bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2 py-1 rounded-full bg-slate-950/80 border border-cyan-400/35 backdrop-blur-sm">
             <button data-anim3d="0" class="btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'idle' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}">Idle</button>
             <button data-anim3d="1" class="btn-anim-3d px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase transition ${state.animMode === 'victory' ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:text-white'}">Victory</button>
@@ -846,13 +846,13 @@
       `;
 
       return `
-        <div class="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
+        <div class="character-lab w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 items-center gap-4">
           <!-- ESQUERDA: GRADE 5x3 CHANFRADA FLUTUANTE -->
           <div class="lg:col-span-5 space-y-3.5 max-w-md w-full mx-auto lg:mx-0">
             ${leftHeader}
 
             <!-- Grade 5 colunas SEM texto dentro dos quadrados (idêntico aos prints!) -->
-            <div class="grid grid-cols-5 gap-2">
+            <div class="trait-grid grid grid-cols-5 gap-2">
               ${items.map(item => {
                 const unlocked = item.check(p);
                 const selected = item.id === selectedId;
@@ -1444,6 +1444,7 @@
 
     // Recovery is scoped to a wallet and a chain in this tab, never a Discord ID.
     function resetReceipt() {
+      releaseStage();state.viewMode='2d';state.animMode='idle';
       state.lastMintRecord=null;
       state.minted=false;
       state.mintStatusMsg='';
@@ -1650,48 +1651,51 @@
     }
 
     let sync3dSeq = 0;
-    let sync3dPromise = null;
-    async function sync3DStage() {
-      const seq = ++sync3dSeq;
-      const host = document.getElementById('stage3dCanvasHost');
-      if (state.viewMode !== '3d' || !host) {
-        if (state.stage3d) {
-          state.stage3d.dispose();
-          state.stage3d = null;
-        }
-        return;
-      }
-      if (sync3dPromise) await sync3dPromise.catch(() => {});
-      if (seq !== sync3dSeq) return;
-      const liveHost = document.getElementById('stage3dCanvasHost');
-      if (!liveHost || state.viewMode !== '3d') return;
-      sync3dPromise = (async () => {
-        try {
-          if (!state.stage3d) {
-            liveHost.innerHTML = '<div class="w-full h-full flex flex-col items-center justify-center gap-2 text-xs font-bold text-amber-300/90"><div class="w-6 h-6 rounded-full border-2 border-amber-400 border-t-transparent animate-spin"></div><span>Loading model...</span></div>';
-          }
-          const mod = await import('/volume-stage.js?v=orbit3');
-          if (seq !== sync3dSeq || state.viewMode !== '3d') return;
-          if (!state.stage3d) {
-            state.stage3d = new mod.Yapper3DStage(liveHost);
-            await state.stage3d.init(state.customAssets?.models3d || {}, state.equipped);
-            if (seq === sync3dSeq && state.animMode === 'victory') state.stage3d.playClip(1);
-          } else {
-            state.stage3d.attachToContainer(liveHost);
-            await state.stage3d.applyEquipped(state.equipped);
-            state.stage3d.playClip(state.animMode === 'victory' ? 1 : 0);
-          }
-        } catch (err) {
-          const curHost = document.getElementById('stage3dCanvasHost');
-          if (curHost) curHost.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300 font-bold text-center px-4">3D Viewer error: ${escapeText(err?.message || err)}</div>`;
-        }
-      })();
-      await sync3dPromise;
+    function releaseStage() {
+      sync3dSeq++;
+      state.stage3d?.dispose();
+      state.stage3d=null;
     }
-
+    function restoreCard() {
+      if (state.viewMode !== '3d') return;
+      releaseStage();
+      state.viewMode='2d';
+      render();
+      const notice=document.createElement('p');
+      notice.className='stage-notice';
+      notice.setAttribute('role','status');
+      notice.textContent='3D unavailable. Your selections are safe in 2.5D.';
+      document.querySelector('[data-vmode="3d"]')?.parentElement.after(notice);
+    }
+    async function sync3DStage() {
+      const host=document.getElementById('stage3dCanvasHost');
+      if (state.viewMode!=='3d'||!canView3D()) {releaseStage();return}
+      const seq=++sync3dSeq;
+      if(!host) return; // Keep the same context and camera through the interludes.
+      const selected={...state.equipped};
+      const current=()=>seq===sync3dSeq && host.isConnected && state.viewMode==='3d';
+      try{
+        const mod=await import('/volume-stage.js?v=sculpt1');
+        if(!current())return;
+        let stage=state.stage3d;
+        if(!stage){
+          stage=new mod.Yapper3DStage(host,{onLost:()=>{if(stage===state.stage3d)restoreCard()}});
+          state.stage3d=stage;
+          await stage.init(state.customAssets,selected);
+        }else{
+          stage.attachToContainer(host);
+          await stage.applyEquipped(selected);
+        }
+        if(current()){
+          const anim=state.animMode==='victory'?1:0;
+          if(stage.playing!==anim)stage.playClip(anim);
+          host.removeAttribute('aria-busy');
+        }
+      }catch{if(current())restoreCard()}
+    }
     function canView3D(){
       if(state.minted && state.lastMintRecord?.packedTraits)return (BigInt(state.lastMintRecord.packedTraits)>>63n)===1n;
-      return Boolean(state.liveUser?.oauthVerified && state.walletAddress && state.onchain && computeCharacterRarity(state.equipped,getProfile()).rank==='S+');
+      return Boolean(state.liveUser?.oauthVerified && state.liveUser.eligible && state.walletAddress && state.onchain && computeCharacterRarity(state.equipped,getProfile()).rank==='S+');
     }
     function renderEntry(){
       const signed=Boolean(state.liveUser?.oauthVerified), pending=state.onchainLoading;
@@ -1722,7 +1726,7 @@
     }
     function render() {
       if(!state.liveUser?.oauthVerified||(!state.minted&&(!state.walletAddress||!state.onchain))){
-        state.stage3d?.dispose();state.stage3d=null;
+        releaseStage();state.viewMode='2d';
         return renderEntry();
       }
       delete document.getElementById('appRoot').dataset.entry;
@@ -1795,7 +1799,13 @@
         });
         document.getElementById('btnSummarySharePng').addEventListener('click', downloadCompositePNG);
       } else {
+        const previousGrid=stage.querySelector('.trait-grid');
+        const slot=screen.kind==='finalize'?state.finalizeTab:screen.layerKey;
+        const keep=previousGrid?.dataset.slot===slot?previousGrid.scrollTop:0;
         stage.innerHTML = renderLabStage(screen, p);
+        const nextGrid=stage.querySelector('.trait-grid');
+        nextGrid.dataset.slot=slot;
+        nextGrid.scrollTop=keep;
         state.justEquipped = false;
 
         document.querySelectorAll('.fin-tab').forEach(btn => {
@@ -1841,10 +1851,6 @@
           const next = btn.dataset.vmode;
           if (state.viewMode === next || (next==='3d'&&!canView3D())) return;
           state.viewMode = next;
-          if (next !== '3d' && state.stage3d) {
-            state.stage3d.dispose();
-            state.stage3d = null;
-          }
           render();
         });
       });

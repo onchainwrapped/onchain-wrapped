@@ -1,0 +1,153 @@
+// Real UI and assets, synthetic Discord / wallet and receipt boundaries. No real signing or write requests.
+import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+import {resolve,sep,extname} from 'node:path';
+import {createHash} from 'node:crypto';
+import {once} from 'node:events';
+import assert from 'node:assert/strict';
+import {TRAIT_LISTS as catalog,packTraitsUint64,computeCharacterRarity} from '../public/wallet.js';
+import {defaults} from '../studio/model.mjs';
+const {chromium}=createRequire(import.meta.url)('playwright-core');
+const live=process.argv.includes('--live'),quick=process.argv.includes('--quick'),where=live?'live':'local';
+const dir='artifacts/stage/'+where;mkdirSync(dir,{recursive:true});
+const sha=v=>createHash('sha256').update(v).digest('hex');
+const root=resolve('public');
+const serve=createServer((req,res)=>{
+ try{
+  const url=new URL(req.url,'http://localhost'),pathname=url.pathname;
+  const file=resolve(root,'.'+(pathname==='/'?'/index.html':pathname==='/onchain-preview'?pathname+'.html':pathname));
+  if(!file.startsWith(root+sep))throw Error('Path');
+  const buf=readFileSync(file);
+  const type={'.html':'text/html','.js':'application/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.jpg':'image/jpeg','.woff2':'font/woff2','.mp4':'video/mp4','.mp3':'audio/mpeg'};
+  res.setHeader('Content-Type',type[extname(file)]||'application/octet-stream');res.end(buf)
+ }catch{res.writeHead(404);res.end()}
+});
+if(!live){serve.listen(0,'127.0.0.1');await once(serve,'listening')}
+const origin=live?'https://onchainwrapped.pages.dev':'http://127.0.0.1:'+serve.address().port;
+const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-unsafe-swiftshader','--enable-gpu']});
+const rare={tradeStatus:'complete',tradeCounts:Object.fromEntries(catalog.bg.map(b=>[b,3])),topChain:'ink',topChainName:'Ink',nftCount:120,activeChainsCount:6,osEventsCount:30,osJoinedYear:2020,totalTxs:800,totalFollowers:2000};
+const edge={tradeStatus:'complete',topChain:'ink',topChainName:'Ink',nftCount:50,activeChainsCount:4,totalTxs:4,totalFollowers:2000};
+const bits=Object.fromEntries(['expressions','headwear','outfits','shoes','wearable','aura'].map(k=>[k,2**catalog[k].length-1]));
+const normal={topChain:'ink',tradeStatus:'complete'};
+const screen='#stage3dCanvasHost canvas[data-renderer="wrapped-3d"]';
+const mode='[data-vmode="3d"]';
+const report={where,fixtures:true,widths:[]};const results=()=>writeFileSync(dir+'/results'+(process.argv.includes('--mobile')?'-mobile':process.argv.includes('--desktop')?'-desktop':'')+'.json',JSON.stringify(report,null,2));
+const dims=process.argv.includes('--mobile')?[390]:process.argv.includes('--desktop')?[1366]:[1366,390];
+async function setup(width,kind='all'){
+ const mobile=width<640;
+ const context=await browser.newContext({viewport:{width,height:mobile?844:870},reducedMotion:'reduce',isMobile:mobile,hasTouch:mobile,deviceScaleFactor:1,serviceWorkers:'block'});
+ const p=await context.newPage();p.setDefaultTimeout(12000);const failures=[];let loads=0;
+ p.on('pageerror',e=>failures.push(e.message.slice(0,100)));
+ p.on('request',r=>{if(new URL(r.url()).pathname==='/volume-stage.js')loads++});
+ p.on('response',r=>{if(r.status()>=400)failures.push([r.status(),new URL(r.url()).pathname])});
+ const address='0x'+'1'.repeat(40);
+ const low=kind==='low'||kind==='savedPlus', edgeCase=kind.startsWith('edge'),receipt=kind.startsWith('saved');
+ const oc=low?normal:edgeCase?edge:rare;
+ const points=edgeCase?Number(kind.slice(4))-computeCharacterRarity(defaults,{legacyPoints:0,unlocks:bits,onchain:edge}).score:low?0:130;
+ const session={authenticated:true,oauthConfigured:true,user:{eligible:kind!=='ineligible',unlocks:bits,legacyPoints:points},
+  web3:{chainId:1,mintReady:false,mintMode:'closed',contractAddress:receipt?'0x'+'2'.repeat(40):''}};
+ await p.addInitScript(address=>{
+    const hooks={};window.ethereum={isMetaMask:true,on:(k,cb)=>{hooks[k]=cb},request:async({method})=>{
+     if(method==='eth_chainId')return '0x1';
+     if(method==='eth_requestAccounts')return [address];
+     throw Error('Unexpected wallet method '+method)
+    }};window.testAccountChange=()=>hooks.accountsChanged?.([]);
+ },address);
+ await p.route('**/api/**',r=>{
+  const route=new URL(r.request().url()).pathname.slice(5);
+  if(route==='session')return r.fulfill({json:session});
+  if(route==='onchain-profile')return r.fulfill({json:{ok:true,onchain:oc}});
+  if(route==='receipt'&&receipt)return r.fulfill({json:{mint:{tokenId:8,chainId:1,packedTraits:String(packTraitsUint64(defaults,kind==='savedPlus')),equipped:defaults}}});
+  failures.push('Unexpected API '+route);return r.abort()
+ });
+ await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
+ const hit=async q=>{
+   const el=p.locator(q).first();
+   if(!mobile) return el.click();
+   await el.scrollIntoViewIfNeeded();
+   const box=await el.boundingBox();
+   if(!box || box.y+box.height>844||box.y<0)throw Error('Mobile control unreachable: '+q);
+   await el.tap()
+ };
+ await hit('#entryAction');await hit('.w-pick-btn');await p.waitForSelector('#randomTrait');
+ const check=async()=>{
+   assert.deepEqual(failures,[]);await context.close();
+ };
+ return {context,p,hit,check,loads:()=>loads,failures}
+}
+const wait3=async p=>{await p.waitForSelector(screen);await p.waitForSelector('#stage3dCanvasHost:not([aria-busy])')};
+async function validate(width){
+ const stat={width,slots:{},gate:{}};report.widths.push(stat);results();
+ const {p,hit,check,loads,failures}=await setup(width);
+ const shot=name=>p.screenshot({path:dir+'/'+width+'-'+name+'.png',fullPage:false});
+ try{
+ assert.equal(loads(),0);
+ await hit(mode);await wait3(p);await shot('3d');
+ await hit('[aria-label="Finalize"]');await wait3(p);
+ const canvas=p.locator(screen);
+ assert.equal(await canvas.count(),1);
+ const first=await canvas.evaluate(c=>JSON.parse(c.dataset.equipped));
+ for(const k of Object.keys(defaults))assert.equal(first[k],defaults[k],k);
+ await shot('edit');
+ const read=async(k,id)=>{
+    await p.waitForFunction(([selector,key,id])=>{
+       const c=document.querySelector(selector);
+       return c&&JSON.parse(c.dataset.equipped)[key]===id&&!c.parentElement.hasAttribute('aria-busy');
+    },[screen,k,id],{timeout:5000});
+    await p.locator('.sculpted img').evaluateAll(ims=>Promise.all(ims.map(im=>im.decode())));
+    const sel=await canvas.evaluate(c=>JSON.parse(c.dataset.equipped));
+    assert.equal(sel[k],id);assert.equal(await canvas.count(),1);
+    const pic=await p.locator('.sculpted').screenshot({animations:'disabled',timeout:5400});
+    return sha(pic);
+ };
+ for(const [k,ids] of Object.entries(catalog)){
+   await hit('[data-fintab="'+k+'"]');await wait3(p);
+   assert.deepEqual((await p.locator('[data-trait]').evaluateAll(xs=>xs.map(el=>el.dataset.trait))).sort(),[...ids].sort(),k);
+   const set=new Map();
+   for(const id of quick?[ids[0],ids.at(-1)]:ids){
+     await hit('[data-trait="'+id+'"]');
+     const hash=await read(k,id);
+     assert(!set.has(hash),'Duplicate pixels '+k+' '+id+' = '+set.get(hash));set.set(hash,id);
+   }
+   await hit('[data-trait="'+defaults[k]+'"]');await wait3(p);
+   const baseHash=await read(k,defaults[k]);
+   if(!quick)assert.equal(set.get(baseHash),defaults[k],'Restore '+k);
+   stat.slots[k]=set.size;results();console.log(width,k,set.size);
+ }
+ await hit('[data-anim3d="1"]');await p.waitForSelector(screen+'[data-clip="1"]');
+ const v1=await canvas.screenshot();await p.waitForTimeout(310);const v2=await canvas.screenshot();
+ assert.notEqual(sha(v1),sha(v2));await hit('[data-anim3d="0"]');await p.waitForSelector(screen+'[data-clip="0"]');
+ const box=await canvas.boundingBox(),x=box.x+box.width*.29,y=box.y+box.height*.48;
+ const before=sha(await canvas.screenshot());
+ if(width<640){
+   const cdp=await p.context().newCDPSession(p);
+   for(let i=0;i<=9;i++)await cdp.send('Input.dispatchTouchEvent',{type:i===0?'touchStart':i===9?'touchEnd':'touchMove',touchPoints:i===9?[]:[{x:x+box.width*.38*i/8,y}]});
+   await cdp.detach();
+ }else{await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x+box.width*.38,y,{steps:7});await p.mouse.up()}
+ assert.notEqual(sha(await canvas.screenshot()),before,'Drag');
+ await shot('side');
+ if(width===390)await p.waitForTimeout(120);
+ await hit('#btnNextScreen');await p.waitForSelector('#btnSummaryMint');await wait3(p);await shot('summary');
+ assert(await p.isDisabled('#btnSummaryMint'));
+ const clips=await p.locator('[data-anim3d="1"]').boundingBox();const switcher=await p.locator(mode).boundingBox();
+ assert(clips.y+clips.height<=switcher.y,'Clip overlap');
+ await hit('[data-vmode="2d"]');assert.equal(await p.locator('#stage3dCanvasHost').count(),0);
+ await hit(mode);await wait3(p);await p.evaluate(()=>window.testAccountChange());
+ await p.waitForSelector('#entryAction');assert.equal(await p.locator('#stage3dCanvasHost').count(),0);
+ await check();stat.switches=true;results();
+ }catch(e){await shot('failed').catch(()=>{});console.log('Failed',width,failures.slice(0,5));throw e}
+ for(const kind of ['low','ineligible','edge619','edge620','savedNormal','savedPlus']){
+   const z=await setup(width,kind);
+   const enabled=['edge620','savedPlus'].includes(kind);
+   const actual=await z.p.locator(mode).count();assert.equal(actual,Number(enabled),kind);
+   if(enabled){await z.hit(mode);await wait3(z.p)}
+   else assert.equal(z.loads(),0);
+   if(kind==='edge620'){
+     await z.hit('[data-trait="chill"]');await z.p.waitForSelector(screen,{state:'detached'});assert.equal(await z.p.locator(mode).count(),0)
+   }
+   if(kind.startsWith('saved'))assert(await z.p.locator('[data-trait]').first().isDisabled());
+   stat.gate[kind]=enabled;await z.check();console.log(width,kind,enabled);results();
+ }
+}
+try{for(const width of dims)await validate(width);console.log('Stage OK',where)}finally{await browser.close();serve.close()}

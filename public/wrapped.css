@@ -79,3 +79,42 @@ video#premiere{display:block;width:100%;height:100%;object-fit:contain;backgroun
 #appRoot:not([data-entry]) .prog-dot{position:relative;border:7px solid transparent;background-clip:padding-box;box-sizing:content-box}
 #appRoot:not([data-entry]) footer button{white-space:nowrap}
 }
+
+/* The clip controls sit outside the artwork, clear of the summary view switch. */
+.sculpted{margin-bottom:28px}
+.sculpted .btn-anim-3d{padding:6px 13px;min-height:29px}
+.sculpted>div:last-child{bottom:-28px}
+#stage3dCanvasHost[aria-busy=true]::after{content:"";position:absolute;inset:48% auto auto 48%;width:21px;height:21px;border-radius:50%;border:2px solid #a4f8fd;border-top-color:transparent;animation:spin 1s linear infinite;pointer-events:none}
+#stage3dCanvasHost canvas:focus-visible{outline:2px solid #c4ff4e;outline-offset:-6px;border-radius:16px}
+.stage-notice{color:#ffe297;background:#181128;padding:7px;border-radius:9px;font:12px/1.35 system-ui}
+@media(max-width:767px){.sculpted .btn-anim-3d{padding:7px 14px}.sculpted{margin-bottom:34px}.sculpted>div:last-child{bottom:-34px}}
+
+/* Keep the model and navigation in reach as the collection grows. */
+.character-lab .trait-grid{overflow-y:auto;overscroll-behavior:contain;max-height:min(49svh,500px);scrollbar-width:thin;scrollbar-color:#8567ca transparent}
+#bottomProgressDots .prog-dot{touch-action:manipulation}
+@media(max-width:1023px){
+ .character-lab{gap:10px}
+ .character-lab>.order-first{min-height:0;padding:0 0 6px}
+ .character-lab>.order-first>.translate-y-2{transform:none}
+ .character-lab>.order-first .aspect-square{width:min(68vw,30svh,330px)}
+ .character-lab .trait-grid{gap:6px;max-height:clamp(106px,17svh,185px)}
+ .character-lab .trait-tile{height:clamp(47px,6.5svh,60px)}
+ .character-lab>div:first-child>div+div{margin-top:9px}
+ .character-lab .chamfer-box{padding:9px 12px}
+ .character-lab .fin-tab{min-height:27px;padding:3px 7px}
+ #appRoot:not([data-entry]) #bottomProgressDots{gap:0;justify-content:space-evenly}
+ #appRoot:not([data-entry]) #bottomProgressDots button{min-width:26px;min-height:30px;padding:0;border:none;background:none;box-shadow:none;display:grid;place-items:center;box-sizing:border-box}
+ #bottomProgressDots button::before{content:'';width:8px;height:8px;background:#77e2ec5e;border-radius:14px}
+ #bottomProgressDots button.w-4::before{width:15px;background:#5fe7fa;box-shadow:0 0 10px #51bafb99}
+}
+@media(min-width:661px) and (max-width:1023px){#appRoot:not([data-entry]) #bottomProgressDots{flex-wrap:nowrap}}
+
+@media(min-width:361px) and (max-width:660px) and (min-height:760px){
+ #appRoot[data-kind=finalize] .character-lab{gap:6px}
+ #appRoot[data-kind=finalize] .character-lab>.order-first .aspect-square{width:min(65vw,27svh)}
+ #appRoot[data-kind=finalize] .character-lab .trait-grid{max-height:clamp(98px,13.7svh,159px)}
+ #appRoot[data-kind=finalize] .character-lab .trait-tile{height:clamp(44px,6svh,56px)}
+ #appRoot[data-kind=finalize] footer{gap:3px;padding-bottom:8px}
+ #appRoot[data-kind=finalize] .character-lab>div:first-child>div+div{margin-top:6px}
+ #appRoot[data-kind=finalize] .character-lab .chamfer-box{padding:6px 10px}
+}

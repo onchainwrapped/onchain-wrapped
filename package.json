@@ -9,6 +9,8 @@
     "test:contract": "forge test -vv",
     "cf:dev": "wrangler pages dev",
     "cf:deploy": "wrangler pages deploy",
+    "build:stage": "node scripts/build-stage.mjs",
+    "test:stage": "node scripts/check-stage.mjs",
     "build:ui": "node scripts/build-ui.mjs",
     "check:privacy": "node scripts/check-privacy.mjs"
   },
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@fontsource-variable/pixelify-sans": "^5.3.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "1.62.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.17",
     "three": "^0.170.0",

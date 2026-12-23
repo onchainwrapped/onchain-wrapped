@@ -39,7 +39,7 @@
       display: block;
     }
     canvas.square, img.square { aspect-ratio:1; height:auto!important; width: 100%; height: 100%; object-fit: contain; image-rendering: auto; }
-    #stage3dHost { cursor: grab; }
+    #stage3dHost { cursor: grab; background-size:93.5% 93.5%,100% 100%; background-position:center; background-repeat:no-repeat; }
     #stage3dHost:active { cursor: grabbing; }
     #stage3dHost canvas { width: 100% !important; height: 100% !important; display: block; }
     .pickers {
@@ -102,8 +102,8 @@
         <img id="onchainImg" class="square" alt="Onchain image" />
       </section>
       <section class="card">
-        <p class="label" id="modelLabel">Onchain 3D</p>
-        <div id="stage3dHost" class="square" aria-label="Onchain 3D model"></div>
+        <p class="label" id="modelLabel">Site 3D · S+</p>
+        <div id="stage3dHost" class="square" aria-label="S+ site model"></div>
       </section>
     </div>
 
@@ -124,22 +124,7 @@
 
   <script type="module">
     import { EXTRA_NETWORKS, TRAIT_LISTS, packTraitsUint64 } from '/wallet.js';
-    import { Yapper3DStage } from '/volume-stage.js?v=orbit3';
-
-    const MODELS_3D = {
-      baseModel: '/assets/3d/yapper_base.glb',
-      headwear: {
-        crown: '/assets/3d/prop_crown.glb',
-        sailcrown: '/assets/3d/prop_sailcrown.glb'
-      },
-      wearable: {
-        dragon: '/assets/3d/prop_dragon.glb',
-        mechwings: '/assets/3d/prop_mechwings.glb',
-        trident: '/assets/3d/prop_trident.glb',
-        phoenix: '/assets/3d/prop_phoenix.glb',
-        sword: '/assets/3d/prop_sword.glb'
-      }
-    };
+    import { Yapper3DStage } from '/volume-stage.js?v=sculpt1';
 
     const SLOTS = ['bg', 'base', 'colorway', 'expressions', 'outfits', 'headwear', 'shoes', 'wearable', 'aura'];
     const DEFAULTS = {
@@ -355,8 +340,11 @@
 
     async function render3d(sel) {
       if (!stage3d) {
-        stage3d = new Yapper3DStage(stage3dHost);
-        await stage3d.init(MODELS_3D, sel);
+        stage3d = new Yapper3DStage(stage3dHost,{decorate:look=>{
+          const aura=assetPath('aura',look.aura);
+          stage3dHost.style.backgroundImage=(aura?'url('+aura+')':'none')+',url('+assetPath('bg',look.bg)+')';
+        }});
+        await stage3d.init({},sel);
       } else {
         stage3d.attachToContainer(stage3dHost);
         await stage3d.applyEquipped(sel);
@@ -376,7 +364,7 @@
         const label = document.getElementById('modelLabel');
         onchainImg.previousElementSibling.textContent=proof?'Onchain image · local proof':'Image · site simulation';
         if(proof){
-          label.textContent='S+ · Drag to rotate';
+          label.textContent='Site 3D · S+ · Drag to rotate';
           onchainImg.src='/proof/image.svg';
           packedEl.textContent=packTraitsUint64(selection,true);
           const sample=await (await fetch("/proof/metadata.json")).json();
@@ -387,7 +375,7 @@
           statusEl.innerHTML='Local token sample · <a href="/proof/animation.html" target="_blank" rel="noopener">View embedded relief</a> · Mint closed';
           return;
         }
-        label.textContent='S+ · Drag to rotate';
+        label.textContent='Site 3D · S+ · Drag to rotate';
         stage3dHost.querySelector('iframe')?.remove();
         const svg = await buildOnchainSvg(selection);
         if (seq !== renderSeq) return;
@@ -398,7 +386,7 @@
         metaEl.textContent = JSON.stringify(displayMetadata(meta), null, 2);
         await render3d(selection);
         if (seq !== renderSeq) return;
-        statusEl.textContent = 'Site simulation · S+ view from original PNG files.';
+        statusEl.textContent = 'Site 3D preview · Only S+ characters unlock this view.';
       } catch (err) {
         if (seq !== renderSeq) return;
         statusEl.className = 'status err';

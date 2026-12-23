@@ -15,7 +15,7 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
 
 ## Architecture
 
-- **Frontend** — 2.5D for everyone, plus a draggable S+ volume generated from the selected PNG layers in public/volume-stage.js. The standalone HTML in the local token sample uses a smaller relief renderer. Neither is a collection of individually rigged 3D garments.
+- **Frontend** — 2.5D for all characters. Only S+ (620 points or the signed flag after mint) has a draggable 3D view with Idle and Victory. The site uses articulated geometry, a curved expression texture and the original backgrounds and auras. The separate onchain sample uses a smaller, self-contained relief.
 - **API & Edge Worker (`functions/api/[[path]].js`, `lib/core.mjs`)**:
   - Discord OAuth2 verification + first-verification snapshot lock.
   - Multi-chain on-chain & follower aggregation powering weighted rarity tiers (`Poor` -> `Degen` -> `Holder` -> `Whale` -> `S+ Onchain God`).
@@ -72,3 +72,9 @@ node scripts/check-networks.mjs
 node scripts/check-combinations.mjs
 node scripts/rehearse.mjs
 ```
+
+## S+ 3D checks
+
+Run `npm ci`, `npm run build:stage` and `npm run test:stage` with Chrome installed. Set `BROWSER_CHANNEL` to choose another installed Chromium channel. Use `npm run test:stage -- --live` to verify the deployed site with intercepted Discord, wallet and receipt fixtures. The browser checks include all 164 selections across nine groups (159 visual states plus five empty slots), visibility at 619 and 620 points, previously issued flags, touch drag, animation, switching back to 2.5D and disabled mint. Report files stay in the ignored artifacts directory. The test never signs or sends anything.
+
+`studio/stage.mjs` is the site entry point. The separate offline study builds with `node studio/build.mjs`. Run `node studio/check-ui.mjs` and `node studio/verify.mjs` to check that study. Export the Mage using `node studio/export.mjs` and run `blender -b --factory-startup --python-exit-code 2 --python studio/skeletal.py` from the project root for the optional FBX conversion. The offline study, exported files, video and test fixtures are outside the Pages output. This update changes the browser viewer only. It does not change the renderer embedded in the S+ token sample or turn on minting.

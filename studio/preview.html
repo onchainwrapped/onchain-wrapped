@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Onchain Wrapped • 3D studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08080e;color:#faf9ff;font:15px/1.35 "Segoe UI",Arial,sans-serif}button,select{font:inherit;color:inherit;cursor:pointer}button{background:none;border:none;padding:0;font-weight:600}
+button:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid #93eaff;outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;margin:auto;max-width:1410px;padding:26px 4vw}
+.logo{font-family:Arial,sans-serif;font-size:19px;font-weight:900;letter-spacing:-1px;display:flex;gap:11px;align-items:center}
+.sig{width:33px;height:33px;display:grid;place-items:center;background:#c4ff4e;border-radius:50%;color:#090714;font-size:24px;letter-spacing:-4px;padding-right:5px;font-style:italic}
+.stamp{font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;color:#aba9ba}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,370px);gap:clamp(24px,4vw,70px);max-width:1290px;padding:0 4vw 32px;margin:auto;align-items:center}
+#view{display:grid;justify-items:center;position:relative}
+#frame{position:relative;width:min(100%,calc(100svh - 176px));min-width:min(100%,395px);aspect-ratio:1;overflow:hidden;border-radius:26px;isolation:isolate;background:#14102c}
+#frame>*{width:100%;height:100%;position:absolute;inset:0;display:block}#aura{transform:scale(.935)}
+.tools{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin-top:15px}
+.tools button,.looks button{padding:11px 15px;min-height:43px;border-radius:28px;color:#c7c4d4;font-size:14px;white-space:nowrap}
+button:hover{background:#22212d}.tools button[aria-pressed=true]{background:#f7f6ff;color:#10101d}
+.sep{width:1px;height:22px;background:#464558;margin:0 5px}#turn[aria-pressed=true]{background:#c4ff4e}
+h1{font-size:clamp(33px,3.2vw,50px);font-weight:650;line-height:1.02;letter-spacing:-2px;margin:13px 0 16px}
+.looks{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 21px}
+.looks button{background:#191922;border:1px solid #323241;min-height:36px;padding:7px 13px;font-size:13px}
+.looks button[aria-pressed=true]{border-color:#bf9aff;color:#e0ceff;background:#281947}
+#controls{display:grid;grid-template-columns:1fr 1fr;gap:13px 10px}
+label{font-size:12px;color:#c0bfce;font-weight:500}
+select{display:block;width:100%;min-width:0;background:#14141e;border:1px solid #303040;color:#fcfcff;padding:9px 8px;border-radius:10px;font-size:14px;margin-top:5px;height:43px}
+.flex{display:flex;align-items:end}#shuffle{height:43px;border-radius:11px;background:#c4ff4e;color:#0b0c13;width:100%}
+#shuffle:hover{background:#e0ff9f}.hint{color:#a7a4b6;font-size:13px;margin:19px 0 0}
+#error{color:#ffa08c;max-width:340px}body.capture main,body.capture #view,body.capture #frame{display:block;padding:0;margin:0;width:100vmin;height:100vmin;min-width:0;border-radius:0}
+body.capture header,body.capture aside,body.capture .tools{display:none}
+@media(max-width:810px){main{max-width:560px;display:block;padding:0 16px 26px}header{max-width:560px;padding:16px}.logo{font-size:16px;gap:8px}.stamp{font-size:10px;letter-spacing:1px}.sig{width:29px;height:29px;font-size:20px}
+#frame{width:100%;min-width:0;border-radius:20px}.tools{margin-top:9px;gap:2px}.tools button{padding:9px 11px;font-size:13px}aside{margin-top:20px}aside>.stamp{display:none}h1{font-size:29px;letter-spacing:-1px}.looks{margin-bottom:14px}#controls{gap:12px 8px}select{font-size:16px}label{min-width:0}}
+</style></head><body>
+<header><div class="logo"><div class="sig">W</div>ONCHAIN WRAPPED</div><span class="stamp">3D Studio &nbsp; / &nbsp; 2026</span></header>
+<main><section id="view"><div id="frame"><img id="bg" alt=""><img id="aura" alt=""><div id="stage"></div></div>
+<nav class="tools" aria-label="Camera and animation"><button id="turn" aria-pressed="false">↻ Spin</button><button id="front">Front</button><button id="side">Side</button><span class="sep"></span><button id="idle" aria-pressed="true">Idle</button><button id="victory" aria-pressed="false">Victory</button></nav><div id="error" role="alert"></div></section>
+<aside><div class="stamp">Private study &nbsp; / &nbsp; 360°</div><h1>Character lab</h1>
+<div class="looks" aria-label="Looks"><button id="mage" aria-pressed="true">Mage</button><button id="knight">Knight</button><button id="pilot">Pilot</button><button id="royal">Royal</button></div>
+<div id="controls"></div><p class="hint">Drag to rotate. This offline study includes every trait so you can check the fit. It does not change your NFT.</p></aside></main>
+<!--bundle--></body></html>

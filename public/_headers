@@ -30,3 +30,9 @@
 
 /proof/*
   Cache-Control: public, max-age=0, must-revalidate
+
+/volume-stage.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/onchain-preview
+  Cache-Control: no-store
