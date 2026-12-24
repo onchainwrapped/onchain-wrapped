@@ -43,9 +43,18 @@ for(const name of names){
   assert.equal(loc.searchParams.get('redirect_uri'),callback);
   const paths=['index.html','wallet.js','volume-stage.js','social/wrapped-2026.png','proof/image.svg','proof/metadata.json','proof/animation.html','onchain-preview.html'];
   for(const path of paths){
-    const remote=await get(path==='index.html'?'/':path.replace(/\.html$/,''));
-    const b=Buffer.from(await remote.arrayBuffer());
-    assert.equal(compare(path,b),compare(path,readFileSync('public/'+path)),path+' is not the expected build.');
+    const route=path==='index.html'?'/':'/'+path.replace(/\.html$/,'');
+    const expected=compare(path,readFileSync('public/'+path));
+    // A new Pages deployment can reach different files at different times.
+    // Only read the canonical URL. A permanent mismatch must fail the check.
+    let actual;
+    for(const delay of [0,2000,5000,10000]){
+      if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+      const remote=await get(route);
+      actual=compare(path,Buffer.from(await remote.arrayBuffer()));
+      if(actual===expected)break;
+    }
+    assert.equal(actual,expected,path+' is not the expected build.');
   }
   console.log(site,'OK. Ethereum, no address, no mints, closed. D1, OAuth callback and',paths.length,'published files checked.');
 }
