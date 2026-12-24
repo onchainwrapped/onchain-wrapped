@@ -1,5 +1,11 @@
 # Onchain Wrapped
 
+## Fixed mint deadline
+
+Both editions stop accepting new mints at **2026-12-31 23:59:00 UTC** (Unix second `1798761540`, exclusive). A transaction must be included in a block whose timestamp is earlier. A wallet submission or a voucher issued before the deadline cannot extend the window. No closing transaction or scheduled job is needed. Even the owner cannot reopen mint after the deadline. Existing tokens remain transferable and metadata stays available.
+
+The site reads the clock from the session response and resynchronizes on resume. The API checks the contract's deadline and caps authorization expiry at the final eligible second. The closed prelaunch status is independent of this countdown. Use `npm run test:deadline` to exercise the cutoff with synthetic sessions in desktop and touch browsers.
+
 ## Deployment choices
 
 Both alternatives target Ethereum mainnet (chain ID 1), start closed and have no collection supply cap. The constructor takes the public voucher signer address. The deploying account becomes owner. Confirm these are the intended roles. Opening via `setMintOpen(true)` is a separate owner decision. Leave the API disabled and the address blank before deployment. Deploy **one** edition only.

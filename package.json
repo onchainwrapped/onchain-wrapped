@@ -10,6 +10,7 @@
     "cf:dev": "wrangler pages dev",
     "cf:deploy": "wrangler pages deploy",
     "build:stage": "node scripts/build-stage.mjs",
+    "test:deadline": "node scripts/check-mint-end.mjs",
     "test:stage": "node scripts/check-stage.mjs",
     "test:social": "node scripts/check-social.mjs",
     "build:social": "node scripts/check-social.mjs --build",

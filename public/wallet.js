@@ -1,3 +1,6 @@
+// First excluded second, shared by the website and Pages API.
+export const MINT_END = Date.parse('2026-12-31T23:59:00Z') / 1000;
+
 export const EXTRA_NETWORKS=[["sei","Sei","ff4747"],["berachain","Berachain","ff973b"],["flow","Flow","13f8ac"],["soneium","Soneium","eadcfb"],["shape","Shape","e8f879"],["unichain","Unichain","ff58bc"],["ronin","Ronin","57aaff"],["solana","Solana","5bf6c4"],["gunz","GUNZ","f8ee48"],["hyperevm","HyperEVM","69edcb"],["somnia","Somnia","a98aff"],["monad","Monad","926aff"],["robinhood","Robinhood Chain","c1ff18"],["animechain","AnimeChain","fdb5d9"],["megaeth","MegaETH","b5dbff"],["ink","Ink","995bff"],["stable","Stable Chain","4ee6f9"],["arc","Arc","85acff"],["elysium","Elysium","ffd470"]];
 // Bridge EIP-6963 + Preflight eth_call + SendTransaction inspirada no checkout do Quantum Chickens.
 const ADDRESS_RE = /^0x[0-9a-f]{40}$/i;
@@ -459,7 +462,13 @@ export async function switchOrAddChain(provider, chainConfig) {
   return parseChainId(await provider.request({ method: 'eth_chainId' }));
 }
 
-export async function executeOnchainFreeMint({ provider, account, voucher, chainConfig, selector, onStatus, onSubmitted }) {
+export async function executeOnchainFreeMint({ provider, account, voucher, chainConfig, selector, onStatus, onSubmitted, nowMs = () => Date.now() }) {
+  const checkTime=()=>{
+    const now=nowMs();
+    if(now >= MINT_END*1000)throw Error('Mint ended.');
+    if(Math.floor(now/1000)>Number(voucher?.deadline))throw Error('Mint authorization expired. Please try again.');
+  };
+  checkTime();
   if(!chainConfig?.mintReady || chainConfig.mintMode!=='onchain')throw Error('Mint is closed.');
   if(!/^0x[0-9a-f]{40}$/i.test(chainConfig.contractAddress) ||
      chainConfig.contractAddress.toLowerCase()!==String(voucher?.contractAddress).toLowerCase())throw Error('Mint contract changed. Refresh before confirming.');
@@ -479,9 +488,11 @@ export async function executeOnchainFreeMint({ provider, account, voucher, chain
   );
   const txObj = { from: account, to: voucher.contractAddress, value: '0x0', data: calldata };
 
+  checkTime();
   onStatus?.('Simulating mint preflight...');
   await provider.request({ method: 'eth_call', params: [txObj, 'latest'] });
 
+  checkTime();
   onStatus?.('Confirm Free Mint (0.00 ETH) in your wallet...');
   const txHash = await provider.request({ method: 'eth_sendTransaction', params: [txObj] });
 

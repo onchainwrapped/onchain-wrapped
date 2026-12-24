@@ -52,6 +52,33 @@ contract DiscordYappers2026Test {
         return abi.encodePacked(r, s, v);
     }
 
+    function testMintStopsAtUtcCutoffAndKeepsOwnership() public {
+        uint256 end = 1798761540;
+        address alice = address(0xABCD);
+        address bob = address(0xDCBA);
+        bytes32 pass = keccak256("before");
+        bytes32 latePass = keccak256("after");
+        vm.warp(end-1);
+        assert(nft.mintOpen());
+        bytes memory proof = _signVoucher(alice,pass,0,end-1);
+        bytes memory late = _signVoucher(bob,latePass,0,end+800);
+        vm.prank(alice);
+        assert(nft.freeMint(pass,0,end-1,proof)==1);
+        vm.warp(end);
+        assert(!nft.mintOpen());
+        vm.expectRevert(DiscordYappers2026.MintClosed.selector);
+        vm.prank(bob);
+        nft.freeMint(latePass,0,end+800,late);
+        assert(!nft.spentPass(latePass) && nft.totalSupply()==1);
+        vm.expectRevert(DiscordYappers2026.MintClosed.selector);
+        nft.setMintOpen(true);
+        vm.warp(end+1 days);
+        nft.setMintOpen(false);
+        vm.prank(alice);
+        nft.transferFrom(alice,bob,1);
+        assert(nft.ownerOf(1)==bob);
+    }
+
     function testMintPastTenThousand() public {
         nft = new SupplyHarness(signerAddr);
         nft.setRenderer(address(renderer));

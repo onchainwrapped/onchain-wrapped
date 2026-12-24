@@ -6,6 +6,7 @@ import {DiscordYappers2026} from "../contracts/DiscordYappers2026.sol";
 import {YappersArtStore} from "../contracts/YappersArtStore.sol";
 
 interface Sim {
+    function warp(uint256 timestamp) external;
     function addr(uint256 key) external returns (address);
     function sign(uint256 key,bytes32 hash) external returns (uint8,bytes32,bytes32);
     function expectRevert(bytes4 selector) external;
@@ -23,6 +24,34 @@ contract CompactTest {
 
     function setUp() public {
         nft = new OnchainWrappedCompact(vm.addr(FIXTURE_SIGNER));
+    }
+
+    function testCompactCutoffRejectsPreviouslySignedVoucher() public {
+        uint256 end = 1798761540;
+        vm.warp(end-1);
+        nft.setMintOpen(true);
+        bytes memory proof=sig(RARE,ROOT,3);
+        vm.warp(end);
+        assert(!nft.mintOpen());
+        vm.prank(PLAYER);
+        vm.expectRevert(DiscordYappers2026.MintClosed.selector);
+        nft.freeMintWithMedia(PASS,RARE,end+29,ROOT,proof);
+        assert(nft.mediaRootOf(1)==0 && nft.totalSupply()==0);
+        vm.warp(end+1);
+        vm.expectRevert(DiscordYappers2026.MintClosed.selector);
+        nft.setMintOpen(true);
+    }
+
+    function testCompactLastSecondAndReadAfterEnd() public {
+        uint256 end = 1798761540;
+        vm.warp(end-1);
+        nft.setMintOpen(true);
+        bytes memory proof=sig(RARE,ROOT,3);
+        vm.prank(PLAYER);
+        nft.freeMintWithMedia(PASS,RARE,end+29,ROOT,proof);
+        bytes32 hash=keccak256(bytes(nft.tokenURI(1)));
+        vm.warp(end+1 days);
+        assert(keccak256(bytes(nft.tokenURI(1)))==hash && nft.ownerOf(1)==PLAYER);
     }
 
     function sig(uint64 traits, bytes32 root, uint256 version) private returns (bytes memory) {

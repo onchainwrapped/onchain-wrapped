@@ -19,6 +19,11 @@ for(const name of names){
   const callback=site+'/api/auth/discord/callback';
   const h=await (await get('/api/health')).json();
   const s=await (await get('/api/session')).json();
+  const clock=await get('/api/mint-clock');
+  assert.match(clock.headers.get('cache-control'),/no-store/);
+  const stamp=await clock.json();
+  assert.equal(stamp.mintEndsAt,1798761540);
+  assert(Math.abs(stamp.serverTimeMs-s.web3.serverTimeMs)<30000);
   assert.equal(h.ok,true);
   assert.equal(h.mintStorage,'D1');
   assert.equal(h.durableStorage,true);
@@ -29,6 +34,9 @@ for(const name of names){
     assert.equal(v.oauthConfigured,true);
     assert.equal(v.totalMints,0);
     assert.equal(v.web3.chainId,1);
+    assert.equal(v.web3.mintEndsAt,1798761540);
+    assert(Number.isSafeInteger(v.web3.serverTimeMs));
+    assert.equal(v.web3.mintEnded,v.web3.serverTimeMs>=1798761540000);
     assert.equal(v.web3.contractAddress,'');
     assert.equal(v.web3.mintMode,'closed');
     assert.equal(v.web3.mintReady,false);

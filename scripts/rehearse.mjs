@@ -6,7 +6,7 @@ import {ethers as E} from 'ethers';
 import {getPlatformProxy} from 'wrangler';
 import {subjectFor,mintPass,statsOnly,walletReceiptKey,walletCacheKey,openSession} from '../lib/privacy.mjs';
 import {handleApiRequest as api} from '../lib/core.mjs';
-import {packTraitsUint64,executeOnchainFreeMint,TRAIT_LISTS} from '../public/wallet.js';
+import {MINT_END,packTraitsUint64,executeOnchainFreeMint,TRAIT_LISTS} from '../public/wallet.js';
 import {groupAssets} from './group-assets.mjs';
 import {makeArchive} from '../lib/mint-media.mjs';
 import {readArchive,inspectUpload,folderCID} from './test-archive.mjs';
@@ -150,6 +150,10 @@ try{
  assert.equal((await call('mint',sid.slice(0,-5)+'00000',body)).status,401);
  const active=(await session()).web3;
  assert.equal(active.mintReady,true);
+ assert.equal(MINT_END,1798761540);
+ assert.equal(await nft.MINT_END(),BigInt(MINT_END));
+ assert.equal(active.mintEndsAt,MINT_END);
+ assert.equal(active.mintEnded,false);
  const mode=env.MINT_MEDIA_MODE;
  env.MINT_MEDIA_MODE=compact?'onchain':'ipfs';
  const mismatch=await session();assert.equal(mismatch.web3.mintReady,false);
@@ -186,6 +190,36 @@ try{
  for(const bad of [{...active,mintReady:false},profile.web3,{...active,contractAddress:wallet}]){
    await assert.rejects(executeOnchainFreeMint({provider:browser,account:wallet,voucher:v.voucher,chainConfig:bad}),/closed|contract changed/);
  }
+ // Server time can pass the cutoff while the player is confirming the network.
+ const actualNow=Date.now;
+ let afterCutoffSession;
+ try{
+   Date.now=()=>(MINT_END-1)*1000;
+   afterCutoffSession=await another(id);
+   const last=await call('mint',afterCutoffSession,body);
+   const lastBody=await last.json();
+   assert.equal(last.status,200,lastBody.error);
+   assert.equal(lastBody.voucher.deadline,MINT_END-1);
+   const seen=[];
+   const clocked={request:async({method})=>{
+     seen.push(method);
+     if(method==='eth_chainId')return '0x7a69';
+     if(method==='eth_call'){Date.now=()=>MINT_END*1000;return '0x'}
+     throw Error('Unexpected wallet request');
+   }};
+   await assert.rejects(executeOnchainFreeMint({provider:clocked,account:wallet,voucher:lastBody.voucher,chainConfig:active}),/Mint ended/);
+   assert.deepEqual(seen,['eth_chainId','eth_call']);
+   for(const path of ['health','session']){
+     const result=await (await call(path,afterCutoffSession)).json();
+     assert.equal(result.web3.mintReady,false);
+     assert.equal(result.web3.mintMode,'closed');
+     assert.equal(result.web3.mintEnded,true);
+   }
+   assert.deepEqual(await (await call('mint-clock')).json(),{serverTimeMs:MINT_END*1000,mintEndsAt:MINT_END});
+   const late=await call('mint',afterCutoffSession,body);
+   assert.equal(late.status,410);assert.equal((await late.json()).voucher,undefined);
+   assert.equal(pinCount,compact?2:0);
+ }finally{Date.now=actualNow}
  const tx=await executeOnchainFreeMint({provider:browser,account:wallet,voucher:v.voucher,chainConfig:active});
  assert.equal(tx.tokenId,1);assert.equal((await nft.ownerOf(1)).toLowerCase(),wallet);
  const txdata=await provider.getTransaction(tx.txHash);
@@ -201,6 +235,13 @@ try{
  console.log('Concurrent receipts',results.map(x=>x.status));
  assert.equal(results.filter(x=>x.status===201).length,1);
  assert(results.every(x=>x.ok));assert(!('existingMint' in await session()));
+ try{
+   Date.now=()=>(MINT_END+30)*1000;
+   const restored=await call('mint',afterCutoffSession,report);
+   assert.equal(restored.status,200);
+   assert.equal((await restored.json()).mint.tokenId,1);
+   console.log('UTC end checked: voucher expiry, no late wallet request, late receipt OK');
+ }finally{Date.now=actualNow}
  const recover=async address=>(await (await call('receipt','',{wallet:address})).json()).mint;
  assert.equal((await recover(wallet)).tokenId,1);
  assert.equal(await recover(await owner.getAddress()),null);

@@ -18,7 +18,9 @@ contract DiscordYappers2026 {
     address public owner;
     address public signer;
     address public renderer;
-    bool public mintOpen;
+    // Exclusive deadline. Both editions use this gate, even for outstanding vouchers.
+    uint256 public constant MINT_END = 1_798_761_540; // 2026-12-31 23:59:00 UTC
+    bool private _mintEnabled;
     bool public constant requireSignature = true;
     uint256 public minAccountAge = 365 days;
 
@@ -87,9 +89,14 @@ contract DiscordYappers2026 {
         return 0;
     }
 
+    function mintOpen() public view returns (bool) {
+        return _mintEnabled && block.timestamp < MINT_END;
+    }
+
     function setMintOpen(bool open) external onlyOwner {
+        if (open && block.timestamp >= MINT_END) revert MintClosed();
         if (open && renderer.code.length == 0) revert RendererNotSet();
-        mintOpen = open;
+        _mintEnabled = open;
     }
 
 
@@ -135,7 +142,7 @@ contract DiscordYappers2026 {
         bytes calldata signature,
         bytes32 mediaRoot
     ) internal returns (uint256 tokenId) {
-        if (!mintOpen) revert MintClosed();
+        if (!mintOpen()) revert MintClosed();
 
         // The signer verifies the account age on login. The signed minimum
         // prevents a voucher from surviving a change in the eligibility policy.
