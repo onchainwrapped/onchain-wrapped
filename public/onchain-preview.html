@@ -317,7 +317,8 @@
     function displayMetadata(meta) {
       return {
         ...meta,
-        image: truncateDataUri(meta.image)
+        image: truncateDataUri(meta.image),
+        ...(meta.animation_url ? { animation_url: truncateDataUri(meta.animation_url) } : {})
       };
     }
 
@@ -369,10 +370,10 @@
           packedEl.textContent=packTraitsUint64(selection,true);
           const sample=await (await fetch("/proof/metadata.json")).json();
           if(seq !== renderSeq) return;
-          metaEl.textContent=JSON.stringify(sample,null,2);
+          metaEl.textContent=JSON.stringify(displayMetadata(sample),null,2);
           await render3d({...selection});
           if(seq!==renderSeq)return;
-          statusEl.innerHTML='Local token sample · <a href="/proof/animation.html" target="_blank" rel="noopener">View embedded relief</a> · Mint closed';
+          statusEl.innerHTML='Local token sample · <a href="/proof/animation.html" target="_blank" rel="noopener">Open the embedded 3D model</a> · Mint closed';
           return;
         }
         label.textContent='Site 3D · S+ · Drag to rotate';

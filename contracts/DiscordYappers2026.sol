@@ -30,7 +30,7 @@ contract DiscordYappers2026 {
     // One server-authorized, collection-specific pass per eligible account.
     // No account number or account-to-token mapping is accepted.
     mapping(bytes32 => bool) public spentPass;
-    uint256 public constant authorizationVersion = 2;
+    function authorizationVersion() public pure virtual returns (uint256) { return 2; }
     mapping(address => bool) public mintedByWallet;
     mapping(uint256 => uint64) public tokenTraits;
 
@@ -99,11 +99,11 @@ contract DiscordYappers2026 {
         emit SignerUpdated(newSigner);
     }
 
-    function setBaseURI(string calldata newBaseURI) external onlyOwner {
+    function setBaseURI(string calldata newBaseURI) external virtual onlyOwner {
         baseURI = newBaseURI;
     }
 
-    function setRenderer(address newRenderer) external onlyOwner {
+    function setRenderer(address newRenderer) external virtual onlyOwner {
         if (newRenderer == address(0)) revert ZeroAddress();
         renderer = newRenderer;
         emit RendererUpdated(newRenderer);
@@ -124,7 +124,17 @@ contract DiscordYappers2026 {
         uint64 packedTraits,
         uint256 deadline,
         bytes calldata signature
-    ) external nonReentrant returns (uint256 tokenId) {
+    ) external virtual nonReentrant returns (uint256 tokenId) {
+        return _issue(passId, packedTraits, deadline, signature, bytes32(0));
+    }
+
+    function _issue(
+        bytes32 passId,
+        uint64 packedTraits,
+        uint256 deadline,
+        bytes calldata signature,
+        bytes32 mediaRoot
+    ) internal returns (uint256 tokenId) {
         if (!mintOpen) revert MintClosed();
 
         // The signer verifies the account age on login. The signed minimum
@@ -135,9 +145,12 @@ contract DiscordYappers2026 {
 
         {
             if (block.timestamp > deadline) revert ExpiredVoucher();
-            bytes32 payloadHash = keccak256(
-                abi.encodePacked(block.chainid, address(this), msg.sender, authorizationVersion, minAccountAge, passId, packedTraits, deadline)
+            bytes memory payload = abi.encodePacked(
+                block.chainid, address(this), msg.sender, authorizationVersion(), minAccountAge,
+                passId, packedTraits, deadline
             );
+            if (mediaRoot != bytes32(0)) payload = bytes.concat(payload,mediaRoot);
+            bytes32 payloadHash = keccak256(payload);
             bytes32 ethSigned = keccak256(
                 abi.encodePacked("\x19Ethereum Signed Message:\n32", payloadHash)
             );
@@ -180,12 +193,21 @@ contract DiscordYappers2026 {
         if (tokenOwner == address(0)) revert NonexistentToken();
     }
 
-    function tokenURI(uint256 tokenId) external view returns (string memory) {
+    function tokenURI(uint256 tokenId) external view virtual returns (string memory) {
         if (_owners[tokenId] == address(0)) revert NonexistentToken();
         address renderer_ = renderer;
         if (renderer_ == address(0)) revert RendererNotSet();
         // Hosted baseURI is ignored. Metadata and the composited PNG image are produced onchain.
-        return IYappersRenderer(renderer_).tokenURI(tokenId, tokenTraits[tokenId]);
+        if (renderer_.code.length == 0) revert RendererNotSet();
+        bytes memory input = abi.encodeCall(IYappersRenderer.tokenURI, (tokenId, tokenTraits[tokenId]));
+        // Same ABI on both sides. Forward the dynamic response once, including errors.
+        assembly ("memory-safe") {
+            let ok := staticcall(gas(), renderer_, add(input,32), mload(input), 0, 0)
+            let ptr := mload(0x40)
+            returndatacopy(ptr, 0, returndatasize())
+            if iszero(ok) { revert(ptr, returndatasize()) }
+            return(ptr, returndatasize())
+        }
     }
 
     function getApproved(uint256 tokenId) external view returns (address) {
@@ -258,20 +280,4 @@ contract DiscordYappers2026 {
         return ecrecover(digest, v, r, s);
     }
 
-    function _toString(uint256 value) internal pure returns (string memory) {
-        if (value == 0) return "0";
-        uint256 temp = value;
-        uint256 digits;
-        while (temp != 0) {
-            digits++;
-            temp /= 10;
-        }
-        bytes memory buffer = new bytes(digits);
-        while (value != 0) {
-            digits -= 1;
-            buffer[digits] = bytes1(uint8(48 + (value % 10)));
-            value /= 10;
-        }
-        return string(buffer);
-    }
 }

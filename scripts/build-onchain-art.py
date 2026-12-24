@@ -237,7 +237,8 @@ def main() -> None:
             "headwear": "(packed >> 32) & 0xff",
             "shoes": "(packed >> 40) & 0xff",
             "wearable": "(packed >> 48) & 0xff",
-            "aura": "(packed >> 56) & 0xff",
+            "aura": "(packed >> 56) & 0x7f",
+            "animated": "(packed >> 63) & 1",
         },
     }
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

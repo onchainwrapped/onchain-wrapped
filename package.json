@@ -11,18 +11,36 @@
     "cf:deploy": "wrangler pages deploy",
     "build:stage": "node scripts/build-stage.mjs",
     "test:stage": "node scripts/check-stage.mjs",
+    "test:social": "node scripts/check-social.mjs",
+    "build:social": "node scripts/check-social.mjs --build",
     "build:ui": "node scripts/build-ui.mjs",
-    "check:privacy": "node scripts/check-privacy.mjs"
+    "check:privacy": "node scripts/check-privacy.mjs",
+    "build:media": "node scripts/build-onchain-3d.mjs && node scripts/build-mint-media.mjs",
+    "predev": "npm run build:media",
+    "prestart": "npm run build:media",
+    "precf:dev": "npm run build:media",
+    "precf:deploy": "npm run build:media",
+    "build:pages:test": "wrangler pages functions build --outdir artifacts/token3d/functions --compatibility-date 2026-01-01 --compatibility-flags nodejs_compat --project-directory .",
+    "test:rehearsal": "npm run build:media && forge test --fuzz-runs 2048 -vv && npm run build:pages:test && node scripts/rehearse.mjs --matrix --pages && node scripts/rehearse.mjs --ipfs --pages && node scripts/check-token-3d.mjs && node scripts/prepare-compact.mjs --check && npm run test:ipfs",
+    "quote:eth": "node scripts/quote-ethereum.mjs",
+    "test:ipfs": "node scripts/check-ipfs-provider.mjs && node scripts/check-ipfs-read.mjs"
   },
   "engines": {
     "node": "24.x"
   },
   "dependencies": {
-    "ethers": "^6.13.5"
+    "@ipld/car": "6.2.1",
+    "@ipld/dag-pb": "4.2.0",
+    "ethers": "^6.13.5",
+    "ipfs-unixfs": "13.1.4",
+    "multiformats": "14.0.8"
   },
   "devDependencies": {
     "@fontsource-variable/pixelify-sans": "^5.3.1",
     "esbuild": "^0.28.2",
+    "ipfs-unixfs-exporter": "16.2.8",
+    "ipfs-unixfs-importer": "17.1.2",
+    "miniflare": "5.20261217.1",
     "playwright-core": "1.62.1",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.17",

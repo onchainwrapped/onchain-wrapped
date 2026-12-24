@@ -131,7 +131,7 @@ contract DiscordYappers2026Test {
         }
     }
 
-    function testTokenURIIncludesOnchain3DAnimation() public {
+    function testLegacyGlbsCannotReplaceTheArticulatedPlayer() public {
         art.writeImage(8, 0, 0, bytes("glb-base"));
         art.writeImage(8, 4, 0, bytes("glb-wings"));
         art.writeImage(9, 0, 0, bytes("window.YAPPER_READY=1;"));
@@ -144,9 +144,8 @@ contract DiscordYappers2026Test {
 
         vm.prank(alice);
         uint256 id = nft.freeMint(passId, traits, deadline, sig);
-        string memory uri = nft.tokenURI(id);
-        assert(_startsWith(uri, "data:application/json;base64,"));
-        assert(!_contains(uri, "http"));
+        vm.expectRevert(YappersArtStore.UnknownImage.selector);
+        nft.tokenURI(id);
     }
 
     function testTokenURIIsFullyOnchainAfterMint() public {

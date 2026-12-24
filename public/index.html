@@ -5,6 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Onchain Wrapped — Discord &amp; Web3</title>
   <link rel="icon" href="data:," />
+  <meta name="description" content="Turn your Discord and NFT activity into a character. Customize your look, download your art and unlock interactive 3D at S+." />
+  <link rel="canonical" href="https://onchainwrapped.pages.dev/" />
+  <link rel="me" href="https://x.com/Wrapped_2026" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Onchain Wrapped" />
+  <meta property="og:url" content="https://onchainwrapped.pages.dev/" />
+  <meta property="og:title" content="Onchain Wrapped 2026" />
+  <meta property="og:description" content="Turn your Discord and NFT activity into a character. Customize your look and unlock interactive 3D at S+." />
+  <meta property="og:image" content="https://onchainwrapped.pages.dev/social/wrapped-2026.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Onchain Wrapped 2026. A purple character wears a mage robe, a brain hat and crystal wings." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@Wrapped_2026" />
+  <meta name="twitter:creator" content="@Wrapped_2026" />
+  <meta name="twitter:title" content="Onchain Wrapped 2026" />
+  <meta name="twitter:description" content="Turn your Discord and NFT activity into a character. Customize your look and unlock interactive 3D at S+." />
+  <meta name="twitter:image" content="https://onchainwrapped.pages.dev/social/wrapped-2026.png" />
+  <meta name="twitter:image:alt" content="Onchain Wrapped 2026. A purple character wears a mage robe, a brain hat and crystal wings." />
   <meta name="referrer" content="no-referrer" />
   <link href="/ui.css?v=unlock3" rel="stylesheet" />
   <style>
@@ -126,6 +146,17 @@
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
 </style><link rel="stylesheet" href="/wrapped.css?v=sculpt1">
+  <style>
+    .x-profile,.x-share{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;min-width:42px;border:1px solid #ffffff4d;background:#140d29cc;color:#f9f6ff;border-radius:24px;padding:0 14px;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+    #appRoot .x-profile:hover,.x-share:hover{background:#281544;color:#d5ff70;border-color:#d5ff70}
+    .x-profile:focus-visible,.x-share:focus-visible{outline:3px solid #ccff47;outline-offset:3px}
+    #appRoot[data-entry=true] header{display:flex;position:absolute;top:0;left:0;padding:16px 18px}
+    #appRoot[data-entry=true] header>div{display:none}
+    .x-share{border-radius:4px;text-transform:uppercase}
+    @media(max-width:540px){.x-share{padding:0 9px;gap:6px;font-size:11px}.x-actions{gap:8px}.x-actions>button{font-size:11px}.x-profile span{letter-spacing:0}#appRoot[data-entry=true] header{padding:16px 12px}}
+    @media(max-width:367px){.x-profile span{display:none}.x-actions{gap:5px}.x-actions>button,.x-actions .x-share{font-size:10px}.wrapSummary .x-actions #btnSummarySharePng,.wrapSummary .x-actions #btnSummaryMint{padding:12px 7px}.x-share{padding:0 6px}}
+    @media(max-width:740px){#appRoot[data-entry=true] .arrival{padding-top:78px}}
+  </style>
 </head>
 <body class="select-none">
   <video id="premiere" muted playsinline preload="none" aria-hidden="true"></video>
@@ -144,8 +175,7 @@
           <span id="topUserBadge">Connect Discord</span>
         </button>
       </div>
-
-
+      <a class="x-profile" href="https://x.com/Wrapped_2026" rel="noopener noreferrer" target="_blank" aria-label="Onchain Wrapped on X, @Wrapped_2026"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.7 2H22l-7.3 8.35L23.3 22h-6.72l-5.27-6.89L5.28 22H1.96l7.8-8.92L1.5 2h6.89l4.77 6.3L18.7 2Zm-1.16 17.95h1.84L7.4 3.94H5.43l12.11 16.01Z"/></svg><span>@Wrapped_2026</span></a>
     </header>
 
     <main id="mainStage" class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-10 py-2"></main>
@@ -184,7 +214,7 @@
 
   <script type="module">
     import { siteMusic } from '/music.js?v=release1';
-    import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=unlock3';
+    import { EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=media3';
     // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
 
     const escapeText=value=>{const el=document.createElement('span');el.textContent=String(value);return el.innerHTML};
@@ -735,7 +765,7 @@
             <p class="text-sm text-cyan-100/80">OpenSea collector depth, NFTs, multi-chain txs, and Web3 followers drive ~70% of your <strong>POOR → DEGEN → HOLDER → WHALE → ONCHAIN GOD</strong> rank, while Discord unlocks rare outfits and perks.</p>
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-amber-400/35 bg-amber-500/10 text-amber-200 text-xs">
               <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px]">3D TIER</span>
-              Only S+ characters unlock the interactive 3D relief.
+              Only S+ characters unlock the interactive 3D model.
             </div>
           </div>
         </div>`;
@@ -988,7 +1018,7 @@
                     Eligible · Your Discord name and ID stay off the NFT.
                   </div>
                 `}
-                <div class="flex flex-wrap items-center gap-3 pt-1">
+                <div class="x-actions flex flex-wrap items-center gap-3 pt-1">
                   ${!state.walletAddress && acct.eligible ? `
                     <button id="btnSummaryConnectWallet" class="px-4 py-2.5 rounded-sm border border-cyan-400/70 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-100 text-xs font-black tracking-wide uppercase transition">
                       ${state.liveUser?.oauthVerified?"Connect Wallet":"Connect Discord"}
@@ -1000,6 +1030,7 @@
                   <button id="btnSummarySharePng" class="px-4 py-2.5 rounded-sm border border-violet-400/70 bg-violet-500/20 hover:bg-violet-500/35 text-violet-100 text-xs font-bold uppercase transition">
                     Download PNG
                   </button>
+                  <a class="x-share" id="shareOnX" href="https://x.com/intent/tweet?text=I%20built%20my%20character%20with%20%40Wrapped_2026.%20What%20does%20yours%20look%20like%3F&amp;url=https%3A%2F%2Fonchainwrapped.pages.dev%2F" target="_blank" rel="noopener noreferrer" aria-label="Share site link on X" title="Open a draft on X. To add your character, download the PNG and attach it yourself."><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.7 2H22l-7.3 8.35L23.3 22h-6.72l-5.27-6.89L5.28 22H1.96l7.8-8.92L1.5 2h6.89l4.77 6.3L18.7 2Zm-1.16 17.95h1.84L7.4 3.94H5.43l12.11 16.01Z"/></svg><span>Share link</span></a>
                 </div>
               `;
             })()}

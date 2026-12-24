@@ -384,10 +384,13 @@ export function computeCharacterRarity(equipped = {}, p = {}) {
 
 // ABI for freeMint(bytes32,uint64,uint256,bytes). Reject legacy numeric IDs.
 export const FREE_MINT_SELECTOR = '0x4caf4d68';
+export const MEDIA_MINT_SELECTOR = '0x04577ea6';
 
 const pad64 = (hexNoPrefix) => hexNoPrefix.padStart(64, '0');
-export function encodeFreeMintCalldata(passId, packedTraits, deadline, signatureHex, selector = FREE_MINT_SELECTOR) {
-  if (selector !== FREE_MINT_SELECTOR || !/^0x[0-9a-f]{64}$/i.test(passId) || BigInt(passId) <= 0xffffffffffffffffn) throw Error('Invalid mint pass.');
+export function encodeFreeMintCalldata(passId, packedTraits, deadline, signatureHex, selector = FREE_MINT_SELECTOR, mediaRoot) {
+  const compact = selector === MEDIA_MINT_SELECTOR;
+  if (compact ? (!/^0x[0-9a-f]{64}$/i.test(mediaRoot) || BigInt(mediaRoot)===0n) : (selector !== FREE_MINT_SELECTOR || mediaRoot !== undefined)) throw Error('Invalid media commitment.');
+  if ( !/^0x[0-9a-f]{64}$/i.test(passId) || BigInt(passId) <= 0xffffffffffffffffn) throw Error('Invalid mint pass.');
   if (!/^0x[0-9a-f]{130}$/i.test(signatureHex) || !/^\d+$/.test(packedTraits) || BigInt(packedTraits) > 0xffffffffffffffffn || !Number.isSafeInteger(Number(deadline)) || Number(deadline) < 1) throw Error('Invalid voucher.');
   const passHex = passId.slice(2);
   const trHex = BigInt(packedTraits).toString(16);
@@ -396,11 +399,12 @@ export function encodeFreeMintCalldata(passId, packedTraits, deadline, signature
   const sigByteLen = cleanSig.length / 2;
   const sigPaddedLen = Math.ceil(sigByteLen / 32) * 64;
   const sigData = cleanSig.padEnd(sigPaddedLen, '0');
-  const offset = (4 * 32).toString(16);
+  const offset = ((compact?5:4) * 32).toString(16);
   return selector +
     pad64(passHex) +
     pad64(trHex) +
     pad64(dlHex) +
+    (compact?mediaRoot.slice(2):'') +
     pad64(offset) +
     pad64(sigByteLen.toString(16)) +
     sigData;
@@ -456,15 +460,22 @@ export async function switchOrAddChain(provider, chainConfig) {
 }
 
 export async function executeOnchainFreeMint({ provider, account, voucher, chainConfig, selector, onStatus, onSubmitted }) {
+  if(!chainConfig?.mintReady || chainConfig.mintMode!=='onchain')throw Error('Mint is closed.');
+  if(!/^0x[0-9a-f]{40}$/i.test(chainConfig.contractAddress) ||
+     chainConfig.contractAddress.toLowerCase()!==String(voucher?.contractAddress).toLowerCase())throw Error('Mint contract changed. Refresh before confirming.');
+  const expected=chainConfig.mediaMode==='ipfs'?MEDIA_MINT_SELECTOR:FREE_MINT_SELECTOR;
+  if(selector!==undefined&&selector!==expected)throw Error('Unexpected mint mode.');
   onStatus?.('Checking wallet network...');
-  await switchOrAddChain(provider, chainConfig);
+  const actualChain=await switchOrAddChain(provider, chainConfig);
+  if (!actualChain || actualChain!==Number(chainConfig.chainId) || Number(voucher.chainId)!==actualChain) throw Error('Switch to the mint network before continuing.');
 
   const calldata = encodeFreeMintCalldata(
     voucher.passId,
     voucher.packedTraits,
     voucher.deadline,
     voucher.signature,
-    selector || FREE_MINT_SELECTOR
+    expected,
+    voucher.mediaRoot
   );
   const txObj = { from: account, to: voucher.contractAddress, value: '0x0', data: calldata };
 

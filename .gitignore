@@ -13,3 +13,7 @@ out/
 onchain-art/3d/
 onchain-art/preview/
 onchain-art/*sha256*.txt
+
+# Rebuild from the canonical PNGs and shared Three.js stage before local or Pages use.
+lib/media-data.generated.mjs
+onchain-art/articulated/
