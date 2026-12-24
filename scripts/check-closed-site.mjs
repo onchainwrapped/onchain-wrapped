@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 const known=['discord-yappers-2026','onchainwrapped'];
 const names=process.argv.slice(2);
+const active=names[0]==='--live'?names.splice(0,2)[1]:null;
+if(process.argv[2]==='--live')assert.match(active,/^0x[a-fA-F0-9]{40}$/);
 if(!names.length)names.push(...known);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const tidy=b=>Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n'));
@@ -32,7 +34,8 @@ for(const name of names){
   assert.equal(s.user,null);
   for(const v of [h,s]){
     assert.equal(v.oauthConfigured,true);
-    assert.equal(v.totalMints,0);
+    if(active)assert(Number.isSafeInteger(v.totalMints)&&v.totalMints>=0);
+    else assert.equal(v.totalMints,0);
     assert.equal(v.web3.chainId,57073);
     assert.equal(v.web3.chainName,'Ink');
     assert.equal(v.web3.rpcUrl,'https://rpc-gel.inkonchain.com');
@@ -40,9 +43,10 @@ for(const name of names){
     assert.equal(v.web3.mintEndsAt,1798761540);
     assert(Number.isSafeInteger(v.web3.serverTimeMs));
     assert.equal(v.web3.mintEnded,v.web3.serverTimeMs>=1798761540000);
-    assert.equal(v.web3.contractAddress,'');
-    assert.equal(v.web3.mintMode,'closed');
-    assert.equal(v.web3.mintReady,false);
+    assert.equal(v.web3.contractAddress.toLowerCase(),active?active.toLowerCase():'');
+    assert.equal(v.web3.mintMode,active?'onchain':'closed');
+    assert.equal(v.web3.mintReady,Boolean(active));
+    assert.equal(v.web3.signerRequired,Boolean(active));
     assert.equal(v.web3.unlimitedSupply,true);
     assert.equal(v.web3.maxSupply,null);
     assert.equal(v.web3.mediaMode,'onchain');
@@ -54,7 +58,10 @@ for(const name of names){
   const loc=new URL(login.headers.get('location'));
   assert.equal(loc.origin,'https://discord.com');
   assert.equal(loc.searchParams.get('redirect_uri'),callback);
-  const paths=['index.html','wallet.js','volume-stage.js','social/wrapped-2026.png','proof/image.svg','proof/metadata.json','proof/animation.html','onchain-preview.html'];
+  const anon=await fetch(site+'/api/mint',{method:'POST',redirect:'error',headers:{Origin:site,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)});
+  assert.equal(anon.status,401);
+  assert.deepEqual(await anon.json(),{error:'Connect Discord first.'});
+  const paths=['index.html','wallet.js','volume-stage.js','social/collection.png','social/wrapped-2026.png','proof/image.svg','proof/metadata.json','proof/animation.html','onchain-preview.html'];
   for(const path of paths){
     const route=path==='index.html'?'/':'/'+path.replace(/\.html$/,'');
     const expected=compare(path,readFileSync('public/'+path));
@@ -69,5 +76,5 @@ for(const name of names){
     }
     assert.equal(actual,expected,path+' is not the expected build.');
   }
-  console.log(site,'OK. Ink, no address, no mints, closed. D1, OAuth callback and',paths.length,'published files checked.');
+  console.log(site,'OK. Ink',active?'active':'closed','D1, OAuth callback and',paths.length,'published files checked.');
 }

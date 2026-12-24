@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import {readFileSync as read,writeFileSync as save} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {packTraitsUint64,TRAIT_LISTS} from '../public/wallet.js';
-const root='artifacts/ink-ready/full/';
+const creator=process.argv.includes('--creator');
+const root=creator?(process.env.OW_TEST_BPS==='500'?'artifacts/ink-royalties/full-500/':'artifacts/ink-royalties/full/'):'artifacts/ink-ready/full/';
+const nft=creator?'OnchainWrappedInk':'DiscordYappers2026';
 const json=path=>JSON.parse(read(path));
 const v=json(root+'verified.json'),p=json(root+'unsigned.json');
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -19,17 +21,17 @@ function code(name) {
   const compiled=json('out/'+name+'.sol/'+name+'.json');
   assert.equal(p.contracts[name].bytecode,compiled.bytecode.object,'Rebuild fixtures first');
   const bytes=E.getBytes(compiled.deployedBytecode.object);
-  if(name==='YappersRenderer'){
+  if(name==='YappersRenderer'||name==='OnchainWrappedInk'){
     const refs=Object.values(compiled.deployedBytecode.immutableReferences);
     assert.equal(refs.length,1);
     for(const ref of refs[0]){
-      assert.equal(ref.length,32);bytes.set(E.getBytes(word(art)),ref.start);
+      assert.equal(ref.length,32);bytes.set(E.getBytes(word(name==='YappersRenderer'?art:p.contracts[nft].args[2])),ref.start);
     }
   }
   return E.hexlify(bytes);
 }
-const storeCode=code('YappersArtStore'),rendererCode=code('YappersRenderer'),tokenCode=code('DiscordYappers2026');
-const abi=new E.Interface(p.contracts.DiscordYappers2026.abi);
+const storeCode=code('YappersArtStore'),rendererCode=code('YappersRenderer'),tokenCode=code(nft);
+const abi=new E.Interface(p.contracts[nft].abi);
 const images=json('onchain-art/manifest.json').images,player=json('onchain-art/articulated/manifest.json').assets;
 function overrides(i){
  const row=v.stats[i],n=i+1,t=row.obj;

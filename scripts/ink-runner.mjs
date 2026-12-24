@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {keccak256,Transaction,toQuantity,getAddress} from 'ethers';
 import {LIMIT,OPTIONAL_LIMIT,END,check,validate} from './ink-plan.mjs';
 import {head,quote,txFor,dataFee,sleep,projection} from './ink-network.mjs';
+import {validateCreator,prefixLength} from './ink-creator.mjs';
 import {checkState,checkFiles,verifyInclusion} from './ink-verify.mjs';
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
@@ -39,7 +40,7 @@ async function inspect(plan,net,log,sha){
  for(const row of plan.rows){
   const i=row.nonce,intent=log.get(i,'intent'),receipt=log.get(i,'confirmed');
   if(!intent){check(!receipt,'missing intent');continue}
-  check(i===completed&&!interrupted&&intent.plan===sha&&intent.nonce===i&&/^0x[0-9a-f]{64}$/.test(intent.hash),'invalid journal sequence');
+  check(i===completed&&!interrupted&&intent.plan===(plan.version===2&&i<prefixLength?plan.previous:sha)&&intent.nonce===i&&/^0x[0-9a-f]{64}$/.test(intent.hash),'invalid journal sequence');
   const proof=await attest(plan,net,row,intent,!!receipt);
   if(!proof){check(!receipt,'network history changed');interrupted=intent;continue}
   if(receipt)check(same(receipt,proof),'saved receipt no longer matches');
@@ -57,18 +58,25 @@ function journal(plan,dir,sha){
  return {meta,file,log:records(dir)};
 }
 export async function review(plan,expectedDigest,net,dir){
- const sha=validate(plan);
+ const sha=plan.version===2?validateCreator(plan):validate(plan);
  check(sha===expectedDigest,'release digest mismatch');
  await head(net);
  check(await net.issuer()===plan.issuer,'authorization signer changed');
  const j=journal(plan,dir,sha),state=await inspect(plan,net,j.log,sha);
- if(state.completed===36)await checkFiles(plan,net);
+ if(plan.version===2)check(state.completed>=prefixLength,'missing confirmed history');
+ if(state.completed>=36)await checkFiles(plan,net);
  const cost=await quote(plan,net,state.completed,state.used);
  return {...state,cost,sha};
 }
-function requireBudget(state,limit){
+export function nextReserve(plan,state){
+ const row=plan.rows[state.completed];
+ if(!row)return 0n;
+ const {state:h,fees}=state.cost;
+ return BigInt(row.gasLimit)*h.max+2n*fees[0].l1+fees[0].maxOp;
+}
+function requireBudget(plan,state,limit){
  check(state.cost.projected<=limit,'estimated total above limit');
- check(state.balance>=state.cost.estimate,'balance below estimate');
+ check(state.balance>=nextReserve(plan,state),'balance below estimate');
 }
 async function feeGuard(plan,net,row,used,balance,prior,previous,limit){
  const h=await head(net);
@@ -82,18 +90,21 @@ async function feeGuard(plan,net,row,used,balance,prior,previous,limit){
  all[0]=reads[0];
  const now=projection(plan.rows.slice(row.nonce),all,h,used);
  check(now.projected<=limit&&used+reserve<=limit,'fee protection stopped the batch');
- check(balance>=reserve&&balance>=now.estimate,'insufficient balance');
+ check(balance>=reserve,'insufficient balance');
  const call={from:plan.owner,...row.to&&{to:row.to},data:row.data,value:'0x0',gas:toQuantity(row.gasLimit)};
  const estimate=await net.clients[0].one('eth_estimateGas',[call]);
  check(Number(estimate)>0&&Number(estimate)<=row.gasLimit,'unexpected execution gas');
  check(Date.now()/1000<END&&Math.abs(Date.now()/1000-h.time)<90,'estimate expired');
  return {max:String(fee.max),tip:String(fee.tip),maxOp:String(maxOp),reservedL1:String(l1*2n)};
 }
-export async function runBatch({plan,sha,net,dir,signer,send,progress=()=>{},limit=LIMIT}){
+export async function runBatch({plan,sha,net,dir,signer,send,progress=()=>{},limit=LIMIT,authorizeOpening}){
  check(limit===LIMIT||limit===OPTIONAL_LIMIT,'unknown fee limit');
  check(getAddress(signer.address)===plan.owner&&typeof send==='function','unexpected authorized account');
+ // Legacy recovery exists only for the disposable loopback tests. It must
+ // never overwrite the next nonce reserved for the replacement collection.
+ if(plan.version===1)check(net.confirmations===0,'original mainnet release superseded');
  const state=await review(plan,sha,net,dir);
- requireBudget(state,limit);
+ requireBudget(plan,state,limit);
  const j=journal(plan,dir,sha);
  mkdirSync(dir,{recursive:true,mode:0o700});
  if(!existsSync(j.file))save(j.file,j.meta);
@@ -101,8 +112,12 @@ export async function runBatch({plan,sha,net,dir,signer,send,progress=()=>{},lim
  let used=state.used,prior=state.interrupted,cost={...state.cost,start:state.completed};
  for(const row of plan.rows.slice(state.completed)){
   const i=row.nonce;
-  if(i===35)await checkFiles(plan,net);
-  if(i===35||i===3||Date.now()/1000-cost.state.time>90){
+  const opening=plan.version===2&&i===36;
+  if(opening){
+   await checkFiles(plan,net);
+   check(typeof authorizeOpening==='function'&&await authorizeOpening(plan)===true,'mint opening not authorized');
+  }else if(plan.version===1&&i===35)await checkFiles(plan,net);
+  if(opening||i===35||i===3||Date.now()/1000-cost.state.time>90){
    check(await net.issuer()===plan.issuer,'site configuration changed');
    cost={...await quote(plan,net,i,used),start:i};
   }
@@ -123,7 +138,7 @@ export async function runBatch({plan,sha,net,dir,signer,send,progress=()=>{},lim
   progress({completed:i+1,hash,used});
   check(used<=limit,'total receipt fees exceeded the projection limit');
  }
- await checkState(plan,net,36);
- if(state.completed!==36)await checkFiles(plan,net);
- return {completed:36,assets:plan.assets.length,used,closed:true};
+ await checkState(plan,net,plan.rows.length);
+ if(plan.version===1&&state.completed!==36)await checkFiles(plan,net);
+ return {completed:plan.rows.length,assets:plan.assets.length,used,closed:plan.version===1};
 }

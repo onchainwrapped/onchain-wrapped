@@ -23,7 +23,7 @@
     "precf:deploy": "npm run build:media",
     "build:pages:test": "wrangler pages functions build --outdir artifacts/token3d/functions --compatibility-date 2026-01-01 --compatibility-flags nodejs_compat --project-directory .",
     "test:rehearsal": "npm run build:media && forge test --fuzz-runs 2048 -vv && npm run build:pages:test && node scripts/rehearse.mjs --matrix --pages && node scripts/rehearse.mjs --ipfs --pages && node scripts/check-token-3d.mjs && node scripts/prepare-compact.mjs --check && npm run test:ipfs",
-    "test:ink": "npm run build:media && forge test --fuzz-runs 2048 -vv && npm run build:pages:test && node scripts/rehearse.mjs --ink --matrix --pages && node scripts/check-ink-read.mjs && node scripts/check-token-3d.mjs --ink",
+    "test:ink": "npm run build:media && forge test --fuzz-runs 2048 -vv && npm run build:pages:test && node scripts/fetch-ink-registry.mjs && node scripts/rehearse.mjs --ink --creator --matrix --pages && node scripts/check-ink-read.mjs --creator && node scripts/check-token-3d.mjs --ink --creator && node scripts/test-ink-runner.mjs --creator && node scripts/test-ink-market.mjs",
     "quote:ink": "node scripts/quote-ink.mjs",
     "quote:eth": "node scripts/quote-ethereum.mjs",
     "test:ipfs": "node scripts/check-ipfs-provider.mjs && node scripts/check-ipfs-read.mjs"

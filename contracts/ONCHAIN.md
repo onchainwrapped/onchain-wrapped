@@ -6,31 +6,42 @@ Both editions stop accepting new mints at **2026-12-31 23:59:00 UTC** (Unix seco
 
 The site reads the clock from the session response and resynchronizes on resume. The API checks the contract's deadline and caps authorization expiry at the final eligible second. The closed prelaunch status is independent of this countdown. Use `npm run test:deadline` to exercise the cutoff with synthetic sessions in desktop and touch browsers.
 
-## Selected deployment on Ink
+## Ink creator release
 
-The site targets Ink mainnet, chain ID 57073. The full edition starts closed, with no collection supply cap. The constructor takes the public voucher signer returned by the two sites at /api/health. The deploying account becomes owner. Keep those roles separate. Leave the API disabled and the address blank until deployment and independent verification. Opening is a separate owner decision.
+Ink mainnet has chain ID 57073. The public application reads its current status from [the API](https://onchainwrapped.pages.dev/api/health). The free mint requires a signed pass. Each eligible Discord account and each wallet can mint once. There is no fixed supply cap.
 
-The plan creates YappersArtStore, YappersRenderer and DiscordYappers2026, writes 253 assets in 32 batches, then sets the renderer. Those 36 transactions have zero attached ETH and require network fees. They do not open mint or freeze the store. The owner can replace assets until the store is frozen and can change the selected renderer even after a store freeze. Check the final onchain contents and ownership before deciding on either action.
+The release uses [OnchainWrappedInk.sol](OnchainWrappedInk.sol), derived from the original ERC-721. The constructor takes the public authorization signer, an existing renderer and the royalty rate in basis points. It starts closed. The deployer is the owner. The fee recipient is independent of ownership.
 
-The JSON is a Base64 data URI. Its image is an SVG containing the equipped PNGs. The server-authorized S+ flag at bit 63 (at least 620 points) also enables an embedded HTML player in animation_url. It uses the articulated stage without external scripts. The alternate compact contract and IPFS tests are retained for comparison only. The Ink release needs no pinning provider.
+| Setting | Value |
+| --- | --- |
+| Fee recipient | `0xE581661169Cb0D1cb676adC96bd3886CAe245A3E` |
+| Constructor choices | 500 or 1,000 basis points, immutable once deployed |
+| Transfer registry | `0xA000027A9B2802E1ddf7000061001e5c005A0000` |
+| OpenSea SignedZone | `0x000056F7000000EcE9003ca63978907a00FFD100` |
+| Validation | `validateTransfer(address,address,address,uint256)` · `0xcaee23ea` |
+| Creator interface | `0xad0d7f6c` |
 
-## Preflight
+All three ERC-721 transfer paths consult the validator before changing ownership or approvals. The registry can allow direct holder transfers. A wallet transfer cannot establish whether a separate sale took place. Compatible marketplace orders use the [OpenSea creator fee mechanism](https://docs.opensea.io/docs/creator-fee-enforcement). ERC-2981 reports the recipient and amount. Confirm [eligibility and enforcement](https://docs.opensea.io/reference/get_creator_fee_enforcement), the zone and the required fee on the exact collection before opening. A successful fork simulation alone cannot establish that OpenSea has indexed the contract or paid a seller.
 
-Install dependencies with npm ci using Node 24. With Foundry and Chrome installed, run npm run test:ink. This builds the media, runs contract tests, and rehearses the API, wallet and deployment locally with isolated Anvil and D1. Two Ink endpoints are checked using temporary eth_call state overrides only. The browser checks the embedded media offline. Marketplace display still needs confirmation with a deployed address and a real token.
+The owner can select a new nonzero validator with code, rotate the signer, change the renderer, or close mint. The owner of the art store can change stored media until explicitly frozen. This release does not freeze the store or transfer ownership. The image and S+ animation in each token URI are self-contained. The collection-level profile uses the public site for its logo and banner.
 
-Use npm run quote:ink after a successful rehearsal. Fees are based on local execution receipts, both Ink endpoints, the L1 data fee oracle and operator fees. The opening estimate is separate. Fees may change. Retries, bridging and user transactions are excluded. Never put private keys into scripts, build outputs or command arguments. Run npm run build:media after a fresh checkout and before direct Wrangler use. Keep MINT_MEDIA_MODE=onchain.
+The public sources for the [art store](https://sourcify.dev/server/v2/contract/57073/0x6a182969A3dD7e7dE223FCd2027567C97B3a621c) and [renderer](https://sourcify.dev/server/v2/contract/57073/0x7FF6502641C3a97e99826B5A106D73e6298c73CB) match both creation and runtime bytecode on Ink. Neither address is the NFT contract.
 
-## Reviewed release
+## Verification
 
-Run node scripts/test-ink-runner.mjs and repeat with --optional-limit after test:ink. Each test creates a temporary account on a local development chain, simulates a connection failure before transaction 5 and after transaction 10, recovers through the journal, checks the deployed code, reads all assets and compares five tokenURI digests. All signatures and sends in these tests are local and disposable.
+Use Node 24 and Foundry with Solidity 0.8.28. Install the browser needed by the tests. Run `npm ci` and `npm run test:ink`. This rebuilds the media and Pages functions, fetches the pinned registry code from two Ink providers, and runs an isolated rehearsal with disposable accounts, local D1 and a local EVM. The receipt exercise includes interrupted requests before and after broadcast, fee limits, independent checks on the old prefix and a denied opening. Use `OW_TEST_BPS=500` for the second fixture. The default fixture is 1,000. A fixture never selects the production rate.
 
-The prepare-ink.mjs script takes a **public address only**. It verifies the two public issuers agree, checks for a fresh deployer and writes an unsigned release under the ignored artifacts directory. Preserve the release and its digest. Rehearsal output uses throwaway accounts and must stay separate from the pinned release.
+Run `forge test --match-contract OnchainWrappedInkTest --fork-url https://rpc-gel.inkonchain.com` for the actual Ink registry's transfer checks on a local fork. The test impersonates the zone locally. It does not sign a marketplace order. Run `npm run quote:ink` to estimate a fresh deployment of 35 transactions and one separate opening. The real continuation costs less because it reuses existing data. Gas, operator fees and L1 data fees vary with each block.
 
-The operator console defaults to a read-only review and needs no secret to quote. Keep the private operator package and its journal outside the project. A separate interactive action requires the release fingerprint, the projected cost limit and the local backup password once per run. Funding a wallet does not trigger execution. It never authorizes opening, freezing, minting, transfers or unrelated transactions.
+## Recovery from the original release
 
-The default projected fee limit is 0.006 ETH. If the new projection exceeds that value the console requires a separate explicit choice to authorize up to 0.008 ETH for that run. It stops if the projection exceeds the chosen amount. Data charges can change between estimation and confirmation. The check is a projection guard, not an onchain spending guarantee.
+1. Preserve the immutable release record and the first 27 receipts. They cover the art store, renderer, superseded NFT and 24 media batches. The superseded NFT must remain closed and empty. Never continue its original signing sequence.
+2. Verify both providers, the public issuer, nonce, code, receipts and locked media digests. The next transaction creates the new collection with the existing renderer and the marketplace validator. Eight further transactions complete the 32 media batches. These nine actions send zero ETH to contracts and incur Ink network fees.
+3. Read all 253 entries back and reproduce the five token URI proofs. Check both providers for the selected royalty recipient and amount, the creator interface and the active registry. Verify the new contract address and owner on OpenSea. Check the profile artwork, description, website, required fee and zone. Use the narrow collection-editing permission only and revoke temporary access after the edit.
+4. Action 37 is the distinct owner call to open mint. Require the marketplace checks and owner approval. Keep the API closed through the receipt check. Set production variables `CONTRACT_ADDRESS`, `INK_RENDERER`, `INK_ROYALTY_BPS`, `MINT_MEDIA_MODE=onchain` and `MINT_ENABLED=true` only after the checks pass. Keep preview deployments closed and never expose the owner's key or voucher key.
+5. Before opening, `node scripts/check-closed-site.mjs` checks the closed hosts. After activation, use `node scripts/check-closed-site.mjs --live <collection-address>` to verify the public configuration, anonymous refusal, callbacks and media. A real mint and marketplace display must be checked separately against an issued token.
 
-A per-nonce intent is saved before submission. Only transaction hashes, public fields and receipt totals go in the journal. A restart verifies confirmed receipts against both providers. It can only reproduce the identical transaction for a missing intent response and stops on inconsistent state. Preserve the journal and wallet until verification finishes. Do not reuse the deployer for other transactions during the release. A signing session ends on an error and never restarts itself.
+A per-nonce intent and receipt journal keeps only public hashes and fees. Recovery verifies the same payload and fees on both RPC providers and stops if a receipt or sender has changed. Never send other transactions from this account during the release. The operator package is kept outside the repo. Its reviewed projection limit is 0.006 ETH including prior receipts. The onchain cost may change between a quote and inclusion. Signing sessions end on error.
 
 ## Trait decode
 

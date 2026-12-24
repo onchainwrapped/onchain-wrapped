@@ -12,11 +12,16 @@ import {makeArchive} from '../lib/mint-media.mjs';
 import {readArchive,inspectUpload,folderCID} from './test-archive.mjs';
 const compact=process.argv.includes('--ipfs');
 const ink=process.argv.includes('--ink');
+const royalties=process.argv.includes('--creator');
+assert(!royalties||ink,'Creator release is Ink only');
+const fee=Number(process.env.OW_TEST_BPS||1000);
+const registry='0xA000027A9B2802E1ddf7000061001e5c005A0000';
+const recipient='0xE581661169Cb0D1cb676adC96bd3886CAe245A3E';
 assert(!ink||!compact,'Ink uses the full renderer');
 const localId=ink?57073:31337;
 const hexId=E.toQuantity(localId);
 const chainFlags=ink?['--network','optimism','--chain-id',String(localId),'--gas-limit','30000000']:['--hardfork','osaka','--gas-limit','60000000'];
-const root=ink?'artifacts/ink-ready/full/':compact?'artifacts/token3d-compact/':'artifacts/token3d/';
+const root=royalties?(process.env.OW_TEST_BPS==='500'?'artifacts/ink-royalties/full-500/':'artifacts/ink-royalties/full/'):ink?'artifacts/ink-ready/full/':compact?'artifacts/token3d-compact/':'artifacts/token3d/';
 mkdirSync(root,{recursive:true});
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const json=f=>JSON.parse(read(f,'utf8'));
@@ -44,7 +49,13 @@ try{
  }
  const art=compact?null:await deploy('YappersArtStore',[],[]);
  const renderer=compact?null:await deploy('YappersRenderer',[art.target],['$art']);
- const nft=compact?await deploy('OnchainWrappedCompact',[signer.address],['$signer']):await deploy('DiscordYappers2026',[signer.address,''],['$signer','']);
+ if(royalties){
+   const code=read('artifacts/ink-royalties/registry.hex','utf8').trim();
+   assert.equal(E.keccak256(code),'0xc7dfe8ae4da5613f6406eab346f0808ee2322316f44d186136c830a71491366c');
+   await provider.send('anvil_setCode',[registry,code]);
+   plan.configuration=['constructor: renderer, validator and creator fee'];
+ }
+ const nft=royalties?await deploy('OnchainWrappedInk',[signer.address,renderer.target,fee],['$signer','$renderer',fee]):compact?await deploy('OnchainWrappedCompact',[signer.address],['$signer']):await deploy('DiscordYappers2026',[signer.address,''],['$signer','']);
  assert.equal(await nft.mintOpen(),false);assert.equal(await nft.mintPrice(),0n);
  const images=json('onchain-art/manifest.json').images;
  const player=json('onchain-art/articulated/manifest.json');
@@ -76,6 +87,14 @@ try{
    assert.equal(plan.transactions,1);
    assert.equal(await nft.authorizationVersion(),3n);
    assert.equal(await nft.renderer(),nft.target);
+ }else if(royalties){
+   assert.equal(await nft.renderer(),renderer.target);
+   assert.equal(await nft.getTransferValidator(),registry);
+   assert.equal(await nft.supportsInterface('0xad0d7f6c'),true);
+   assert.deepEqual([...(await nft.royaltyInfo(1,10000))],[recipient,BigInt(fee)]);
+   const profile=JSON.parse(Buffer.from((await nft.contractURI()).split(',')[1],'base64'));
+   assert.equal(profile.name,'Onchain Wrapped');
+   assert.equal(profile.image,'https://onchainwrapped.pages.dev/social/collection.png');
  }else record(await (await nft.setRenderer(renderer.target)).wait());
  assert.equal(await nft.mintOpen(),false);
  if(compact||plan.assets.length)save(root+'unsigned.json',JSON.stringify(plan));
@@ -85,6 +104,7 @@ try{
  const {MINT_DB:db,YAPPERS_KV:kv}=mf.env;
  await db.exec(read('mint-schema.sql','utf8').trim());
  const env={ACCOUNT_KEY:randomBytes(32).toString('hex'),MINT_DB:db,YAPPERS_KV:kv,PUBLIC_URL:'https://example.test',DISCORD_CLIENT_ID:'local',DISCORD_CLIENT_SECRET:'local',SESSION_SECRET:randomBytes(32).toString('hex'),MINT_SIGNER_PRIVATE_KEY:signer.privateKey,CONTRACT_ADDRESS:nft.target,MINT_CHAIN_ID:String(localId),RPC_URL:url};
+ if(royalties)Object.assign(env,{INK_ROYALTY_BPS:String(fee),INK_RENDERER:renderer.target});
  if(compact) Object.assign(env,{MINT_MEDIA_MODE:'ipfs',IPFS_GATEWAY:'https://gateway.test',IPFS_PINATA_JWT:'simulation-only'});
  let pinState='ok',pinCount=0,misses=0;const pinned=new Map();
  const id='900000000000000001';
@@ -166,6 +186,17 @@ try{
  assert.equal((await call('mint',sid.slice(0,-5)+'00000',body)).status,401);
  const active=(await session()).web3;
  assert.equal(active.mintReady,true);
+ if(royalties){
+   for(const [key,bad] of [['INK_ROYALTY_BPS',''],['INK_ROYALTY_BPS',fee===500?'1000':'500'],['INK_RENDERER',''],['INK_RENDERER',wallet]]){
+     const prev=env[key];
+     env[key]=bad;
+     assert.equal((await session()).web3.mintReady,false,key+' mismatch must close mint');
+     assert.equal((await call('mint',sid,body)).status,503,key+' mismatch must not issue a voucher');
+     env[key]=prev;
+   }
+   assert.equal((await session()).web3.mintReady,true);
+   console.log('Ink guard OK. Missing or wrong fee and renderer blocked before issuance.');
+ }
  assert.equal(MINT_END,1798761540);
  assert.equal(await nft.MINT_END(),BigInt(MINT_END));
  assert.equal(active.mintEndsAt,MINT_END);

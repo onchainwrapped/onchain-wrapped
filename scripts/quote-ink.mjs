@@ -3,6 +3,7 @@ import {readFileSync as read,writeFileSync as write} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {ContractFactory,Interface,Transaction,getCreateAddress,formatEther,dataLength,id} from 'ethers';
+import {rehearsalDir} from './ink-fixture.mjs';
 const endpoints=['https://rpc-gel.inkonchain.com','https://rpc-qnd.inkonchain.com'];
 const oracle='0x420000000000000000000000000000000000000F';
 const abi=new Interface(['function getL1Fee(bytes) view returns(uint256)','function getOperatorFee(uint256) view returns(uint256)']);
@@ -42,10 +43,10 @@ const fee=BigInt(Math.max(...heads.map(h=>h.price),Number(tip+base)));
 const address=s=>'0x'+id('Ink estimate only: '+s).slice(-40);
 const from=address('synthetic deployer'),signer=address('synthetic issuer');
 const plans=async()=>{
- const dir='artifacts/ink-ready/full/';
+ const dir=rehearsalDir;
  const p=file(dir+'unsigned.json'),v=file(dir+'verified.json');
- assert(v.closed && p.open===false && p.chain===57073 && p.fork==='op-stack' && p.transactions===36 && p.assets.length===253);
- assert.deepEqual(p.configuration,['setRenderer(renderer)']);
+ assert(v.closed && p.open===false && p.chain===57073 && p.fork==='op-stack' && p.transactions===35 && p.assets.length===253);
+ assert.deepEqual(p.configuration,['constructor: renderer, validator and creator fee']);
  assert.equal(v.manifest,createHash('sha256').update(read(dir+'unsigned.json')).digest('hex'));
  const records=[];
  function add(label,gas,to,data){
@@ -62,11 +63,12 @@ const plans=async()=>{
  }
  const art=await deploy('YappersArtStore',[]);
  const renderer=await deploy('YappersRenderer',[art]);
- const contract='DiscordYappers2026';
- const nft=await deploy(contract,[signer,'']);
+ const contract='OnchainWrappedInk';
+ const rate=p.contracts[contract].args[2];
+ assert([500,1000].includes(rate));
+ const nft=await deploy(contract,[signer,renderer,rate]);
  const coder=new Interface(p.contracts[contract].abi);
  for(const [i,batch] of p.batches.entries())add('art '+(i+1),batch.gas,art,batch.data);
- add('setRenderer',p.gasByAction.setRenderer,nft,coder.encodeFunctionData('setRenderer',[renderer]));
  assert.equal(records.length,v.transactions);
  assert.equal(records.reduce((n,t)=>n+t.gas,0),v.gas);
  add('open separately',v.activationGas,nft,coder.encodeFunctionData('setMintOpen',[true]));
@@ -104,5 +106,5 @@ async function report(){
 const full=await report();
 const result={when:new Date().toISOString(),block:Number(block),blockTime:new Date(Number(b.timestamp)*1000).toISOString(),hash:b.hash,blockGasLimit:Number(b.gasLimit),heads,feeWei:fee,oracle,fxTime:fx.when,usd:fx.usd,brl:fx.brl,full,
  scope:'Local EVM receipts; simulated unsigned envelopes with synthetic addresses and nonces. Ink gas price and L1 + operator oracle reads. No bridge, pinning, retries, user mints or optional freeze.'};
-write('artifacts/ink-ready/full/quote.json',JSON.stringify(result,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
+write(rehearsalDir+'quote.json',JSON.stringify(result,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
 console.log(JSON.stringify({block:result.block,blockTime:result.blockTime,price:Number(fee),full:full.deploy,activation:full.activation.total}));

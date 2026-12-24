@@ -6,12 +6,12 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
 
 ## Collection
 
-- **Fully onchain on Ink.** The planned ERC-721 returns nine traits, a self-contained SVG and, for S+, an embedded interactive player. No pinning account is needed. See [the release plan](contracts/ONCHAIN.md).
+- **Fully onchain on Ink.** The Ink ERC-721 returns nine traits, a self-contained SVG and, for S+, an embedded interactive player. No pinning account is needed. See [the release plan](contracts/ONCHAIN.md).
 - **Artwork.** Art stays the existing layered PNG character art. Onchain rendering composites those same layers.
-- **Free mint.** Mint price is **0.00 ETH**. Network gas still applies when minting opens.
-- **Mint status.** Mint is **closed** until the contract is deployed later.
+- **Free mint.** Mint price is **0.00 ETH**. The minter pays Ink network fees.
+- **Mint status.** Check [the live status](https://onchainwrapped.pages.dev/api/health) under `web3.mintReady`. Issuance stops on December 31, 2026 at 23:59 UTC.
 - **Profile data.** Connect Discord first, then a wallet. No checkpoint uploads. Only wearable unlocks and a combined point value are persisted under an opaque lookup key.
-- **Preview.** [`/onchain-preview.html`](https://onchainwrapped.pages.dev/onchain-preview.html) shows site art, the onchain image, and the 3D model for the same packed traits.
+- **Creator earnings.** Compatible sales use the Ink transfer registry and OpenSea SignedZone. The receiver and ERC-2981 rate are separate from contract ownership.
 
 ## Architecture
 
@@ -20,8 +20,8 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
   - Discord OAuth2 verification + first-verification snapshot lock.
   - Multi-chain on-chain & follower aggregation powering weighted rarity tiers (`Poor` -> `Degen` -> `Holder` -> `Whale` -> `S+ Onchain God`).
   - Checkpoint uploads are disabled. The sharing action exports a square image of the art only.
-  - Cloudflare D1 (`MINT_DB`) & KV (`YAPPERS_KV`) persistence + fail-closed Web3 mint gate until `CONTRACT_ADDRESS`, `MINT_SIGNER_PRIVATE_KEY`, and `MINT_DB` are configured.
-- **Smart Contract (`contracts/DiscordYappers2026.sol`, `test/DiscordYappers2026.t.sol`)**: ERC-721 with compact uint64 packed trait encoding and EIP-191 mint voucher verification. The compact alternative in `contracts/OnchainWrappedCompact.sol` also signs a media root. Both start closed.
+  - Cloudflare D1 (`MINT_DB`) & KV (`YAPPERS_KV`) persistence + fail-closed Web3 mint gate until `CONTRACT_ADDRESS`, `MINT_SIGNER_PRIVATE_KEY`, `INK_ROYALTY_BPS`, `INK_RENDERER` and `MINT_DB` are configured.
+- **Contract.** [OnchainWrappedInk](contracts/OnchainWrappedInk.sol) adds transfer validation to the signed free mint and its nine packed traits. The owner activates the mint in a separate transaction.
 - **Hosting**: Cloudflare Pages.
 
 ## Security & Open-Source Model
@@ -62,7 +62,7 @@ node server.mjs
    npx wrangler pages deploy public --project-name onchainwrapped
    ```
 
-Before launch, `node scripts/check-closed-site.mjs` checks the closed state, both Discord callbacks and published file hashes on the two hosts. Run this only before the collection is deployed.
+Before launch, `node scripts/check-closed-site.mjs` checks the closed state, both Discord callbacks and published file hashes on the two hosts. Once live, add `--live <collection-address>` to check the active release.
 
 ### Privacy and local validation
 
@@ -70,7 +70,7 @@ See [identity boundaries](contracts/ONCHAIN.md#identity-boundaries). The first e
 
 ### Smart Contract Tests (Foundry)
 
-Run `npm run test:ink` on Node 24 with Foundry and Chrome installed. Then use `npm run quote:ink` to calculate the estimated ETH fees for the 36 deployment transactions, with a separate estimate for a possible future opening. Both commands leave the public network unchanged. See [launch prerequisites](contracts/ONCHAIN.md).
+Run `npm run test:ink` on Node 24 with Foundry and Chrome installed. Then use `npm run quote:ink` to calculate the estimated ETH fees for a fresh 35-transaction deployment with a separate opening estimate. The recovery plan reuses 27 confirmed actions from the original release. Both commands leave the public network unchanged. See [launch prerequisites](contracts/ONCHAIN.md).
 
 
 ```bash

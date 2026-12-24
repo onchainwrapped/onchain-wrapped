@@ -45,9 +45,17 @@ export function publicReads(){
  return {clients:urls.map(client),issuer:issuerFromSites};
 }
 export async function head(net){
+ for(let attempt=0;;attempt++){
+  try{return await agreedHead(net)}
+  catch(e){if(attempt>=2||e.message!=='block mismatch')throw e;await sleep(1000)}
+ }
+}
+async function agreedHead(net){
  const pair=await Promise.all(net.clients.map(c=>c.batch([['eth_chainId'],['eth_blockNumber'],['eth_gasPrice'],['eth_maxPriorityFeePerGas']])));
  check(pair.length===2&&pair.every(v=>Number(v[0])===NETWORK),'wrong chain');
- const number=Math.min(...pair.map(v=>Number(v[1])));
+ const latest=Math.min(...pair.map(v=>Number(v[1])));
+ // Compare a common recent block instead of racing the two RPC heads.
+ const number=net.confirmations===0?latest:Math.max(0,latest-2);
  check(Number.isSafeInteger(number)&&number>=0&&Math.abs(Number(pair[0][1])-Number(pair[1][1]))<=16,'nodes out of sync');
  const tag=toQuantity(number),blocks=await Promise.all(net.clients.map(c=>c.one('eth_getBlockByNumber',[tag,false])));
  const block=blocks[0];
@@ -55,8 +63,12 @@ export async function head(net){
  check(Math.abs(Number(block.timestamp)*1000-Date.now())<120000&&Number(block.timestamp)<END&&Date.now()<END*1000,'stale chain or deadline reached');
  check(Number(block.gasLimit)>=16777216,'block size changed');
  const high=(a,b)=>a>b?a:b;
- const tip=high(...pair.map(v=>BigInt(v[3]))),base=BigInt(block.baseFeePerGas);
- const price=high(high(...pair.map(v=>BigInt(v[2]))),base+tip);
+ const suggested=high(...pair.map(v=>BigInt(v[3]))),base=BigInt(block.baseFeePerGas);
+ // Only the reviewed Ink continuation elects a lower priority fee. Keep the
+ // base fee headroom and receipt bounds even when the tip is capped.
+ const economy=net.priorityCap===100000n;
+ const tip=economy&&suggested>net.priorityCap?net.priorityCap:suggested;
+ const price=economy?base+tip:high(high(...pair.map(v=>BigInt(v[2]))),base+tip);
  const max=high(price,base*11n/10n+tip);
  check(price>0n&&price>=tip&&tip>=0n,'invalid network fee');
  return {tag,number,time:Number(block.timestamp),hash:block.hash,price,max,tip,base};

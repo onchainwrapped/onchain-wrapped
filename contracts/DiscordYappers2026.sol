@@ -178,7 +178,7 @@ contract DiscordYappers2026 {
     }
 
     // Minimal ERC-721 + ERC-165 + ERC-2981 (5% community reporting)
-    function supportsInterface(bytes4 interfaceId) external pure returns (bool) {
+    function supportsInterface(bytes4 interfaceId) public pure virtual returns (bool) {
         return
             interfaceId == 0x01ffc9a7 || // ERC165
             interfaceId == 0x80ac58cd || // ERC721
@@ -186,7 +186,7 @@ contract DiscordYappers2026 {
             interfaceId == 0x2a55205a;   // ERC2981
     }
 
-    function royaltyInfo(uint256, uint256 salePrice) external view returns (address, uint256) {
+    function royaltyInfo(uint256, uint256 salePrice) external view virtual returns (address, uint256) {
         return (owner, (salePrice * 500) / 10000);
     }
 
@@ -238,6 +238,8 @@ contract DiscordYappers2026 {
         emit ApprovalForAll(msg.sender, operator, approved);
     }
 
+    function _validateTransfer(address, address, address, uint256) internal view virtual {}
+
     function transferFrom(address from, address to, uint256 tokenId) public {
         address tokenOwner = ownerOf(tokenId);
         if (tokenOwner != from) revert NotAuthorized();
@@ -248,6 +250,7 @@ contract DiscordYappers2026 {
             !_operatorApprovals[from][msg.sender]
         ) revert NotAuthorized();
 
+        _validateTransfer(msg.sender, from, to, tokenId);
         delete _tokenApprovals[tokenId];
         _balances[from] -= 1;
         _balances[to] += 1;

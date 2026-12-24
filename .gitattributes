@@ -1,0 +1,3 @@
+# Preserve the exact compiler metadata of the reviewed sources on Windows.
+*.sol text eol=lf
+foundry.toml text eol=lf

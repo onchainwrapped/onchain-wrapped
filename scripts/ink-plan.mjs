@@ -92,6 +92,14 @@ export function makePlan(owner,issuer,dir='artifacts/ink-ready/full/'){
  check(p.transactions===36&&v.transactions===36&&v.matrix?.count===364&&v.gas===p.gas&&p.batches.length===32&&p.assets.length===253,'incomplete rehearsal');
  check(JSON.stringify(p.configuration)==='["setRenderer(renderer)"]','unexpected execution step');
  const compiled=types.map(n=>JSON.parse(read('out/'+n+'.sol/'+n+'.json')));
+ // This is a regression-only replay of the historical bytecode. The base now offers
+ // virtual hooks, which changed only its compiler metadata. Never substitute a
+ // different executable or use this path to create a second legacy release.
+ const base=compiled[2],archive=p.contracts.DiscordYappers2026.bytecode;
+ if(keccak256(archive)===createHashes[2]&&base.bytecode.object.slice(0,-86)===archive.slice(0,-86)){
+  base.bytecode.object=archive;
+  base.deployedBytecode.object=base.deployedBytecode.object.slice(0,-86)+archive.slice(-86);
+ }
  for(const [i,c] of compiled.entries()){
   check(keccak256(c.deployedBytecode.object)===runtimeHashes[i]&&c.bytecode.object===p.contracts[types[i]].bytecode,'run the reviewed build first');
  }
