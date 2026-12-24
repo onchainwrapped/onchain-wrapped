@@ -147,18 +147,22 @@
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
 </style><link rel="stylesheet" href="/wrapped.css?v=sculpt1">
   <style>
-    .x-profile,.x-share{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;min-width:42px;border:1px solid #ffffff4d;background:#140d29cc;color:#f9f6ff;border-radius:24px;padding:0 14px;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
-    #appRoot .x-profile:hover,.x-share:hover{background:#281544;color:#d5ff70;border-color:#d5ff70}
-    .x-profile:focus-visible,.x-share:focus-visible{outline:3px solid #ccff47;outline-offset:3px}
+    :is(.x-profile,.github-profile),.x-share{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;min-width:42px;border:1px solid #ffffff4d;background:#140d29cc;color:#f9f6ff;border-radius:24px;padding:0 14px;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+    #appRoot :is(.x-profile,.github-profile):hover,.x-share:hover{background:#281544;color:#d5ff70;border-color:#d5ff70}
+    :is(.x-profile,.github-profile):focus-visible,.x-share:focus-visible{outline:3px solid #ccff47;outline-offset:3px}
     #appRoot[data-entry=true] header{display:flex;position:absolute;top:0;left:0;padding:16px 18px}
     #appRoot[data-entry=true] header>div{display:none}
     .x-share{border-radius:4px;text-transform:uppercase}
-    @media(max-width:540px){.x-share{padding:0 9px;gap:6px;font-size:11px}.x-actions{gap:8px}.x-actions>button{font-size:11px}.x-profile span{letter-spacing:0}#appRoot[data-entry=true] header{padding:16px 12px}}
-    @media(max-width:367px){.x-profile span{display:none}.x-actions{gap:5px}.x-actions>button,.x-actions .x-share{font-size:10px}.wrapSummary .x-actions #btnSummarySharePng,.wrapSummary .x-actions #btnSummaryMint{padding:12px 7px}.x-share{padding:0 6px}}
+    @media(max-width:540px){.x-share{padding:0 9px;gap:6px;font-size:11px}.x-actions{gap:8px}.x-actions>button{font-size:11px}:is(.x-profile,.github-profile) span{letter-spacing:0}#appRoot[data-entry=true] header{padding:16px 12px}}
+    @media(max-width:367px){:is(.x-profile,.github-profile) span{display:none}.x-actions{gap:5px}.x-actions>button,.x-actions .x-share{font-size:10px}.wrapSummary .x-actions #btnSummarySharePng,.wrapSummary .x-actions #btnSummaryMint{padding:12px 7px}.x-share{padding:0 6px}}
     @media(max-width:740px){#appRoot[data-entry=true] .arrival{padding-top:78px}}
     /* This clock stays outside the character and the downloadable card. */
     #appRoot[data-entry=true] header{width:100%;pointer-events:none}
-    #appRoot[data-entry=true] header .x-profile{pointer-events:auto}
+    .project-links{display:flex;gap:8px;align-items:center;pointer-events:auto}
+    @media(max-width:950px){
+      #appRoot header .project-links span{display:none}
+      #appRoot header .project-links a{width:42px;padding:0}
+    }
     .mint-clock{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:16px;white-space:nowrap;pointer-events:none;line-height:1;color:#faf5ff}
     .mint-clock .cutoff{display:flex;flex-direction:column;gap:4px;text-align:right;font:600 11px/1.1 Arial,sans-serif;color:#d7caee}
     .mint-clock .cutoff b{font-weight:900;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#ceff49}
@@ -173,22 +177,25 @@
       .mint-clock .cutoff b{font-size:9px;letter-spacing:.04em}
       .mint-clock .digits{font-size:18px;gap:6px;border:0;padding:0}
       .mint-clock .digits small{font-size:10px}
-      #appRoot .x-profile span{display:none}
+      #appRoot :is(.x-profile,.github-profile) span{display:none}
       #appRoot[data-entry=true] #btnToggleMusic{font-size:10px;padding:0 10px}
       #appRoot[data-entry=true] footer{padding:17px 12px}
       #appRoot:not([data-entry]) header{padding:14px 12px 6px;min-height:60px}
       #appRoot:not([data-entry]) .mint-clock{top:14px}
     }
     @media(max-width:450px){
-      #appRoot:not([data-entry]) .mint-clock{left:calc(50% + 28px)}
+      #appRoot:not([data-entry]) .mint-clock{left:calc(50% + 5px)}
     }
     @media(max-width:380px){
       .mint-clock .cutoff{font-size:9px}
       .mint-clock .cutoff b{font-size:8px}
       .mint-clock .digits{font-size:16px;gap:5px}
-      #appRoot[data-entry=true] .mint-clock{left:calc(50% - 16px)}
+      #appRoot[data-entry=true] header{padding-inline:6px}
+      #appRoot header .project-links{gap:3px}
+      #appRoot header .project-links a{min-width:36px;width:36px}
+      #appRoot[data-entry=true] #btnToggleMusic{padding-inline:7px;right:6px}
       #appRoot:not([data-entry]) header{padding-inline:6px}
-      #appRoot:not([data-entry]) .mint-clock{left:calc(50% + 23px)}
+      #appRoot:not([data-entry]) .mint-clock{left:calc(50% + 4px)}
       #appRoot:not([data-entry]) #btnOpenConnectModal{font-size:9px;padding-inline:6px}
     }
   </style>
@@ -216,7 +223,33 @@
           <span><b>00</b><small>d</small></span><span><b>00</b><small>h</small></span><span><b>00</b><small>m</small></span><span><b>00</b><small>s</small></span>
         </div>
       </section>
-      <a class="x-profile" href="https://x.com/Wrapped_2026" rel="noopener noreferrer" target="_blank" aria-label="Onchain Wrapped on X, @Wrapped_2026"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.7 2H22l-7.3 8.35L23.3 22h-6.72l-5.27-6.89L5.28 22H1.96l7.8-8.92L1.5 2h6.89l4.77 6.3L18.7 2Zm-1.16 17.95h1.84L7.4 3.94H5.43l12.11 16.01Z"/></svg><span>@Wrapped_2026</span></a>
+      <nav class="project-links" aria-label="Project links">
+        <a class="x-profile" href="https://x.com/Wrapped_2026" rel="noopener noreferrer" target="_blank" aria-label="Onchain Wrapped on X, @Wrapped_2026"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M18.7 2H22l-7.3 8.35L23.3 22h-6.72l-5.27-6.89L5.28 22H1.96l7.8-8.92L1.5 2h6.89l4.77 6.3L18.7 2Zm-1.16 17.95h1.84L7.4 3.94H5.43l12.11 16.01Z"/></svg><span>@Wrapped_2026</span></a>
+        <!-- GitHub mark from Primer Octicons.
+MIT License
+
+Copyright (c) 2026 GitHub Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+        -->
+        <a class="github-profile" href="https://github.com/onchainwrapped/onchain-wrapped" target="_blank" rel="noopener noreferrer" aria-label="Onchain Wrapped on GitHub" title="GitHub"><svg fill="currentColor" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg><span>GitHub</span></a>
+      </nav>
     </header>
 
     <main id="mainStage" class="relative z-10 flex-1 flex items-center justify-center px-4 sm:px-10 py-2"></main>

@@ -11,6 +11,7 @@ const published=process.argv.includes('--live');
 const generate=process.argv.includes('--build');
 assert(!published||!generate);
 const web=resolve('public'),art='artifacts/social/',site='https://onchainwrapped.pages.dev/',handle='@Wrapped_2026';
+const repo='https://github.com/onchainwrapped/onchain-wrapped';
 const card='social/wrapped-2026.png',profile='https://x.com/Wrapped_2026';
 mkdirSync(art,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'application/javascript','.json':'application/json','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4'};
@@ -71,7 +72,7 @@ async function test(width,height){
    assert.equal(child.url(),target);await child.close();
  };
  await go();
- const entry=p.locator('#entryAction'),link=p.locator('.x-profile');
+ const entry=p.locator('#entryAction'),link=p.locator('.x-profile'),github=p.locator('.github-profile');
  assert.match(await entry.innerText(),/Connect Discord/);
  await usable(entry);
  const pageMeta=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('meta')].map(x=>[x.name||x.getAttribute('property'),x.content])));
@@ -83,6 +84,7 @@ async function test(width,height){
  assert.deepEqual(network,[]);
  await p.screenshot({path:art+tag+'-'+width+'.png',fullPage:true});
  await testLink(link,profile);
+ await testLink(github,repo);
  if(generate&&width===1200){
    // Capture the site's own layered character in a dedicated 1200 x 630 share layout.
    const preview=await c.newPage();
@@ -104,7 +106,7 @@ async function test(width,height){
  signed=true;await go();
  assert.match(await entry.innerText(),/Connect Wallet/);await usable(entry);
  await action(entry);await action(p.locator('.w-pick-btn').first());await p.waitForSelector('#randomTrait');
- await usable(link);
+ await usable(link);await usable(github);
  await action(p.locator('[aria-label="Finalize"]'));
  await action(p.locator('#btnNextScreen'));
  await p.waitForSelector('#btnSummaryMint');assert(await p.isDisabled('#btnSummaryMint'));
@@ -117,8 +119,8 @@ async function test(width,height){
  await usable(p.locator('#btnSummarySharePng'));
  await p.screenshot({path:art+tag+'-summary-'+width+'.png',fullPage:true});
  await testLink(share,href);
- assert.deepEqual(network,['https://x.com','https://x.com']);assert.deepEqual(failures,[]);
- const result={width,height,profile,share:href,loginOrder:'Discord then wallet',mint:'closed',intercepted:true};
+ assert.deepEqual(network,['https://x.com','https://github.com','https://x.com']);assert.deepEqual(failures,[]);
+ const result={width,height,profile,repository:repo,share:href,loginOrder:'Discord then wallet',mint:'closed',intercepted:true};
  results.views.push(result);console.log(width, 'OK');await c.close();
 }
 try{
