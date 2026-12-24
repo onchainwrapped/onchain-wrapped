@@ -169,3 +169,14 @@ video#premiere{display:block;width:100%;height:100%;object-fit:contain;backgroun
 .mint-receipt :is(button,a){display:grid;place-items:center;min-height:40px;border-radius:12px;background:#192330;color:#e2eaf9;font-weight:700;flex:1;padding:0 7px;white-space:nowrap;font-size:11px}
 #receiptSea{background:#2876f5;color:white;min-height:48px;font-size:15px}
 .mint-receipt :is(button,a):hover{filter:brightness(1.18)}
+
+#appRoot[data-collected] :is(#btnPrevScreen,#btnReplay,#bottomProgressDots,#btnNextScreen,.mint-clock){display:none!important}
+.owned-info{display:grid;gap:14px;width:min(100%,410px);margin:auto}
+.owned-info p{color:#8df2bd;font-size:13px;font-weight:750}
+.owned-info h2{font-size:clamp(28px,4vw,48px);line-height:1.04;font-weight:950}
+.owned-info div{display:flex;gap:8px}
+.owned-info button,.owned-info>a{display:grid;place-items:center;min-height:44px;font-size:13px;font-weight:750;border-radius:12px}
+.owned-info button{background:#ffffff17;flex:1}
+.owned-info>a:first-of-type{background:#2876f5;color:white;font-size:16px}
+.owned-info>a:last-child{background:none;color:#d6c9fe;font-size:13px}
+@media(max-width:767px){.owned-info{text-align:center;gap:9px}}

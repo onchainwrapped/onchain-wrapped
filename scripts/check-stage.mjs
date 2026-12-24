@@ -58,6 +58,7 @@ async function setup(width,kind='all'){
  await p.route('**/api/**',async r=>{
   const route=new URL(r.request().url()).pathname.slice(5);
   if(route==='session')return r.fulfill({json:session});
+  if(route==='onchain-profile'&&receipt)failures.push('Replayed builder after mint');
   if(route==='onchain-profile')return r.fulfill({json:{ok:true,onchain:oc}});
   if(route==='metadata/1'&&kind==='savedCard')return live?r.continue():r.fulfill({json:await (await fetch('https://onchainwrapped.pages.dev/api/metadata/1')).json()});
   if(route==='receipt'&&receipt)return r.fulfill({json:{mint:{tokenId:kind==='savedCard'?1:8,txHash:'0x'+'a'.repeat(64),chainId:57073,packedTraits:kind==='savedCard'?'363675612944793630':String(packTraitsUint64(defaults,kind==='savedPlus')),equipped:defaults}}});
@@ -72,7 +73,7 @@ async function setup(width,kind='all'){
    if(!box || box.y+box.height>844||box.y<0)throw Error('Mobile control unreachable: '+q);
    await el.tap()
  };
- await hit('#entryAction');await hit('.w-pick-btn');await p.waitForSelector('#randomTrait');
+ await hit('#entryAction');await hit('.w-pick-btn');await p.waitForSelector(receipt?'#btnSummaryMint':'#randomTrait');
  const check=async()=>{
    assert.deepEqual(failures,[]);await context.close();
  };
@@ -162,7 +163,7 @@ async function validate(width){
    if(kind==='edge620'){
      await z.hit('[data-trait="chill"]');await z.p.waitForSelector(screen,{state:'detached'});assert.equal(await z.p.locator(mode).count(),0)
    }
-   if(kind.startsWith('saved'))assert(await z.p.locator('[data-trait]').first().isDisabled());
+   if(kind.startsWith('saved'))assert.equal(await z.p.locator('[data-trait]').count(),0);
    stat.gate[kind]=enabled;await z.check();console.log(width,kind,enabled);results();
  }
 }
@@ -192,6 +193,9 @@ async function recap(width){
  await hit('.recap-score');assert.equal(await scene(),initial);
  await hit('#btnNextScreen');assert.equal(await scene(),'messages-intro');
  await hit('.recap-title');assert.equal(await scene(),'outfits-lab');
+ await hit('#btnNextScreen');assert.equal(await scene(),'servers-intro');
+ await hit('.recap-title');assert.equal(await scene(),'headwear-lab');
+ await hit('#btnPrevScreen');assert.equal(await scene(),'servers-intro');
  await hit('#btnOpenConnectModal');await hit('#accountDisconnect');
  assert.match(await p.innerText('#accountContent'),/Not connected/);
  await hit('.account-close');await hit('#switchAccount');await hit('#accountWallet');
@@ -212,8 +216,12 @@ async function recap(width){
 }
 async function receiptCard(width){
  const {p,hit,check}=await setup(width,'savedCard');
- await hit('[aria-label="Summary"]');await hit('#btnSummaryMint');
+ assert.equal(await p.locator('[data-trait]').count(),0);
+ assert.equal(await p.locator('#btnPrevScreen').isVisible(),false);
+ await p.screenshot({path:dir+'/'+width+'-owned.png'});
+ await hit('#btnSummaryMint');
  await p.waitForSelector('#receiptArt[data-source="metadata"]');
+ assert.equal(await p.locator('#receiptCollection').getAttribute('href'),'https://opensea.io/collection/onchain-wrapped-2026-ink');
  assert.equal(await p.locator('#receiptSea').getAttribute('href'),'https://opensea.io/item/ink/0xcf13000ef83de214deb4bc8d0ae5f50a7979f1ab/1');
  assert.ok(await p.locator('#receiptArt').evaluate(el=>el.complete&&el.naturalWidth===800));
  await p.screenshot({path:dir+'/'+width+'-receipt.png'});

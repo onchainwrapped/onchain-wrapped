@@ -173,7 +173,7 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style><link rel="stylesheet" href="/wrapped.css?v=receipt1">
+</style><link rel="stylesheet" href="/wrapped.css?v=owned2">
   <style>
     :is(.x-profile,.github-profile),.x-share{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;min-width:42px;border:1px solid #ffffff4d;background:#140d29cc;color:#f9f6ff;border-radius:24px;padding:0 14px;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
     #appRoot :is(.x-profile,.github-profile):hover,.x-share:hover{background:#281544;color:#d5ff70;border-color:#d5ff70}
@@ -508,7 +508,6 @@ SOFTWARE.
       { id: 'messages-intro', kind: 'intro', group: 1, icon: 'chat' },
       { id: 'outfits-lab', kind: 'lab', group: 1, layerKey: 'outfits', slotTitle: 'Outfits Earned:', items: OUTFITS },
       { id: 'servers-intro', kind: 'intro', group: 2, icon: 'server' },
-      { id: 'servers-days', kind: 'intro', group: 2, icon: 'server' },
       { id: 'headwear-lab', kind: 'lab', group: 2, layerKey: 'headwear', slotTitle: 'Headwear Earned:', items: HEADWEARS },
       { id: 'emoji-intro', kind: 'intro', group: 3, icon: 'emoji' },
       { id: 'shoes-lab', kind: 'lab', group: 3, layerKey: 'shoes', slotTitle: 'Shoes Earned:', items: SHOES },
@@ -790,7 +789,6 @@ SOFTWARE.
         'voice-intro':['expressions', 'Expressions', 'Pick the face for your year.'],
         'messages-intro':['outfits', 'Outfits', 'Choose a fit. Change the colors later.'],
         'servers-intro':['headwear', 'Headwear', 'Find your signature piece.'],
-        'servers-days':['headwear','Highest tier','Your rarest headwear is ready to try on.'],
         'emoji-intro':['shoes', 'Shoes', 'From slippers to wings.'],
         'games-intro':['wearable','Wearables','Choose what travels with you.'],
         'gamedays-intro':['aura','Auras','Give your character a little atmosphere.']
@@ -800,16 +798,15 @@ SOFTWARE.
         const group=unlockGroups[key];
         const pieces=available(group,p);
         const top=rarePool(key,group,p);
-        const focus=screen.id==='servers-days';
-        const display=(focus?top:pieces).slice().reverse().slice(0,3);
+        const display=pieces.slice().reverse().slice(0,3);
         const tier=top.length?RARITY_META[getTraitRarity(key,top[0].id)].label:'Starter';
         return `<section class="recap">
           <div class="recap-title">${title}</div>
-          <div class="recap-score">${focus?tier:'<b>'+pieces.length+'</b> unlocked'}</div>
+          <div class="recap-score">${'<b>'+pieces.length+'</b> unlocked'}</div>
           <div class="recap-deck">
             ${display.map(i=>`<div class="rounded-2xl overflow-hidden border border-white/20 bg-slate-950/50 w-20 h-20 flex justify-center items-center">${renderThumbHTML(key,i)}</div>`).join('')}
           </div>
-          <p class="text-sm text-cyan-100/90">${sub}</p>
+          <p class="text-sm text-cyan-100/90">${key==='headwear'?'Highest tier · '+tier:sub}</p>
           <span class="recap-tip">Tap to continue →</span>
         </section>`;
       }
@@ -1086,6 +1083,14 @@ SOFTWARE.
             </div>
           </div>
 
+          ${state.minted ? `
+          <section class="owned-info md:col-span-7">
+            <p>Minted on Ink</p>
+            <h2>Onchain Wrapped #${escapeText(state.lastMintRecord.tokenId)}</h2>
+            ${itemLink(state.lastMintRecord.tokenId)?`<a href="${itemLink(state.lastMintRecord.tokenId)}" target="_blank" rel="noopener noreferrer">View on OpenSea ↗</a>`:''}
+            <div><button id="btnSummarySharePng">Download PNG</button><button id="btnSummaryMint">View receipt</button></div>
+            <a href="https://opensea.io/collection/onchain-wrapped-2026-ink" target="_blank" rel="noopener noreferrer">View collection ↗</a>
+          </section>` : `
           <!-- SUMMARY STATS + FREE MINT WIZARD CTA -->
           <div class="md:col-span-7 space-y-5">
             <div class="flex items-start justify-between gap-3 flex-wrap">
@@ -1149,22 +1154,26 @@ SOFTWARE.
               ${state.mintStatusMsg ? escapeText(state.mintStatusMsg) : (state.lastMintRecord ? `Minted #${state.lastMintRecord.tokenId} ${state.lastMintRecord.txHash && state.web3?.explorerUrl ? `· <a href="${state.web3.explorerUrl}/tx/${state.lastMintRecord.txHash}" target="_blank" class="underline text-emerald-200">Tx</a>` : ''} · <a href="/api/metadata/${state.lastMintRecord.tokenId}" target="_blank" class="underline text-cyan-300">Metadata JSON</a>` : '')}
             </div>
           </div>
+          `}
         </div>
       `;
     }
 
+    function itemLink(id){
+      const contract=normalizeAccount(state.web3?.contractAddress);
+      return contract && Number(state.web3.chainId)===57073 && /^[1-9]\d*$/.test(String(id))
+        ? 'https://opensea.io/item/ink/'+contract.toLowerCase()+'/'+id : '';
+    }
     function openMintReceiptModal() {
       const m = state.lastMintRecord;
       if (!m || !/^[1-9]\d*$/.test(String(m.tokenId))) return;
       const id=String(m.tokenId);
-      const address=normalizeAccount(state.web3?.contractAddress);
-      const sea=address && Number(state.web3.chainId)===57073
-        ? 'https://opensea.io/item/ink/'+address.toLowerCase()+'/'+id : '';
+      const sea=itemLink(id);
       const metadata='/api/metadata/'+id;
       const equipped=m.packedTraits ? unpackTraitsUint64(m.packedTraits) : {...(m.equipped||state.equipped)};
       document.getElementById('modalTitle').textContent='Onchain Wrapped #'+id;
       const sub=document.getElementById('modalSubtitle');
-      sub.textContent='Minted on Ink';
+      sub.innerHTML='Minted on Ink · <a class="text-cyan-300 hover:underline" id="receiptCollection" href="https://opensea.io/collection/onchain-wrapped-2026-ink" target="_blank" rel="noopener noreferrer">View collection ↗</a>';
       sub.classList.remove('hidden');
       const body=document.getElementById('modalBody');
       body.innerHTML=`
@@ -1453,6 +1462,8 @@ SOFTWARE.
       const request=state.syncSeq=(state.syncSeq||0)+1;state.syncError=false;state.onchainLoading=true;
       render();
       try {
+        if(state.web3?.contractAddress && !state.minted && await recoverMint(address))return state.onchain;
+        if(request!==state.syncSeq || state.walletAddress!==address || state.minted)return state.onchain;
         const profileRequest=(refresh=false)=>fetch('/api/onchain-profile',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({address,refresh})});
         const res = await profileRequest(refresh);
         const data = await res.json();
@@ -1469,7 +1480,7 @@ SOFTWARE.
           }
           if(request!==state.syncSeq||state.walletAddress?.toLowerCase()!==address.toLowerCase())return;
           state.onchain = oc;
-          if(state.web3?.contractAddress && !state.minted && await recoverMint(address))return oc;
+
           if (!state.manualBgPicked && oc.tradeStatus) {
             state.equipped.bg = BACKGROUNDS.some(b=>b.id===oc.topChain)?oc.topChain:'lab-chamber';
           }
@@ -1691,7 +1702,10 @@ SOFTWARE.
     // Recovery is scoped to a wallet and a chain in this tab, never a Discord ID.
     function resetReceipt() {
       releaseStage();state.viewMode='2d';state.animMode='idle';state.fitting=false;
+      state.screenIdx=1;
+      document.getElementById('appRoot').removeAttribute('data-collected');
       state.lastMintRecord=null;
+      if(document.getElementById('receiptArt'))document.getElementById('modalOverlay').classList.add('hidden');
       state.minted=false;
       state.mintStatusMsg='';
       state.disclaimerAccepted=false;
@@ -1984,6 +1998,8 @@ SOFTWARE.
       }
       delete document.getElementById('appRoot').dataset.entry;
       if(state.minted&&state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
+      if(state.minted)state.screenIdx=SCREENS.length-1;
+      document.getElementById('appRoot').toggleAttribute('data-collected',!!state.minted);
       const fitting=shoeFitting();
       if(fitting && !state.fitting) {
         state.beforeFitting=state.viewMode;
@@ -2133,8 +2149,8 @@ SOFTWARE.
 
       // Rodapé: 10 grupos (Discord Checkpoint + OpenSea 2026 Wrapped + Status + Finalize + Summary)
       const dots = document.getElementById('bottomProgressDots');
-      const groupTargets = [1, 3, 6, 8, 10, 12, 14, 15, 16, 17];
       const labels = ['Expressions', 'Outfits', 'Headwear', 'Shoes', 'Wearables', 'Auras', 'Backgrounds', 'Status', 'Finalize', 'Summary'];
+      const groupTargets = labels.map((_,g)=>SCREENS.findLastIndex(page=>page.group===g));
       dots.innerHTML = groupTargets.map((targetIdx, gIdx) => {
         const active = screen.group === gIdx;
         return `<button data-target="${targetIdx}" aria-label="${labels[gIdx]}" title="${labels[gIdx]}" class="prog-dot transition ${
