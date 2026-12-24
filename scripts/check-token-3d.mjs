@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import sharp from 'sharp';
 import assert from 'node:assert/strict';
 
-const dir='artifacts/token3d/';
+const dir=process.argv.includes('--ink')?'artifacts/ink-ready/full/':'artifacts/token3d/';
 const json=p=>JSON.parse(read(dir+p,'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const sample=json('sample.json');

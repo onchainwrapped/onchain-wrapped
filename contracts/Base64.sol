@@ -3,6 +3,21 @@ pragma solidity ^0.8.24;
 
 /// @notice RFC 4648 Base64 for large onchain media. Process one output word per loop.
 library Base64 {
+    // For top-level calls returning exactly one ABI string. Reserve its offset
+    // word before allocating the encoded bytes. No second full-size copy.
+    function returnEncoded(bytes memory data) internal pure {
+        if (data.length == 0) {
+            assembly ("memory-safe") { mstore(0,32) mstore(32,0) return(0,64) }
+        }
+        assembly ("memory-safe") { mstore(64,add(mload(64),32)) }
+        string memory output = encode(data);
+        assembly ("memory-safe") {
+            let start := sub(output,32)
+            mstore(start,32)
+            return(start,add(64,and(add(mload(output),31),not(31))))
+        }
+    }
+
     function encode(bytes memory data) internal pure returns (string memory) {
         if (data.length == 0) return "";
         uint256 encodedLen = 4 * ((data.length + 2) / 3);

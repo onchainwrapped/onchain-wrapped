@@ -6,7 +6,7 @@ Live app: [onchainwrapped.pages.dev](https://onchainwrapped.pages.dev) · X: [@W
 
 ## Collection
 
-- **Metadata on Ethereum.** Both versions return a Base64 JSON tokenURI with nine decoded traits. The full version embeds the media. The compact version commits to each immutable IPFS directory and depends on continued pinning. See [deployment choices](contracts/ONCHAIN.md).
+- **Fully onchain on Ink.** The planned ERC-721 returns nine traits, a self-contained SVG and, for S+, an embedded interactive player. No pinning account is needed. See [the release plan](contracts/ONCHAIN.md).
 - **Artwork.** Art stays the existing layered PNG character art. Onchain rendering composites those same layers.
 - **Free mint.** Mint price is **0.00 ETH**. Network gas still applies when minting opens.
 - **Mint status.** Mint is **closed** until the contract is deployed later.
@@ -70,7 +70,7 @@ See [identity boundaries](contracts/ONCHAIN.md#identity-boundaries). The first e
 
 ### Smart Contract Tests (Foundry)
 
-Run `npm run test:rehearsal` with Node 24, local Foundry tools and Chrome installed. This exercises both closed deployment plans and their local mint cycles. Run `npm run quote:eth` afterwards for a read-only Ethereum estimate. Rebuild with `npm run build:media` after every clean checkout before using the API or directly invoking Wrangler. Review [launch prerequisites](contracts/ONCHAIN.md) before choosing a version.
+Run `npm run test:ink` on Node 24 with Foundry and Chrome installed. Then use `npm run quote:ink` to calculate the estimated ETH fees for the 36 deployment transactions, with a separate estimate for a possible future opening. Both commands leave the public network unchanged. See [launch prerequisites](contracts/ONCHAIN.md).
 
 
 ```bash

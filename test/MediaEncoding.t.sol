@@ -28,6 +28,16 @@ contract MediaEncodingTest {
         }
     }
 
+    function encodedReturn(bytes calldata data) external pure returns (string memory) {
+        Base64.returnEncoded(data);
+    }
+
+    function testFuzzExactReturnIncludingPadding(bytes memory data) public view {
+        (bool ok,bytes memory returned) = address(this).staticcall(abi.encodeCall(this.encodedReturn,(data)));
+        assert(ok);
+        assert(keccak256(returned) == keccak256(abi.encode(reference64(data))));
+    }
+
     function testFuzzEncoderMatchesReference(bytes memory data) public pure {
         assert(keccak256(bytes(Base64.encode(data))) == keccak256(reference64(data)));
     }

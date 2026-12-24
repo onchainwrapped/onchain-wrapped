@@ -7,8 +7,16 @@ const endpoints=['https://rpc-gel.inkonchain.com','https://rpc-qnd.inkonchain.co
 const oracle='0x420000000000000000000000000000000000000F';
 const abi=new Interface(['function getL1Fee(bytes) view returns(uint256)','function getOperatorFee(uint256) view returns(uint256)']);
 const file=path=>JSON.parse(read(path,'utf8'));
-const fx=file('artifacts/token3d/quote.json');
-assert(Math.abs(Date.now()-Date.parse(fx.when))<1800000 && fx.usd>0,'First run node scripts/quote-ethereum.mjs');
+async function rate(currency) {
+ try {
+  const r=await fetch('https://api.coinbase.com/v2/prices/ETH-'+currency+'/spot',{redirect:'error',signal:AbortSignal.timeout(5500)});
+  const {data}=await r.json();
+  if(r.ok && data?.currency===currency && Number(data.amount)>0) return Number(data.amount);
+ }catch{}
+ return null;
+}
+const [usd,brl]=await Promise.all([rate('USD'),rate('BRL')]);
+const fx={when:new Date().toISOString(),usd,brl};
 async function call(endpoint,calls) {
  const body=calls.map(([method,params],i)=>({jsonrpc:'2.0',id:i+1,method,params}));
  const r=await fetch(endpoint,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(22000),redirect:'error'});
@@ -33,10 +41,11 @@ const tip=BigInt(Math.max(...heads.map(h=>h.tip))),base=BigInt(b.baseFeePerGas);
 const fee=BigInt(Math.max(...heads.map(h=>h.price),Number(tip+base)));
 const address=s=>'0x'+id('Ink estimate only: '+s).slice(-40);
 const from=address('synthetic deployer'),signer=address('synthetic issuer');
-const plans=async compact=>{
- const dir='artifacts/token3d'+(compact?'-compact':'')+'/';
+const plans=async()=>{
+ const dir='artifacts/ink-ready/full/';
  const p=file(dir+'unsigned.json'),v=file(dir+'verified.json');
- assert(v.closed && !p.open);
+ assert(v.closed && p.open===false && p.chain===57073 && p.fork==='op-stack' && p.transactions===36 && p.assets.length===253);
+ assert.deepEqual(p.configuration,['setRenderer(renderer)']);
  assert.equal(v.manifest,createHash('sha256').update(read(dir+'unsigned.json')).digest('hex'));
  const records=[];
  function add(label,gas,to,data){
@@ -51,13 +60,13 @@ const plans=async compact=>{
   const data=(await new ContractFactory(abi,bytecode).getDeployTransaction(...args)).data;
   return add(label,p.gasByAction[label],null,data);
  }
- const art=compact?null:await deploy('YappersArtStore',[]);
- const renderer=compact?null:await deploy('YappersRenderer',[art]);
- const contract=compact?'OnchainWrappedCompact':'DiscordYappers2026';
- const nft=await deploy(contract,compact?[signer]:[signer,'']);
+ const art=await deploy('YappersArtStore',[]);
+ const renderer=await deploy('YappersRenderer',[art]);
+ const contract='DiscordYappers2026';
+ const nft=await deploy(contract,[signer,'']);
  const coder=new Interface(p.contracts[contract].abi);
  for(const [i,batch] of p.batches.entries())add('art '+(i+1),batch.gas,art,batch.data);
- if(!compact)add('setRenderer',p.gasByAction.setRenderer,nft,coder.encodeFunctionData('setRenderer',[renderer]));
+ add('setRenderer',p.gasByAction.setRenderer,nft,coder.encodeFunctionData('setRenderer',[renderer]));
  assert.equal(records.length,v.transactions);
  assert.equal(records.reduce((n,t)=>n+t.gas,0),v.gas);
  add('open separately',v.activationGas,nft,coder.encodeFunctionData('setMintOpen',[true]));
@@ -65,7 +74,7 @@ const plans=async compact=>{
 };
 function money(wei){
  const eth=formatEther(wei);
- return {eth,usd:+(Number(eth)*fx.usd).toFixed(7),brl:fx.brl?+(Number(eth)*fx.brl).toFixed(7):null};
+ return {eth,usd:fx.usd?+(Number(eth)*fx.usd).toFixed(7):null,brl:fx.brl?+(Number(eth)*fx.brl).toFixed(7):null};
 }
 async function quote(item,idx){
  const query=(method,arg)=>['eth_call',[{to:oracle,data:abi.encodeFunctionData(method,[arg])},block]];
@@ -85,15 +94,15 @@ function summary(rows){
  const execution=sum('execution'),l1=sum('l1'),operator=sum('op'),total=execution+l1+operator;
  return {transactions:rows.length,gas:rows.reduce((n,t)=>n+t.gas,0),execution:money(execution),l1:money(l1),operator:money(operator),total:money(total)};
 }
-async function report(compact){
- const {records,sha256}=await plans(compact),rows=[];
+async function report(){
+ const {records,sha256}=await plans(),rows=[];
  for(let i=0;i<records.length;i+=2)rows.push(...await Promise.all(records.slice(i,i+2).map((t,j)=>quote(t,i+j))));
- const i=compact?0:3;
+ const i=3;
  assert.deepEqual(rows[i],await quote(records[i],i+1));
  return {sha256,deploy:summary(rows.slice(0,-1)),activation:summary(rows.slice(-1)),rows};
 }
-const full=await report(false),compact=await report(true);
-const result={when:new Date().toISOString(),block:Number(block),blockTime:new Date(Number(b.timestamp)*1000).toISOString(),hash:b.hash,blockGasLimit:Number(b.gasLimit),heads,feeWei:fee,oracle,fxTime:fx.when,usd:fx.usd,brl:fx.brl,full,compact,
+const full=await report();
+const result={when:new Date().toISOString(),block:Number(block),blockTime:new Date(Number(b.timestamp)*1000).toISOString(),hash:b.hash,blockGasLimit:Number(b.gasLimit),heads,feeWei:fee,oracle,fxTime:fx.when,usd:fx.usd,brl:fx.brl,full,
  scope:'Local EVM receipts; simulated unsigned envelopes with synthetic addresses and nonces. Ink gas price and L1 + operator oracle reads. No bridge, pinning, retries, user mints or optional freeze.'};
-write('artifacts/token3d/ink-quote.json',JSON.stringify(result,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
-console.log(JSON.stringify({block:result.block,blockTime:result.blockTime,price:Number(fee),full:full.deploy,compact:compact.deploy,activation:full.activation.total}));
+write('artifacts/ink-ready/full/quote.json',JSON.stringify(result,(_,v)=>typeof v==='bigint'?v.toString():v,2)+'\n');
+console.log(JSON.stringify({block:result.block,blockTime:result.blockTime,price:Number(fee),full:full.deploy,activation:full.activation.total}));

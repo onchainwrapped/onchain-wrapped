@@ -29,34 +29,41 @@ contract YappersRenderer is WrappedTraits {
         art = YappersArtStore(artStore);
     }
 
+    // The body follows the prefix without an intermediate Solidity allocation.
+    // Copy the child call's ABI string once, straight into the final return area.
     function tokenURI(uint256 tokenId, uint64 packed) external view returns (string memory) {
-        if ((packed >> 63) == 0) {
-            return string.concat("data:application/json;base64,", this.tokenTail(tokenId,packed));
+        bool isAnimated = (packed >> 63) == 1;
+        // Two spaces align the S+ JSON prefix to 42 bytes. The immutable player
+        // ends on a nine-byte boundary so nested Base64 needs no extra padding.
+        bytes memory head = bytes("data:application/json;base64,");
+        if (isAnimated) {
+            head = bytes.concat(head,bytes(Base64.encode(bytes('{  "animation_url":"data:text/html;base64,'))));
         }
-        // Two JSON spaces align the first block to 42 bytes. The immutable part of
-        // the player ends on a 9-byte boundary. No embedded padding is required.
-        bytes memory prefix = bytes.concat(
-            "data:application/json;base64,",
-            bytes(Base64.encode(bytes('{  "animation_url":"data:text/html;base64,')))
-        );
-        bytes memory tail = bytes(this.tokenTail(tokenId,packed));
-        uint256 length = prefix.length + PLAYER_BYTES + tail.length;
-        // Reserve exactly one ABI return buffer (offset, length, bytes, zero padding).
-        // Appending megabytes to multiple Solidity strings costs quadratic memory gas.
+        bytes memory input = abi.encodeCall(this.tokenTail,(tokenId,packed));
+        uint256 playerBytes = isAnimated ? PLAYER_BYTES : 0;
+        uint256 size;
         uint256 ptr;
         uint256 player;
-        uint256 size = 64 + ((length + 31) & ~uint256(31));
         assembly ("memory-safe") {
-            ptr := mload(0x40)
-            mstore(0x40,add(ptr,size))
+            if iszero(staticcall(gas(),address(),add(input,32),mload(input),0,64)) {
+                let free := mload(64)
+                returndatacopy(free,0,returndatasize())
+                revert(free,returndatasize())
+            }
+            let n := mload(32)
+            if or(iszero(eq(mload(0),32)),gt(add(n,64),returndatasize())) { revert(0,0) }
+            let length := add(add(mload(head),playerBytes),n)
+            size := add(64,and(add(length,31),not(31)))
+            ptr := mload(64)
+            mstore(64,add(ptr,size))
             mstore(ptr,32)
             mstore(add(ptr,32),length)
             mstore(sub(add(ptr,size),32),0)
-            mcopy(add(ptr,64),add(prefix,32),mload(prefix))
-            player := add(add(ptr,64),mload(prefix))
-            mcopy(add(player,PLAYER_BYTES),add(tail,32),mload(tail))
+            mcopy(add(ptr,64),add(head,32),mload(head))
+            player := add(add(ptr,64),mload(head))
+            returndatacopy(add(player,playerBytes),64,n)
         }
-        _writePlayer(player);
+        if (isAnimated) _writePlayer(player);
         assembly ("memory-safe") { return(ptr,size) }
     }
 
@@ -71,7 +78,7 @@ contract YappersRenderer is WrappedTraits {
             '","description":"Fully onchain Onchain Wrapped, composited from the original layered PNG artwork.",',
             '"image":"data:image/svg+xml;base64,', image, '","attributes":', _attributes(t), "}"
         );
-        return Base64.encode(bytes(jsonTail));
+        Base64.returnEncoded(bytes(jsonTail));
     }
 
     function _writePlayer(uint256 player) private view {
@@ -103,13 +110,13 @@ contract YappersRenderer is WrappedTraits {
         string memory bg = Base64.encode(art.readImage(LAYER_BG, t.bg, 0));
         string memory aura = t.aura == AURA_NONE ? "" : Base64.encode(art.readImage(LAYER_AURA, t.aura, 0));
         string memory face = Base64.encode(art.readImage(LAYER_FACE, t.expressions, 0));
-        return Base64.encode(bytes(string.concat(
+        Base64.returnEncoded(bytes(string.concat(
             "[", _traitsJson(t), ',"', bg, '","', aura, '","', face, '"]</script></html>'
         )));
     }
 
     function imageData(Traits calldata t) external view returns (string memory) {
-        return Base64.encode(bytes(renderSVG(t)));
+        Base64.returnEncoded(bytes(renderSVG(t)));
     }
 
     function renderSVG(Traits memory t) public view returns (string memory) {

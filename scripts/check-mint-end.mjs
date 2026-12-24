@@ -35,7 +35,7 @@ try{
   await ctx.route('**/*',route=>{
     const url=new URL(route.request().url());
     if(url.origin!==origin)return route.abort();
-    if(url.pathname==='/api/session')return route.fulfill({json:{authenticated:signed,oauthConfigured:true,user:signed?{eligible:true,unlocks,legacyPoints:100}:null,web3:{chainId:1,mintMode:'onchain',mintReady:true,serverTimeMs,mintEndsAt:MINT_END,contractAddress:'0x'+'2'.repeat(40)}}});
+    if(url.pathname==='/api/session')return route.fulfill({json:{authenticated:signed,oauthConfigured:true,user:signed?{eligible:true,unlocks,legacyPoints:100}:null,web3:{chainId:57073,mintMode:'onchain',mintReady:true,serverTimeMs,mintEndsAt:MINT_END,contractAddress:'0x'+'2'.repeat(40)}}});
     if(url.pathname==='/api/mint-clock')return route.fulfill({json:{serverTimeMs,mintEndsAt:MINT_END}});
     if(url.pathname==='/api/onchain-profile')return route.fulfill({json:{ok:true,onchain:{tradeStatus:'complete',topChain:'ink'}}});
     if(url.pathname==='/api/receipt')return route.fulfill({json:{ok:true,mint:null}});
@@ -44,7 +44,7 @@ try{
   });
   await page.addInitScript(()=>{
     window.ethereum={isMetaMask:true,on(){},request:async({method})=>{
-      if(method==='eth_chainId')return '0x1';
+      if(method==='eth_chainId')return '0xdef1';
       if(method==='eth_requestAccounts')return ['0x'+'1'.repeat(40)];
       throw Error('No transaction allowed');
     }};

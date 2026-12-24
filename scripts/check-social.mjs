@@ -41,13 +41,13 @@ async function test(width,height){
    if(url.origin!==new URL(origin).origin){
      network.push(url.origin);return r.fulfill({status:200,body:'Intercepted link'});
    }
-   if(url.pathname==='/api/session')return r.fulfill({json:{authenticated:signed,oauthConfigured:true,user:signed?{eligible:true,unlocks,legacyPoints:100,username:'not_public'}:null,web3:{chainId:1,mintReady:false,mintMode:'closed',contractAddress:''}}});
+   if(url.pathname==='/api/session')return r.fulfill({json:{authenticated:signed,oauthConfigured:true,user:signed?{eligible:true,unlocks,legacyPoints:100,username:'not_public'}:null,web3:{chainId:57073,mintReady:false,mintMode:'closed',contractAddress:''}}});
    if(url.pathname==='/api/onchain-profile')return r.fulfill({json:{ok:true,onchain:{tradeStatus:'complete',topChain:'ink'}}});
    if(url.pathname.startsWith('/api/')){failures.push(url.pathname);return r.abort()}
    return r.continue();
  });
  await p.addInitScript(()=>{window.ethereum={isMetaMask:true,on:()=>{},request:async({method})=>{
-   if(method==='eth_chainId')return '0x1';
+   if(method==='eth_chainId')return '0xdef1';
    if(method==='eth_requestAccounts')return ['0x'+'1'.repeat(40)];
    throw Error('Unexpected wallet method '+method)
  }}});

@@ -10,7 +10,11 @@ import {walletCacheKey} from '../lib/privacy.mjs';
 import {inspectUpload} from './test-archive.mjs';
 
 export async function checkPagesMint({provider,nft,env,compact,root}) {
- assert.equal(await provider.send('eth_chainId',[]),'0x7a69');
+ const expected=Number(env.MINT_CHAIN_ID);
+ assert([31337,57073].includes(expected));
+ const ink=expected===57073,hex='0x'+expected.toString(16);
+ assert.match(provider._getConnection().url,/^http:\/\/127\.0\.0\.1:\d+\/?$/);
+ assert.equal(await provider.send('eth_chainId',[]),hex);
  assert.match(await provider.send('web3_clientVersion',[]),/anvil/i);
  const dir=resolve('public'),origin='https://rehearsal.test',rpc='https://rpc.test';
  const unexpected=[],pins=new Map(),runs=[];
@@ -48,7 +52,14 @@ export async function checkPagesMint({provider,nft,env,compact,root}) {
    const kv=await mf.getKVNamespace('YAPPERS_KV'),db=await mf.getD1Database('MINT_DB');
    await db.exec(read('mint-schema.sql','utf8').trim());
    const health=await local('health'),h=await health.json();
-   assert.equal(h.web3?.mintReady,true);assert.equal(h.web3.chainId,31337);
+   assert.equal(h.web3?.mintReady,true);assert.equal(h.web3.chainId,expected);
+   if(ink){
+     assert.equal(h.voucherSigner,await nft.signer());
+     assert.equal(h.web3.rpcUrl,'https://rpc-gel.inkonchain.com');
+     assert.equal(h.web3.explorerUrl,'https://explorer.inkonchain.com');
+     assert.equal(h.web3.chainName,'Ink');
+     assert(!JSON.stringify(h).includes(env.MINT_SIGNER_PRIVATE_KEY));
+   }
    assert.equal(h.web3.mediaMode,compact?'ipfs':'onchain');
    console.log('Pages bundle ready',h.mintStorage,h.web3.mediaMode);
    browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',args:['--enable-unsafe-swiftshader','--enable-gpu','--host-resolver-rules=MAP * ~NOTFOUND']});
@@ -64,13 +75,26 @@ export async function checkPagesMint({provider,nft,env,compact,root}) {
      const page=await ctx.newPage();
      const failures=[],routes=[];
      let sent=0,checks=0,confirmations=0,hash;
+     // Desktop already has Ink, mobile needs to add it, then explicitly switch.
+     let chain=ink&&index!==9?'0x1':hex,registered=!mobile,switches=0,adds=0;
      page.setDefaultTimeout(11000);
      page.on('pageerror',e=>failures.push(e.message.slice(0,140)));
      await page.exposeFunction('localWallet',async({method,params})=>{
         if(method==='eth_requestAccounts'||method==='eth_accounts')return [address];
-        if(method==='eth_chainId')return '0x7a69';
+        if(method==='eth_chainId')return chain;
+        if(ink&&method==='wallet_switchEthereumChain'){
+          assert.deepEqual(params,[{chainId:hex}]);switches++;
+          if(!registered)return {missing:true};
+          chain=hex;return null;
+        }
+        if(ink&&method==='wallet_addEthereumChain'){
+          assert(!registered);
+          assert.deepEqual(params,[{chainName:'Ink',chainId:hex,nativeCurrency:{name:'ETH',symbol:'ETH',decimals:18},
+             rpcUrls:['https://rpc-gel.inkonchain.com'],blockExplorerUrls:['https://explorer.inkonchain.com']}]);
+          registered=true;adds++;return null;
+        }
         if(method==='eth_call'||method==='eth_sendTransaction'){
-          const [tx]=params;assert.equal(tx.to.toLowerCase(),nft.target.toLowerCase());
+          assert.equal(chain,hex);const [tx]=params;assert.equal(tx.to.toLowerCase(),nft.target.toLowerCase());
           assert.equal(tx.from,address);assert.equal(tx.value,'0x0');
           const op=compact?'freeMintWithMedia':'freeMint';
           assert.equal(tx.data.slice(0,10),nft.interface.getFunction(op).selector);
@@ -81,7 +105,11 @@ export async function checkPagesMint({provider,nft,env,compact,root}) {
         if(method==='eth_getTransactionReceipt'){assert.equal(params[0],hash);return provider.send(method,params)}
         throw Error('Unexpected wallet request');
      });
-     await page.addInitScript(()=>{window.ethereum={isMetaMask:true,request:arg=>window.localWallet(arg),on:()=>{}}});
+     await page.addInitScript(()=>{window.ethereum={isMetaMask:true,request:async arg=>{
+       const response=await window.localWallet(arg);
+       if(response?.missing)throw Object.assign(new Error('Unknown chain'),{code:4902});
+       return response;
+     },on:()=>{}}});
      await ctx.route('**/*',async route=>{
        const req=route.request(),u=new URL(req.url());
        try{
@@ -139,6 +167,7 @@ export async function checkPagesMint({provider,nft,env,compact,root}) {
        await page.waitForFunction(()=>document.querySelector('#modalTitle')?.textContent.startsWith('Free Mint #')||document.querySelector('#summaryMintStatus')?.textContent?.includes('Error:'));
        assert.match(await page.locator('#modalTitle').textContent(),/^Free Mint #/);
        assert.equal(sent,1);assert.equal(checks,1);assert.equal(confirmations,1);
+       if(ink){assert.equal(switches,mobile?2:index===9?0:1);assert.equal(adds,mobile?1:0)}
        const token=Number((await page.locator('#modalTitle').textContent()).split('#')[1]);
        assert.equal((await nft.ownerOf(token)).toLowerCase(),address);
        const meta=await (await local('metadata/'+token)).json();
@@ -155,7 +184,7 @@ export async function checkPagesMint({provider,nft,env,compact,root}) {
          assert.equal(await page.locator('#stage3dCanvasHost canvas').count(),1);
        }
        assert.deepEqual(unexpected,[]);assert.deepEqual(failures,[]);
-       runs.push({width,token,animated:!!meta.animation_url,verified:confirmations,preflight:checks,sends:sent,restored:true});
+       runs.push({width,token,chain,switches,adds,animated:!!meta.animation_url,verified:confirmations,preflight:checks,sends:sent,restored:true});
        console.log('Browser receipt OK',width,token,!!meta.animation_url);
      }catch(error){
         const message=await page.locator('#summaryMintStatus').first().textContent({timeout:350}).catch(()=>'');

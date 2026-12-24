@@ -455,6 +455,10 @@ export async function switchOrAddChain(provider, chainConfig) {
           ...(chainConfig.explorerUrl ? { blockExplorerUrls: [chainConfig.explorerUrl] } : {})
         }]
       });
+      // Some wallets only register the network and leave the previous chain active.
+      if (parseChainId(await provider.request({ method:'eth_chainId' }))!==chainConfig.chainId) {
+        await provider.request({ method:'wallet_switchEthereumChain', params:[{chainId:targetHex}] });
+      }
     } else {
       throw err;
     }

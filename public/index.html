@@ -1814,7 +1814,7 @@ SOFTWARE.
           <h1>${signed?'Connect your<br><i>wallet.</i>':'Your year.<br><i>Your look.</i>'}</h1>
           <p>${!ready?'We couldn’t load your session. Please try again.':!signed?'Turn your Discord and NFT activity into a character you can customize.':state.syncError?'We couldn’t read this wallet. Retry or switch wallets.':'Unlock traits from your NFT activity. No signature needed to explore.'}</p>
           <button class="entryAction" id="entryAction" ${pending?'disabled':''}>${!ready?'Try again':!signed?'Connect Discord':pending?'Reading wallet…':state.syncError?'Retry wallet':'Connect Wallet'} <span>↗</span></button>
-          <div class="fine" id="mintEntryInfo">${state.web3?.mintReady?'Free mint · Network fees apply':state.web3?.mintEnded?'Mint ended · Explore for free':'Mint not open yet · Explore for free'} </div>
+          <div class="fine" id="mintEntryInfo">${state.web3?.mintReady?'Free mint on Ink · Network fees apply':state.web3?.mintEnded?'Mint ended · Explore for free':'Ink · Mint not open yet · Explore for free'} </div>
           ${signed?'<button id="switchAccount">Switch Discord account</button>':''}
           ${state.syncError?'<button id="switchWallet">Switch wallet</button>':''}
         </div>

@@ -16,9 +16,11 @@
   },
   "vars": {
     "MIN_ACCOUNT_AGE_DAYS": "365",
-    "MINT_CHAIN_ID": "1",
-    "CHAIN_NAME": "Ethereum",
-    "RPC_URL": "https://ethereum-rpc.publicnode.com",
-    "EXPLORER_URL": "https://etherscan.io"
+    "MINT_CHAIN_ID": "57073",
+    "MINT_ENABLED": "false",
+    "MINT_MEDIA_MODE": "onchain",
+    "CHAIN_NAME": "Ink",
+    "RPC_URL": "https://rpc-gel.inkonchain.com",
+    "EXPLORER_URL": "https://explorer.inkonchain.com"
   }
 }

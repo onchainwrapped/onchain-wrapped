@@ -11,22 +11,28 @@ import {groupAssets} from './group-assets.mjs';
 import {makeArchive} from '../lib/mint-media.mjs';
 import {readArchive,inspectUpload,folderCID} from './test-archive.mjs';
 const compact=process.argv.includes('--ipfs');
-const root=compact?'artifacts/token3d-compact/':'artifacts/token3d/';
+const ink=process.argv.includes('--ink');
+assert(!ink||!compact,'Ink uses the full renderer');
+const localId=ink?57073:31337;
+const hexId=E.toQuantity(localId);
+const chainFlags=ink?['--network','optimism','--chain-id',String(localId),'--gas-limit','30000000']:['--hardfork','osaka','--gas-limit','60000000'];
+const root=ink?'artifacts/ink-ready/full/':compact?'artifacts/token3d-compact/':'artifacts/token3d/';
 mkdirSync(root,{recursive:true});
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const json=f=>JSON.parse(read(f,'utf8'));
 const port=21000+Math.floor(Math.random()*20000),url='http://127.0.0.1:'+port;
-const local=spawn('anvil',['--host','127.0.0.1','--port',String(port),'--hardfork','osaka','--gas-limit','60000000','--memory-limit','536870912','--silent'],{windowsHide:true,stdio:'ignore'});
+const local=spawn('anvil',['--host','127.0.0.1','--port',String(port),...chainFlags,'--memory-limit','536870912','--silent'],{windowsHide:true,stdio:'ignore'});
 let mf;
 const actual=global.fetch;
 try{
  await new Promise(r=>setTimeout(r,850));assert.equal(local.exitCode,null);
- const provider=new E.JsonRpcProvider(url,31337,{staticNetwork:true,cacheTimeout:-1,batchMaxCount:1});
- assert.equal(await provider.send('eth_chainId',[]),'0x7a69');
+ const provider=new E.JsonRpcProvider(url,localId,{staticNetwork:true,cacheTimeout:-1,batchMaxCount:1});
+ assert.equal(await provider.send('eth_chainId',[]),hexId);
  assert.match(await provider.send('web3_clientVersion',[]),/anvil/i);
+ if(ink)assert.equal((await provider.getBlock('latest')).gasLimit,30000000n);
  const owner=await provider.getSigner(0),user=await provider.getSigner(1),signer=E.Wallet.createRandom();
  const wallet=(await user.getAddress()).toLowerCase();
- const plan={chain:1,open:false,mode:'articulated S+',fork:'osaka',transactions:0,gasByAction:{},contracts:{},assets:[],configuration:['setRenderer(renderer)'],gas:0,maxGas:0};
+ const plan={chain:ink?57073:1,open:false,mode:'articulated S+',fork:ink?'op-stack':'osaka',transactions:0,gasByAction:{},contracts:{},assets:[],configuration:['setRenderer(renderer)'],gas:0,maxGas:0};
  if(compact){plan.mode='IPFS S+';plan.configuration=[]}
  const record=(r,action='setRenderer')=>{assert.equal(r.status,1);plan.transactions++;plan.gasByAction[action]=(plan.gasByAction[action]||0)+Number(r.gasUsed);plan.gas+=Number(r.gasUsed);plan.maxGas=Math.max(plan.maxGas,Number(r.gasUsed));assert(Number(r.gasUsed)<16000000)};
  async function deploy(name,args,template){
@@ -78,7 +84,7 @@ try{
  mf=await getPlatformProxy({configPath:root+'wrangler.jsonc',persist:false,remoteBindings:false});
  const {MINT_DB:db,YAPPERS_KV:kv}=mf.env;
  await db.exec(read('mint-schema.sql','utf8').trim());
- const env={ACCOUNT_KEY:randomBytes(32).toString('hex'),MINT_DB:db,YAPPERS_KV:kv,PUBLIC_URL:'https://example.test',DISCORD_CLIENT_ID:'local',DISCORD_CLIENT_SECRET:'local',SESSION_SECRET:randomBytes(32).toString('hex'),MINT_SIGNER_PRIVATE_KEY:signer.privateKey,CONTRACT_ADDRESS:nft.target,MINT_CHAIN_ID:'31337',RPC_URL:url};
+ const env={ACCOUNT_KEY:randomBytes(32).toString('hex'),MINT_DB:db,YAPPERS_KV:kv,PUBLIC_URL:'https://example.test',DISCORD_CLIENT_ID:'local',DISCORD_CLIENT_SECRET:'local',SESSION_SECRET:randomBytes(32).toString('hex'),MINT_SIGNER_PRIVATE_KEY:signer.privateKey,CONTRACT_ADDRESS:nft.target,MINT_CHAIN_ID:String(localId),RPC_URL:url};
  if(compact) Object.assign(env,{MINT_MEDIA_MODE:'ipfs',IPFS_GATEWAY:'https://gateway.test',IPFS_PINATA_JWT:'simulation-only'});
  let pinState='ok',pinCount=0,misses=0;const pinned=new Map();
  const id='900000000000000001';
@@ -117,6 +123,16 @@ try{
  const login=await call('auth/discord/callback?code=test&state='+state,cookie(start,'yapper_oauth'));
  assert.equal(login.status,302);
  const sid=cookie(login,'yapper_sid');
+ if(ink){
+   const original=env.MINT_SIGNER_PRIVATE_KEY;
+   const before=await (await call('health')).json();
+   assert.equal(before.voucherSigner,signer.address);
+   assert.equal(before.web3.mintReady,false);
+   assert(!JSON.stringify(before).includes(original));
+   env.MINT_SIGNER_PRIVATE_KEY='not-a-key';
+   assert.equal((await (await call('health')).json()).voucherSigner,null);
+   env.MINT_SIGNER_PRIVATE_KEY=original;
+ }
  const session=async()=>await (await call('session',sid)).json();
  const profile=await session();assert(profile.authenticated);safe(profile);safe(sid);
  const sub=subjectFor(env.ACCOUNT_KEY,id);
@@ -175,7 +191,7 @@ try{
  assert.equal(v.voucher.passId,v2.voucher.passId);
  assert.notEqual(v.voucher.passId,'0x'+sub);
  assert.notEqual(v.voucher.passId,(await (await call('mint',bob,body)).json()).voucher.passId);
- assert.equal(v.voucher.passId,mintPass({accountKey:env.ACCOUNT_KEY,mintChainId:31337,contractAddress:nft.target},id));
+ assert.equal(v.voucher.passId,mintPass({accountKey:env.ACCOUNT_KEY,mintChainId:localId,contractAddress:nft.target},id));
  const browser={request:async({method,params=[]})=>{
   if(method==='eth_sendTransaction')return (await user.sendTransaction({to:params[0].to,data:params[0].data})).hash;
   return provider.send(method,params)
@@ -203,7 +219,7 @@ try{
    const seen=[];
    const clocked={request:async({method})=>{
      seen.push(method);
-     if(method==='eth_chainId')return '0x7a69';
+     if(method==='eth_chainId')return hexId;
      if(method==='eth_call'){Date.now=()=>MINT_END*1000;return '0x'}
      throw Error('Unexpected wallet request');
    }};
@@ -250,7 +266,7 @@ try{
  const row=await db.prepare('SELECT * FROM mint_receipts WHERE token=1').first();safe(row);
  assert(!row.payload.includes(sub));assert(!row.payload.includes(v.voucher.passId));assert.deepEqual(Object.keys(row).sort(),['payload','token','tx','wallet_key']);
  assert(!JSON.stringify(row).includes(wallet));assert(!JSON.stringify(row).includes(sub));
- assert.equal(row.wallet_key,walletReceiptKey({mintChainId:31337,contractAddress:nft.target,accountKey:env.ACCOUNT_KEY},wallet));
+ assert.equal(row.wallet_key,walletReceiptKey({mintChainId:localId,contractAddress:nft.target,accountKey:env.ACCOUNT_KEY},wallet));
  assert(!(await kv.get('yappers:img:1')));
  const meta=await (await call('metadata/1')).json();assert.equal(meta.attributes.length,9);safe(meta);safe(await session());
  assert.equal((await call('mint',bob,body)).status,409);
@@ -281,7 +297,7 @@ try{
    assert.equal(digest(face),digest(png('expressions',12,obj)));
    return {svg,html};
  }
- const gasCap=45_000_000;
+ const gasCap=ink?30_000_000:45_000_000;
  const minimal={...equipped,bg:'elysium',base:'butter',expressions:'chill',headwear:'none',outfits:'none',wearable:'none',shoes:'none',aura:'none'};
  const worst={};
  for(const [key,values] of Object.entries(TRAIT_LISTS)){
@@ -295,7 +311,7 @@ try{
    const pass=E.hexlify(randomBytes(32));
    const media=compact?(await makeArchive(packed)).mediaRoot:null;
    const actor=await provider.getSigner(i+1);
-   const hash=E.solidityPackedKeccak256(['uint256','address','address','uint256','uint256','bytes32','uint64','uint256',...(compact?['bytes32']:[])],[31337,nft.target,await actor.getAddress(),compact?3:2,await nft.minAccountAge(),pass,packed,expires,...(compact?[media]:[])]);
+   const hash=E.solidityPackedKeccak256(['uint256','address','address','uint256','uint256','bytes32','uint64','uint256',...(compact?['bytes32']:[])],[localId,nft.target,await actor.getAddress(),compact?3:2,await nft.minAccountAge(),pass,packed,expires,...(compact?[media]:[])]);
    const sig=await signer.signMessage(E.getBytes(hash));
    const issue=compact?nft.connect(actor).freeMintWithMedia(pass,packed,expires,media,sig):nft.connect(actor).freeMint(pass,packed,expires,sig);
    mintGas=Number((await (await issue).wait()).gasUsed)}

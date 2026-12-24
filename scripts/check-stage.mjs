@@ -47,10 +47,10 @@ async function setup(width,kind='all'){
  const oc=low?normal:edgeCase?edge:rare;
  const points=edgeCase?Number(kind.slice(4))-computeCharacterRarity(defaults,{legacyPoints:0,unlocks:bits,onchain:edge}).score:low?0:130;
  const session={authenticated:true,oauthConfigured:true,user:{eligible:kind!=='ineligible',unlocks:bits,legacyPoints:points},
-  web3:{chainId:1,mintReady:false,mintMode:'closed',contractAddress:receipt?'0x'+'2'.repeat(40):''}};
+  web3:{chainId:57073,mintReady:false,mintMode:'closed',contractAddress:receipt?'0x'+'2'.repeat(40):''}};
  await p.addInitScript(address=>{
     const hooks={};window.ethereum={isMetaMask:true,on:(k,cb)=>{hooks[k]=cb},request:async({method})=>{
-     if(method==='eth_chainId')return '0x1';
+     if(method==='eth_chainId')return '0xdef1';
      if(method==='eth_requestAccounts')return [address];
      throw Error('Unexpected wallet method '+method)
     }};window.testAccountChange=()=>hooks.accountsChanged?.([]);
@@ -59,7 +59,7 @@ async function setup(width,kind='all'){
   const route=new URL(r.request().url()).pathname.slice(5);
   if(route==='session')return r.fulfill({json:session});
   if(route==='onchain-profile')return r.fulfill({json:{ok:true,onchain:oc}});
-  if(route==='receipt'&&receipt)return r.fulfill({json:{mint:{tokenId:8,chainId:1,packedTraits:String(packTraitsUint64(defaults,kind==='savedPlus')),equipped:defaults}}});
+  if(route==='receipt'&&receipt)return r.fulfill({json:{mint:{tokenId:8,chainId:57073,packedTraits:String(packTraitsUint64(defaults,kind==='savedPlus')),equipped:defaults}}});
   failures.push('Unexpected API '+route);return r.abort()
  });
  await p.goto(origin+'/',{waitUntil:'domcontentloaded'});

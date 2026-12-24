@@ -33,7 +33,10 @@ for(const name of names){
   for(const v of [h,s]){
     assert.equal(v.oauthConfigured,true);
     assert.equal(v.totalMints,0);
-    assert.equal(v.web3.chainId,1);
+    assert.equal(v.web3.chainId,57073);
+    assert.equal(v.web3.chainName,'Ink');
+    assert.equal(v.web3.rpcUrl,'https://rpc-gel.inkonchain.com');
+    assert.equal(v.web3.explorerUrl,'https://explorer.inkonchain.com');
     assert.equal(v.web3.mintEndsAt,1798761540);
     assert(Number.isSafeInteger(v.web3.serverTimeMs));
     assert.equal(v.web3.mintEnded,v.web3.serverTimeMs>=1798761540000);
@@ -42,8 +45,10 @@ for(const name of names){
     assert.equal(v.web3.mintReady,false);
     assert.equal(v.web3.unlimitedSupply,true);
     assert.equal(v.web3.maxSupply,null);
-    assert(['ipfs','onchain'].includes(v.web3.mediaMode));
+    assert.equal(v.web3.mediaMode,'onchain');
   }
+  assert.match(h.voucherSigner,/^0x[0-9a-fA-F]{40}$/);
+  assert(!('voucherSigner' in s));
   const login=await fetch(site+'/api/auth/discord',{redirect:'manual',signal:AbortSignal.timeout(16000)});
   assert.equal(login.status,302);
   const loc=new URL(login.headers.get('location'));
@@ -64,5 +69,5 @@ for(const name of names){
     }
     assert.equal(actual,expected,path+' is not the expected build.');
   }
-  console.log(site,'OK. Ethereum, no address, no mints, closed. D1, OAuth callback and',paths.length,'published files checked.');
+  console.log(site,'OK. Ink, no address, no mints, closed. D1, OAuth callback and',paths.length,'published files checked.');
 }
