@@ -173,7 +173,7 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style><link rel="stylesheet" href="/wrapped.css?v=recap2">
+</style><link rel="stylesheet" href="/wrapped.css?v=receipt1">
   <style>
     :is(.x-profile,.github-profile),.x-share{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;min-width:42px;border:1px solid #ffffff4d;background:#140d29cc;color:#f9f6ff;border-radius:24px;padding:0 14px;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
     #appRoot :is(.x-profile,.github-profile):hover,.x-share:hover{background:#281544;color:#d5ff70;border-color:#d5ff70}
@@ -1155,29 +1155,52 @@ SOFTWARE.
 
     function openMintReceiptModal() {
       const m = state.lastMintRecord;
-      if (!m) return;
-      document.getElementById('modalTitle').textContent = `Free Mint #${m.tokenId}`;
-      const subEl = document.getElementById('modalSubtitle');
-      subEl.textContent = 'Onchain Wrapped';
-      subEl.classList.remove('hidden');
+      if (!m || !/^[1-9]\d*$/.test(String(m.tokenId))) return;
+      const id=String(m.tokenId);
+      const address=normalizeAccount(state.web3?.contractAddress);
+      const sea=address && Number(state.web3.chainId)===57073
+        ? 'https://opensea.io/item/ink/'+address.toLowerCase()+'/'+id : '';
+      const metadata='/api/metadata/'+id;
+      const equipped=m.packedTraits ? unpackTraitsUint64(m.packedTraits) : {...(m.equipped||state.equipped)};
+      document.getElementById('modalTitle').textContent='Onchain Wrapped #'+id;
+      const sub=document.getElementById('modalSubtitle');
+      sub.textContent='Minted on Ink';
+      sub.classList.remove('hidden');
+      const body=document.getElementById('modalBody');
+      body.innerHTML=`
+        <div class="mint-receipt">
+          <img alt="Onchain Wrapped #${id}" id="receiptArt" width="800" height="800">
+          ${sea ? `<a id="receiptSea" href="${sea}" target="_blank" rel="noopener noreferrer">View on OpenSea ↗</a>` : ''}
+          <div>
+            <button id="btnReceiptPng">Download PNG</button>
+            ${m.txHash && state.web3?.explorerUrl ? `<a href="${escapeText(state.web3.explorerUrl)}/tx/${encodeURIComponent(m.txHash)}" target="_blank" rel="noopener noreferrer">Transaction ↗</a>` : ''}
+            <a href="${metadata}" target="_blank" rel="noopener noreferrer">Metadata ↗</a>
+          </div>
+        </div>`;
       document.getElementById('modalOverlay').classList.remove('hidden');
-      const txLine = m.txHash && state.web3?.explorerUrl
-        ? `<a href="${state.web3.explorerUrl}/tx/${m.txHash}" target="_blank" class="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold">View Transaction</a>`
-        : '';
-      document.getElementById('modalBody').innerHTML = `
-        <div class="space-y-3 text-xs">
-          <div class="rounded-lg border border-emerald-500/40 bg-emerald-950/30 p-3.5 space-y-1.5 font-mono">
-            <div><span class="text-slate-400">Token ID:</span> <span class="text-emerald-300 font-bold">#${m.tokenId}</span></div>
-            <div><span class="text-slate-400">Traits:</span> <span class="text-slate-200">${m.packedTraits}</span></div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            ${txLine}
-            <a href="/api/metadata/${m.tokenId}" target="_blank" class="px-3 py-1.5 rounded border border-cyan-400/50 bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-200 font-bold">Metadata JSON</a>
-            <button id="btnReceiptPng" class="px-3 py-1.5 rounded border border-violet-400/50 bg-violet-500/20 hover:bg-violet-500/35 text-violet-100 font-bold">Download PNG</button>
-          </div>
-        </div>
-      `;
-      document.getElementById('btnReceiptPng')?.addEventListener('click', downloadCompositePNG);
+      body.parentElement.scrollTop=0;
+      const img=document.getElementById('receiptArt');
+      const png=renderNftSquareDataUrl(equipped).catch(()=>null);
+      let official=false;
+      png.then(src=>{if(src && !official)img.src=src});
+      fetch(metadata,{signal:AbortSignal.timeout(12000)}).then(r=>r.ok?r.json():null).then(async data=>{
+        if(!data?.image?.startsWith('data:image/svg+xml;base64,'))return;
+        const artwork=new Image();
+        artwork.src=data.image;
+        await artwork.decode();
+        if(!img.isConnected)return;
+        official=true;
+        img.src=artwork.src;
+        img.dataset.source='metadata';
+      }).catch(()=>{ /* Local composition stays visible during indexing. */ });
+      document.getElementById('btnReceiptPng').onclick=async()=>{
+        const url=await png;
+        if(!url)return;
+        const a=document.createElement('a');
+        a.download='onchain-wrapped-'+id+'.png';
+        a.href=url;
+        a.click();
+      };
     }
 
     const accountDialog = document.getElementById('accountDialog');

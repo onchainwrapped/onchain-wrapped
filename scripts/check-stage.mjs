@@ -47,7 +47,7 @@ async function setup(width,kind='all'){
  const oc=low?normal:edgeCase?edge:rare;
  const points=edgeCase?Number(kind.slice(4))-computeCharacterRarity(defaults,{legacyPoints:0,unlocks:bits,onchain:edge}).score:low?0:130;
  const session={authenticated:true,oauthConfigured:true,user:{eligible:kind!=='ineligible',unlocks:bits,legacyPoints:points},
-  web3:{chainId:57073,mintReady:false,mintMode:'closed',contractAddress:receipt?'0x'+'2'.repeat(40):''}};
+  web3:{chainId:57073,mintReady:false,mintMode:'closed',contractAddress:kind==='savedCard'?'0xCF13000EF83de214deb4bC8d0ae5f50A7979F1AB':receipt?'0x'+'2'.repeat(40):'',explorerUrl:'https://explorer.inkonchain.com'}};
  await p.addInitScript(address=>{
     const hooks={};window.ethereum={isMetaMask:true,on:(k,cb)=>{hooks[k]=cb},request:async({method})=>{
      if(method==='eth_chainId')return '0xdef1';
@@ -55,11 +55,12 @@ async function setup(width,kind='all'){
      throw Error('Unexpected wallet method '+method)
     }};window.testAccountChange=()=>hooks.accountsChanged?.([]);
  },address);
- await p.route('**/api/**',r=>{
+ await p.route('**/api/**',async r=>{
   const route=new URL(r.request().url()).pathname.slice(5);
   if(route==='session')return r.fulfill({json:session});
   if(route==='onchain-profile')return r.fulfill({json:{ok:true,onchain:oc}});
-  if(route==='receipt'&&receipt)return r.fulfill({json:{mint:{tokenId:8,chainId:57073,packedTraits:String(packTraitsUint64(defaults,kind==='savedPlus')),equipped:defaults}}});
+  if(route==='metadata/1'&&kind==='savedCard')return live?r.continue():r.fulfill({json:await (await fetch('https://onchainwrapped.pages.dev/api/metadata/1')).json()});
+  if(route==='receipt'&&receipt)return r.fulfill({json:{mint:{tokenId:kind==='savedCard'?1:8,txHash:'0x'+'a'.repeat(64),chainId:57073,packedTraits:kind==='savedCard'?'363675612944793630':String(packTraitsUint64(defaults,kind==='savedPlus')),equipped:defaults}}});
   failures.push('Unexpected API '+route);return r.abort()
  });
  await p.goto(origin+'/',{waitUntil:'domcontentloaded'});
@@ -209,4 +210,14 @@ async function recap(width){
  assert.equal(await z.p.locator(mode).count(),0);
  await z.check();console.log('Recap OK',width);
 }
-try{for(const width of dims)await (process.argv.includes('--recap')?recap:validate)(width);console.log('Stage OK',where)}finally{await browser.close();serve.close()}
+async function receiptCard(width){
+ const {p,hit,check}=await setup(width,'savedCard');
+ await hit('[aria-label="Summary"]');await hit('#btnSummaryMint');
+ await p.waitForSelector('#receiptArt[data-source="metadata"]');
+ assert.equal(await p.locator('#receiptSea').getAttribute('href'),'https://opensea.io/item/ink/0xcf13000ef83de214deb4bc8d0ae5f50a7979f1ab/1');
+ assert.ok(await p.locator('#receiptArt').evaluate(el=>el.complete&&el.naturalWidth===800));
+ await p.screenshot({path:dir+'/'+width+'-receipt.png'});
+ const download=p.waitForEvent('download');await hit('#btnReceiptPng');assert.equal((await download).suggestedFilename(),'onchain-wrapped-1.png');
+ await check();console.log('Receipt OK',width);
+}
+try{for(const width of dims)await (process.argv.includes('--card')?receiptCard:process.argv.includes('--recap')?recap:validate)(width);console.log('Stage OK',where)}finally{await browser.close();serve.close()}

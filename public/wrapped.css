@@ -162,3 +162,10 @@ video#premiere{display:block;width:100%;height:100%;object-fit:contain;backgroun
  #appRoot[data-scene=shoes-lab] .trait-tile{height:clamp(42px,5.3svh,50px)}
  #appRoot[data-scene=shoes-lab] .character-lab>div:first-child>div+div{margin-top:6px}
 }
+
+.mint-receipt{display:grid;gap:12px}
+#receiptArt{width:min(100%,48svh);height:auto;aspect-ratio:1;justify-self:center;border:1px solid #ffffff24;border-radius:18px;background:#14112d}
+.mint-receipt>div{display:flex;flex-wrap:wrap;gap:6px}
+.mint-receipt :is(button,a){display:grid;place-items:center;min-height:40px;border-radius:12px;background:#192330;color:#e2eaf9;font-weight:700;flex:1;padding:0 7px;white-space:nowrap;font-size:11px}
+#receiptSea{background:#2876f5;color:white;min-height:48px;font-size:15px}
+.mint-receipt :is(button,a):hover{filter:brightness(1.18)}
