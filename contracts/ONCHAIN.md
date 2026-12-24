@@ -20,6 +20,18 @@ Install dependencies with npm ci using Node 24. With Foundry and Chrome installe
 
 Use npm run quote:ink after a successful rehearsal. Fees are based on local execution receipts, both Ink endpoints, the L1 data fee oracle and operator fees. The opening estimate is separate. Fees may change. Retries, bridging and user transactions are excluded. Never put private keys into scripts, build outputs or command arguments. Run npm run build:media after a fresh checkout and before direct Wrangler use. Keep MINT_MEDIA_MODE=onchain.
 
+## Reviewed release
+
+Run node scripts/test-ink-runner.mjs and repeat with --optional-limit after test:ink. Each test creates a temporary account on a local development chain, simulates a connection failure before transaction 5 and after transaction 10, recovers through the journal, checks the deployed code, reads all assets and compares five tokenURI digests. All signatures and sends in these tests are local and disposable.
+
+The prepare-ink.mjs script takes a **public address only**. It verifies the two public issuers agree, checks for a fresh deployer and writes an unsigned release under the ignored artifacts directory. Preserve the release and its digest. Rehearsal output uses throwaway accounts and must stay separate from the pinned release.
+
+The operator console defaults to a read-only review and needs no secret to quote. Keep the private operator package and its journal outside the project. A separate interactive action requires the release fingerprint, the projected cost limit and the local backup password once per run. Funding a wallet does not trigger execution. It never authorizes opening, freezing, minting, transfers or unrelated transactions.
+
+The default projected fee limit is 0.006 ETH. If the new projection exceeds that value the console requires a separate explicit choice to authorize up to 0.008 ETH for that run. It stops if the projection exceeds the chosen amount. Data charges can change between estimation and confirmation. The check is a projection guard, not an onchain spending guarantee.
+
+A per-nonce intent is saved before submission. Only transaction hashes, public fields and receipt totals go in the journal. A restart verifies confirmed receipts against both providers. It can only reproduce the identical transaction for a missing intent response and stops on inconsistent state. Preserve the journal and wallet until verification finishes. Do not reuse the deployer for other transactions during the release. A signing session ends on an error and never restarts itself.
+
 ## Trait decode
 
 Packing matches `packTraitsUint64` in `public/wallet.js`:

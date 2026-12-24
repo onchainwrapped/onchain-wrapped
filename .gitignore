@@ -17,3 +17,10 @@ onchain-art/*sha256*.txt
 # Rebuild from the canonical PNGs and shared Three.js stage before local or Pages use.
 lib/media-data.generated.mjs
 onchain-art/articulated/
+
+# Operator-only release materials and receipts
+owner-backup.json
+*.dpapi
+**/ink36/
+**/journal/*-intent.json
+**/journal/*-confirmed.json
