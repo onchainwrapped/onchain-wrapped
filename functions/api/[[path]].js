@@ -14,5 +14,8 @@ export async function onRequest(context) {
     workerEnv.PUBLIC_URL = primary;
     workerEnv.DISCORD_REDIRECT_URI = primary + '/api/auth/discord/callback';
   }
+  if (url.origin === 'https://discord-yappers-2026.pages.dev') {
+    Object.assign(workerEnv, {"MINT_ENABLED":"true","CONTRACT_ADDRESS":"0xCF13000EF83de214deb4bC8d0ae5f50A7979F1AB","INK_ROYALTY_BPS":"1000","INK_RENDERER":"0x7FF6502641C3a97e99826B5A106D73e6298c73CB"});
+  }
   return handleApiRequest(context.request, workerEnv, createCloudflareKvStorage(workerEnv));
 }
