@@ -79,7 +79,7 @@ try{
  await assert.rejects(start({limit:parseEther('0.008')}),/above limit/);high=false;
  await local('anvil_setNonce',[owner.address,'0x1']);await assert.rejects(start(),/nonce/);await local('anvil_setNonce',[owner.address,'0x0']);
  assert.equal(signed.length,0);
- await local('anvil_setBalance',[owner.address,'0x'+parseEther('0.000002').toString(16)]);
+ await local('anvil_setBalance',[owner.address,'0x'+parseEther(larger?'0.000012':'0.000002').toString(16)]);
  await assert.rejects(start(),/insufficient balance/);
  assert.equal(sent.length,1);
  console.log('Partial funding stopped after one confirmed step');
