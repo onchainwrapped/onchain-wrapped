@@ -85,7 +85,7 @@ async function validate(width){
  const {p,hit,check,loads,failures}=await setup(width);
  const shot=name=>p.screenshot({path:dir+'/'+width+'-'+name+'.png',fullPage:false});
  try{
- assert.equal(loads(),0);
+ await wait3(p);
  await hit(mode);await wait3(p);await shot('3d');
  await hit('[aria-label="Finalize"]');await wait3(p);
  const canvas=p.locator(screen);
@@ -157,11 +157,11 @@ async function validate(width){
  for(const kind of ['low','ineligible','edge619','edge620','savedNormal','savedPlus']){
    const z=await setup(width,kind);
    const enabled=['edge620','savedPlus'].includes(kind);
-   const actual=await z.p.locator(mode).count();assert.equal(actual,Number(enabled),kind);
+   await wait3(z.p);assert.equal((await z.p.locator(mode).innerText()).trim(),enabled?'3D VIEW':'3D PREVIEW',kind);
    if(enabled){await z.hit(mode);await wait3(z.p)}
-   else assert.equal(z.loads(),0);
+   else assert.equal(z.loads(),1);
    if(kind==='edge620'){
-     await z.hit('[data-trait="chill"]');await z.p.waitForSelector(screen,{state:'detached'});assert.equal(await z.p.locator(mode).count(),0)
+     await z.hit('[data-trait="chill"]');await wait3(z.p);assert.equal((await z.p.locator(mode).innerText()).trim(),'3D PREVIEW')
    }
    if(kind.startsWith('saved'))assert.equal(await z.p.locator('[data-trait]').count(),0);
    stat.gate[kind]=enabled;await z.check();console.log(width,kind,enabled);results();
@@ -202,7 +202,11 @@ async function recap(width){
  await hit('.w-pick-btn');await p.waitForSelector('#randomTrait');
  await check();
  const z=await setup(width,'low');
- await z.hit('[aria-label="Shoes"]');await wait3(z.p);
+ await wait3(z.p);
+ for(const name of ['Outfits','Headwear','Wearables','Auras','Backgrounds','Finalize','Shoes']){
+   await z.hit('[aria-label="'+name+'"]');await wait3(z.p);
+   assert.equal(await z.p.locator(screen).count(),1);
+ }
  await z.p.waitForTimeout(530);
  await z.p.screenshot({path:dir+'/'+width+'-shoes.png'});
  assert.equal(await z.p.locator('.shoe-detail').count(),14);
@@ -211,21 +215,31 @@ async function recap(width){
     await z.p.waitForFunction(id=>JSON.parse(document.querySelector('#stage3dCanvasHost canvas')?.dataset.equipped||'{}').shoes===id,id);
  }
  await z.hit('[aria-label="Summary"]');
- assert.equal(await z.p.locator(mode).count(),0);
+ await wait3(z.p);assert.equal((await z.p.locator(mode).innerText()).trim(),'3D PREVIEW');
  await z.check();console.log('Recap OK',width);
 }
 async function receiptCard(width){
  const {p,hit,check}=await setup(width,'savedCard');
  assert.equal(await p.locator('[data-trait]').count(),0);
  assert.equal(await p.locator('#btnPrevScreen').isVisible(),false);
+ await wait3(p);
+ const model=await p.locator(screen).evaluate(c=>JSON.parse(c.dataset.equipped));
+ assert.equal(model.headwear,'cone');assert.equal(model.shoes,'icarus');assert.equal(model.outfits,'mech');
  await p.screenshot({path:dir+'/'+width+'-owned.png'});
  await hit('#btnSummaryMint');
+ await p.waitForSelector('#receiptModel canvas');
+ await p.screenshot({path:dir+'/'+width+'-receipt3d.png'});
+ await hit('#receipt2d');
  await p.waitForSelector('#receiptArt[data-source="metadata"]');
  assert.equal(await p.locator('#receiptCollection').getAttribute('href'),'https://opensea.io/collection/onchain-wrapped-2026-ink');
  assert.equal(await p.locator('#receiptSea').getAttribute('href'),'https://opensea.io/item/ink/0xcf13000ef83de214deb4bc8d0ae5f50a7979f1ab/1');
  assert.ok(await p.locator('#receiptArt').evaluate(el=>el.complete&&el.naturalWidth===800));
  await p.screenshot({path:dir+'/'+width+'-receipt.png'});
  const download=p.waitForEvent('download');await hit('#btnReceiptPng');assert.equal((await download).suggestedFilename(),'onchain-wrapped-1.png');
+ await hit('#receipt3d');await hit('#receiptModel [data-anim3d="1"]');
+ await p.waitForSelector('#receiptModel canvas[data-clip="1"]');
+ await hit('#btnCloseModal');await wait3(p);
+ await hit('[data-vmode="2d"]');await hit('#btnSummaryMint');await hit('#receipt3d');await wait3(p);
  await check();console.log('Receipt OK',width);
 }
 try{for(const width of dims)await (process.argv.includes('--card')?receiptCard:process.argv.includes('--recap')?recap:validate)(width);console.log('Stage OK',where)}finally{await browser.close();serve.close()}

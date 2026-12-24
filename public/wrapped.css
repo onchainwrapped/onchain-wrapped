@@ -180,3 +180,9 @@ video#premiere{display:block;width:100%;height:100%;object-fit:contain;backgroun
 .owned-info>a:first-of-type{background:#2876f5;color:white;font-size:16px}
 .owned-info>a:last-child{background:none;color:#d6c9fe;font-size:13px}
 @media(max-width:767px){.owned-info{text-align:center;gap:9px}}
+
+.receipt-modes{display:flex;justify-content:center;gap:6px}
+.receipt-modes button{max-width:120px}
+.receipt-modes button[aria-pressed=true]{background:#baff40;color:#130e27}
+#receiptModel .sculpted{width:min(100%,43svh);margin-inline:auto}
+#receiptArt[hidden],#receiptModel[hidden]{display:none}
