@@ -136,7 +136,35 @@
     .anim-slideup { animation: fadeSlideUp 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
     .anim-beam    { animation: holoBeam 3.2s ease-in-out infinite; }
     .anim-pedestal{ animation: holoPulse 2.8s ease-in-out infinite; }
-  </style>
+      #accountDialog{margin:auto;width:min(440px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:0;border:1px solid #6570a760;border-radius:24px;background:#111426;color:#f3f3ff;box-shadow:0 24px 76px #030510c9;overflow:auto}
+    #accountDialog::backdrop{background:#08091cba;backdrop-filter:blur(7px)}
+    #accountDialog[open]{animation:accountEnter .2s ease-out}
+    @keyframes accountEnter{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){#accountDialog[open]{animation:none}}
+    .account-head{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;border-bottom:1px solid #ffffff13}
+    .account-head h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.035em}
+    .account-close,.account-action{min-height:42px;border:1px solid #ffffff29;border-radius:11px;background:#1e2540;color:#eef1ff;font-size:12px;font-weight:700;padding:0 12px}
+    .account-close{min-width:42px;padding:0;font-size:23px;font-weight:400;line-height:1}
+    .account-close:hover,.account-action:hover{background:#313b62;border-color:#929ff5}
+    .account-action:focus-visible,.account-close:focus-visible{outline:2px solid #a6bbff;outline-offset:2px}
+    .account-content{padding:16px;display:grid;gap:10px}
+    .account-card{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:start;padding:12px;background:#ffffff06;border:1px solid #ffffff14;border-radius:15px}
+    .account-icon{display:grid;place-items:center;width:40px;height:40px;background:#6f74e633;color:#bec8ff;border-radius:12px}
+    .account-icon svg{width:21px;height:21px}
+    .account-card:nth-child(2) .account-icon{color:#8ae6f7;background:#33cad51e}
+    .account-meta{min-width:0}
+    .account-meta h3{margin:0;font-size:14px;font-weight:800}
+    .account-status{display:flex;align-items:center;gap:6px;color:#bbc3df;font-size:12px}
+    .account-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#8d96b5}
+    .account-status[data-connected=true]:before{background:#91efb8}
+    .account-network,.account-address{display:block;color:#bfc8e5;font-size:11px;margin-top:3px}
+    .account-address{font-family:ui-monospace,monospace;overflow-wrap:anywhere;white-space:normal}
+    .account-secondary{grid-column:2/-1;display:flex;gap:8px;flex-wrap:wrap}
+    .account-secondary .account-action{min-height:38px}
+    .account-note{margin:2px 2px 0;color:#adb8da;font-size:11px}
+    .account-entry-action{margin:10px 0 0;color:#bdc9ef;font-size:12px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+
+</style>
 <style>
 .depth-frame{perspective:900px;isolation:isolate}
 .depth-frame>div{transform-style:preserve-3d;animation:depthTilt 8s ease-in-out infinite alternate}
@@ -145,7 +173,7 @@
 .depth-frame .anim-aura{translate:0 0 -45px}
 @keyframes depthTilt{from{transform:scale(.93) rotateY(-13deg) rotateX(4deg)}to{transform:scale(.93) rotateY(13deg) rotateX(-4deg)}}
 @media(prefers-reduced-motion:reduce){.depth-frame>div{animation:none}}
-</style><link rel="stylesheet" href="/wrapped.css?v=sculpt1">
+</style><link rel="stylesheet" href="/wrapped.css?v=recap2">
   <style>
     :is(.x-profile,.github-profile),.x-share{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:40px;min-width:42px;border:1px solid #ffffff4d;background:#140d29cc;color:#f9f6ff;border-radius:24px;padding:0 14px;font:700 12px/1.25 system-ui,sans-serif;text-decoration:none;white-space:nowrap}
     #appRoot :is(.x-profile,.github-profile):hover,.x-share:hover{background:#281544;color:#d5ff70;border-color:#d5ff70}
@@ -210,7 +238,7 @@
 
     <header class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pt-3.5 pb-1">
       <div class="flex items-center gap-2">
-        <button id="btnOpenConnectModal" class="flex items-center gap-2 px-3 py-1.5 rounded border border-cyan-400/35 bg-slate-950/70 hover:bg-slate-900/90 text-cyan-200 text-xs font-semibold backdrop-blur-sm transition">
+        <button id="btnOpenConnectModal" aria-haspopup="dialog" class="flex items-center gap-2 px-3 py-1.5 rounded border border-cyan-400/35 bg-slate-950/70 hover:bg-slate-900/90 text-cyan-200 text-xs font-semibold backdrop-blur-sm transition">
           <svg class="w-4 h-4 text-cyan-300" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/>
           </svg>
@@ -270,6 +298,10 @@ SOFTWARE.
       </div>
     </footer>
 
+    <dialog id="accountDialog" aria-labelledby="accountTitle">
+      <div class="account-head"><h2 id="accountTitle">Account</h2><form method="dialog"><button class="account-close" type="submit" aria-label="Close account" autofocus>×</button></form></div>
+      <div class="account-content" id="accountContent"></div>
+    </dialog>
     <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-[#0b121b] border border-cyan-500/40 rounded-xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
@@ -287,7 +319,7 @@ SOFTWARE.
   </div>
 
   <script type="module">
-    import { siteMusic } from '/music.js?v=release1';
+    import { siteMusic } from '/music.js?v=recap2';
     import { MINT_END, EXTRA_NETWORKS, discoverProviders, normalizeAccount, parseChainId, shortAddr, unpackTraitsUint64, packTraitsUint64, executeOnchainFreeMint, parseWeb3Error, RARITY_META, getTraitRarity, isTraitUnlocked, getTraitUnlockHint, computeCharacterRarity } from '/wallet.js?v=deadline1';
     // Dados completos mapeados (Discord Checkpoint 2026 + OpenSea Wrapped Multi-Chain & Followers)
 
@@ -645,7 +677,7 @@ SOFTWARE.
         ? `<img src="${bgSrc}" alt="bg:${bg}" class="absolute inset-2 rounded-2xl w-[calc(100%-16px)] h-[calc(100%-16px)] object-cover border border-cyan-400/25 shadow-2xl opacity-95 pointer-events-none" />`
         : '';
 
-      if (allow3D && canView3D() && state.viewMode === '3d') {
+      if (allow3D && canPreview3D() && state.viewMode === '3d') {
         return `<div class="relative sculpted ${sizeClass}">
           ${bgLayer}
           ${aura!=='none'?imgTag('aura',aura,'','transform:scale(.935)'):''}
@@ -692,6 +724,7 @@ SOFTWARE.
       const m = state.customAssets || {};
       const src = m[layerKey]?.[item.id];
       if (src) {
+        if (layerKey==='shoes') return `<img src="${src}" alt="${item.name}" class="shoe-detail" />`;
         if (layerKey === 'bg') {
           return `<img src="${src}" alt="${item.name}" class="w-full h-full object-cover pointer-events-none" />`;
         }
@@ -770,13 +803,14 @@ SOFTWARE.
         const focus=screen.id==='servers-days';
         const display=(focus?top:pieces).slice().reverse().slice(0,3);
         const tier=top.length?RARITY_META[getTraitRarity(key,top[0].id)].label:'Starter';
-        return `<section class="w-full max-w-xl text-center space-y-4">
-          <div class="text-cyan-300 font-black uppercase tracking-widest">${title}</div>
-          <div class="pixel-font font-black text-5xl sm:text-6xl">${focus?tier:pieces.length+' unlocked'}</div>
-          <div class="flex justify-center items-center gap-3 py-3">
+        return `<section class="recap">
+          <div class="recap-title">${title}</div>
+          <div class="recap-score">${focus?tier:'<b>'+pieces.length+'</b> unlocked'}</div>
+          <div class="recap-deck">
             ${display.map(i=>`<div class="rounded-2xl overflow-hidden border border-white/20 bg-slate-950/50 w-20 h-20 flex justify-center items-center">${renderThumbHTML(key,i)}</div>`).join('')}
           </div>
           <p class="text-sm text-cyan-100/90">${sub}</p>
+          <span class="recap-tip">Tap to continue →</span>
         </section>`;
       }
       if (screen.id === 'opensea-intro') {
@@ -996,11 +1030,11 @@ SOFTWARE.
           <div class="pb-6 order-first lg:order-last lg:col-span-7 flex flex-col items-center justify-end relative min-h-[285px] sm:min-h-[520px] lg:pl-10 pt-2">
             <!-- Toggle 2.5D vs 3D Interativo + Badge Numerico Visual -->
             <div class="relative z-20 mb-2 flex flex-wrap items-center justify-center gap-2">
-              ${canView3D() ? `<div class="inline-flex items-center gap-1 p-1 rounded-full border border-cyan-400/40 bg-slate-950/80 backdrop-blur-sm text-[11px] font-black">
+              ${canPreview3D() ? `<div class="inline-flex items-center gap-1 p-1 rounded-full border border-cyan-400/40 bg-slate-950/80 backdrop-blur-sm text-[11px] font-black">
                 <button data-vmode="2d" class="btn-view-mode px-3 py-1 rounded-full transition ${state.viewMode === '2d' ? 'bg-cyan-400 text-slate-950' : 'text-slate-300 hover:text-white'}">2.5D</button>
                 <button data-vmode="3d"  class="btn-view-mode px-3 py-1 rounded-full transition flex items-center gap-1.5 ${state.viewMode === '3d' ? 'bg-amber-400 text-slate-950' : 'text-amber-300 hover:text-amber-200'}">
                   <span class="w-1.5 h-1.5 rounded-full ${state.viewMode === '3d' ? 'bg-slate-950' : 'bg-amber-400'}"></span>
-                  3D VIEW
+                  ${canView3D()?"3D VIEW":"3D TRY-ON"}
                 </button>
               </div>` : ''}
               <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-400/45 bg-slate-950/85 text-[11px] font-mono font-black text-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.18)]">
@@ -1144,6 +1178,90 @@ SOFTWARE.
         </div>
       `;
       document.getElementById('btnReceiptPng')?.addEventListener('click', downloadCompositePNG);
+    }
+
+    const accountDialog = document.getElementById('accountDialog');
+    const accountIcon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+
+    function renderAccount() {
+      const connectedDiscord = Boolean(state.liveUser?.oauthVerified);
+      const address = normalizeAccount(state.walletAddress);
+      const connectedWallet = Boolean(address);
+      const inkChainId = state.web3?.chainId || 57073;
+      const network = state.walletChainId === inkChainId
+        ? (state.web3?.chainName || 'Ink')
+        : (state.walletChainId ? 'Chain ' + state.walletChainId + ' · Mint uses Ink' : 'Network unavailable');
+      const discordIcon = document.querySelector('#btnOpenConnectModal svg') .cloneNode(true).outerHTML.replace(/ style="[^"]*"/,"").replace(/ class="[^"]*"/,'');
+      const walletIcon = accountIcon('<path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-2M3 8h17a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-4a4 4 0 0 1 0-8m1 4h.01"/>');
+      document.getElementById('accountContent').innerHTML = `
+        <section class="account-card">
+          <span class="account-icon">${discordIcon}</span>
+          <div class="account-meta">
+            <h3>Discord</h3>
+            <div class="account-status" data-connected="${connectedDiscord}">${connectedDiscord ? 'Verified' : 'Not connected'}</div>
+          </div>
+          ${connectedDiscord
+            ? '<button class="account-action" id="accountDiscord" type="button">Manage</button>'
+            : '<a class="account-action" style="display:grid;place-items:center" href="/api/auth/discord">Connect</a>'}
+        </section>
+        <section class="account-card">
+          <span class="account-icon">${walletIcon}</span>
+          <div class="account-meta">
+            <h3>Wallet</h3>
+            <div class="account-status" data-connected="${connectedWallet}">${connectedWallet ? escapeText(state.walletName || 'Connected') : 'Not connected'}</div>
+            ${connectedWallet ? `<span class="account-network">${escapeText(network)}</span><code class="account-address">${escapeText(address)}</code>` : ''}
+          </div>
+          ${connectedDiscord ? `<button class="account-action" id="accountWallet" type="button">${connectedWallet ? 'Switch' : 'Connect'}</button>` : ''}
+          ${connectedWallet ? '<div class="account-secondary"><button class="account-action" id="accountCopy" type="button">Copy address</button><button class="account-action" id="accountDisconnect" type="button">Disconnect</button></div>' : ''}
+        </section>
+        ${connectedDiscord ? '' : '<p class="account-note">Connect Discord first to link a wallet.</p>'}
+      `;
+      document.getElementById('accountDiscord')?.addEventListener('click', () => {
+        accountDialog.close();
+        openConnectModal();
+      });
+      document.getElementById('accountWallet')?.addEventListener('click', () => {
+        accountDialog.close();
+        void openWalletModal(false);
+      });
+      document.getElementById('accountDisconnect')?.addEventListener('click', () => {
+        disconnectWallet();
+        document.getElementById('accountWallet')?.focus();
+      });
+      document.getElementById('accountCopy')?.addEventListener('click', async (event) => {
+        try {
+          await navigator.clipboard.writeText(address);
+          event.target.textContent = 'Copied';
+        } catch {
+          event.target.textContent = 'Select address to copy';
+        }
+      });
+    }
+
+    function openAccount() {
+      renderAccount();
+      if (!accountDialog.open) accountDialog.showModal();
+    }
+
+    accountDialog.addEventListener('click', (event) => {
+      if (event.target !== accountDialog) return;
+      const box = accountDialog.getBoundingClientRect();
+      if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) accountDialog.close();
+    });
+
+    function disconnectWallet() {
+      resetReceipt();
+      state.walletAddress = '';
+      state.walletName = '';
+      state.walletChainId = 0;
+      state.walletProvider = null;
+      state.onchain = null;
+      state.onchainLoading = false;
+      state.syncSeq = (state.syncSeq || 0) + 1;
+      state.manualBgPicked = false;
+      state.syncError = false;
+      render();
     }
 
     function openConnectModal(autoMintAfter = false) {
@@ -1549,7 +1667,7 @@ SOFTWARE.
 
     // Recovery is scoped to a wallet and a chain in this tab, never a Discord ID.
     function resetReceipt() {
-      releaseStage();state.viewMode='2d';state.animMode='idle';
+      releaseStage();state.viewMode='2d';state.animMode='idle';state.fitting=false;
       state.lastMintRecord=null;
       state.minted=false;
       state.mintStatusMsg='';
@@ -1775,7 +1893,7 @@ SOFTWARE.
     }
     async function sync3DStage() {
       const host=document.getElementById('stage3dCanvasHost');
-      if (state.viewMode!=='3d'||!canView3D()) {releaseStage();return}
+      if (state.viewMode!=='3d'||!canPreview3D()) {releaseStage();return}
       const seq=++sync3dSeq;
       if(!host) return; // Keep the same context and camera through the interludes.
       const selected={...state.equipped};
@@ -1799,6 +1917,11 @@ SOFTWARE.
         }
       }catch{if(current())restoreCard()}
     }
+    function shoeFitting(){
+      return !state.minted && (SCREENS[state.screenIdx].id==='shoes-lab' ||
+        (SCREENS[state.screenIdx].kind==='finalize' && state.finalizeTab==='shoes'));
+    }
+    function canPreview3D(){return shoeFitting() || canView3D()}
     function canView3D(){
       if(state.minted && state.lastMintRecord?.packedTraits)return (BigInt(state.lastMintRecord.packedTraits)>>63n)===1n;
       return Boolean(state.liveUser?.oauthVerified && state.liveUser.eligible && state.walletAddress && state.onchain && computeCharacterRarity(state.equipped,getProfile()).rank==='S+');
@@ -1815,7 +1938,7 @@ SOFTWARE.
           <p>${!ready?'We couldn’t load your session. Please try again.':!signed?'Turn your Discord and NFT activity into a character you can customize.':state.syncError?'We couldn’t read this wallet. Retry or switch wallets.':'Unlock traits from your NFT activity. No signature needed to explore.'}</p>
           <button class="entryAction" id="entryAction" ${pending?'disabled':''}>${!ready?'Try again':!signed?'Connect Discord':pending?'Reading wallet…':state.syncError?'Retry wallet':'Connect Wallet'} <span>↗</span></button>
           <div class="fine" id="mintEntryInfo">${state.web3?.mintReady?'Free mint on Ink · Network fees apply':state.web3?.mintEnded?'Mint ended · Explore for free':'Ink · Mint not open yet · Explore for free'} </div>
-          ${signed?'<button id="switchAccount">Switch Discord account</button>':''}
+          ${signed?'<button id="switchAccount">Account settings</button>':''}
           ${state.syncError?'<button id="switchWallet">Switch wallet</button>':''}
         </div>
         <div class="jewel" aria-hidden="true"><div class="halo"></div><div class="collectible">
@@ -1827,17 +1950,24 @@ SOFTWARE.
         if(state.syncError&&state.walletAddress)return syncWalletOnchain(state.walletAddress,true);
         openWalletModal();
       };
-      document.getElementById('switchAccount')?.addEventListener('click',()=>openConnectModal());
+      document.getElementById('switchAccount')?.addEventListener('click',openAccount);
       document.getElementById('switchWallet')?.addEventListener('click',()=>openWalletModal());
     }
     function render() {
+      if(accountDialog.open)renderAccount();
       if(!state.liveUser?.oauthVerified||(!state.minted&&(!state.walletAddress||!state.onchain))){
         releaseStage();state.viewMode='2d';
         return renderEntry();
       }
       delete document.getElementById('appRoot').dataset.entry;
       if(state.minted&&state.lastMintRecord?.packedTraits)state.equipped=unpackTraitsUint64(state.lastMintRecord.packedTraits);
-      if(!canView3D())state.viewMode='2d';
+      const fitting=shoeFitting();
+      if(fitting && !state.fitting) {
+        state.beforeFitting=state.viewMode;
+        state.viewMode='3d';
+      } else if(!fitting && state.fitting) state.viewMode=state.beforeFitting;
+      state.fitting=fitting;
+      if(!canPreview3D())state.viewMode='2d';
       const p = getProfile();
       const screen = SCREENS[state.screenIdx];
       const root=document.getElementById('appRoot');
@@ -1848,21 +1978,22 @@ SOFTWARE.
         root.dataset.kind=screen.kind;
         root.style.setProperty('--tone', ['#bcff38','#ff7aac','#6ef0ff','#ffbe38','#bda0ff'][screen.group%5]||'#bcff38');
         const main=document.getElementById('mainStage');
+        const direction = state.screenIdx < Number(root.dataset.position) ? -1 : 1;
+        root.dataset.position = state.screenIdx;
+        main.getAnimations().forEach(animation=>animation.cancel());
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-          main.animate([{opacity:0,transform:'translateY(24px) scale(.94)'},{opacity:1,transform:'none'}],{duration:480,easing:'cubic-bezier(.16,1,.3,1)'});
-          if(root.dataset.entered){
-            const wipe=document.createElement('div');
-            wipe.className='chapterWipe';
-            wipe.textContent=screen.kind==='summary'?'YOUR WRAPPED':String(state.screenIdx+1).padStart(2,'0');
-            root.append(wipe);setTimeout(()=>wipe.remove(),540);
-          }
+          const chapter = screen.kind==='intro';
+          main.animate([
+            {opacity:0,transform:'translate3d('+direction*(chapter?54:26)+'px,0,0) scale(.97)'},
+            {opacity:1,transform:'none'}
+          ],{duration:chapter?410:280,easing:'cubic-bezier(.18,.84,.25,1)'});
         }
         root.dataset.entered='yes';
       }
 
       const badgeEl = document.getElementById('topUserBadge');
       const verified=Boolean(state.liveUser?.oauthVerified);
-      badgeEl.textContent=verified?(state.walletAddress?'Wallet connected':'Connect Wallet'):'Connect Discord';
+      badgeEl.textContent=verified?'Account':'Connect Discord';
       badgeEl.parentElement.querySelector('svg').style.display=verified?'none':'';
       // Fundo + vinheta
       const bg = document.getElementById('stageBackdrop');
@@ -1955,7 +2086,7 @@ SOFTWARE.
       document.querySelectorAll('.btn-view-mode').forEach(btn => {
         btn.addEventListener('click', () => {
           const next = btn.dataset.vmode;
-          if (state.viewMode === next || (next==='3d'&&!canView3D())) return;
+          if (state.viewMode === next || (next==='3d'&&!canPreview3D())) return;
           state.viewMode = next;
           render();
         });
@@ -1998,6 +2129,23 @@ SOFTWARE.
       else nextBtn.textContent = '→';
     }
 
+    const surface=document.getElementById('mainStage');
+    const controls='button,a,input,select,textarea,label,video,canvas,dialog,[role="button"],[contenteditable],.trait-grid,#stage3dCanvasHost';
+    let press=null;
+    surface.addEventListener('pointerdown',e=>{
+      press=e.isPrimary && e.button===0 && !e.target.closest(controls)
+        ? {x:e.clientX,y:e.clientY,scene:state.screenIdx,time:performance.now()} : null;
+    });
+    surface.addEventListener('pointercancel',()=>{press=null});
+    surface.addEventListener('click',e=>{
+      const start=press;
+      press=null;
+      if(!start || e.defaultPrevented || start.scene!==state.screenIdx || e.target.closest(controls)
+        || performance.now()-start.time>550 || Math.hypot(e.clientX-start.x,e.clientY-start.y)>10
+        || !window.getSelection().isCollapsed || accountDialog.open || document.querySelector('#appRoot[data-entry],#modalOverlay:not(.hidden)')
+        || SCREENS[state.screenIdx].kind==='summary')return;
+      document.getElementById('btnNextScreen').click();
+    });
     document.getElementById('btnPrevScreen').addEventListener('click', () => {
       state.screenIdx = (state.screenIdx - 1 + SCREENS.length) % SCREENS.length;
       state.previewLockedId = null;
@@ -2012,7 +2160,7 @@ SOFTWARE.
     document.getElementById('btnReplay').addEventListener('click', () => { state.screenIdx = 0; render(); });
     document.getElementById('btnOpenConnectModal').addEventListener('click',()=>{
       if(!state.liveUser?.oauthVerified)location.assign('/api/auth/discord');
-      else openWalletModal(false);
+      else openAccount();
     });
     document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('modalOverlay').classList.add('hidden'));
 
@@ -2021,7 +2169,8 @@ SOFTWARE.
       if (musicLabel) musicLabel.textContent = siteMusic.muted ? '♪ Music Off' : '♫ Music On';
     };
     syncMusicLabel();
-    const unlockMusicOnce = () => {
+    const unlockMusicOnce = (event) => {
+      if(event.target.closest?.("#btnToggleMusic"))return;
       void siteMusic.start();
       window.removeEventListener('pointerdown', unlockMusicOnce);
       window.removeEventListener('keydown', unlockMusicOnce);

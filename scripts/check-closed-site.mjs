@@ -9,7 +9,7 @@ if(process.argv[2]==='--live')assert.match(active,/^0x[a-fA-F0-9]{40}$/);
 if(!names.length)names.push(...known);
 const sha=x=>createHash('sha256').update(x).digest('hex');
 const tidy=b=>Buffer.from(b.toString('utf8').replace(/\r\n/g,'\n'));
-const compare=(path,b)=>sha(path.endsWith('.png')?b:tidy(b));
+const compare=(path,b)=>sha(/\.(png|mp3)$/.test(path)?b:tidy(b));
 for(const name of names){
   assert(known.includes(name));
   const site='https://'+name+'.pages.dev';
@@ -61,7 +61,7 @@ for(const name of names){
   const anon=await fetch(site+'/api/mint',{method:'POST',redirect:'error',headers:{Origin:site,'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(12000)});
   assert.equal(anon.status,401);
   assert.deepEqual(await anon.json(),{error:'Connect Discord first.'});
-  const paths=['index.html','wallet.js','volume-stage.js','social/collection.png','social/wrapped-2026.png','proof/image.svg','proof/metadata.json','proof/animation.html','onchain-preview.html'];
+  const paths=['index.html','wrapped.css','music.js','recap.mp3','wallet.js','volume-stage.js','social/collection.png','social/wrapped-2026.png','proof/image.svg','proof/metadata.json','proof/animation.html','onchain-preview.html'];
   for(const path of paths){
     const route=path==='index.html'?'/':'/'+path.replace(/\.html$/,'');
     const expected=compare(path,readFileSync('public/'+path));

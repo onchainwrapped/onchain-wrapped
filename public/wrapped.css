@@ -118,3 +118,47 @@ video#premiere{display:block;width:100%;height:100%;object-fit:contain;backgroun
  #appRoot[data-kind=finalize] .character-lab>div:first-child>div+div{margin-top:6px}
  #appRoot[data-kind=finalize] .character-lab .chamfer-box{padding:6px 10px}
 }
+
+#appRoot[data-kind=intro]:not([data-entry]) #stageBackdrop{
+ background:radial-gradient(ellipse at 50% 50%,color-mix(in srgb,var(--tone) 21%,transparent),transparent 63%),#120922;
+ overflow:hidden
+}
+#appRoot[data-kind=intro]:not([data-entry]) #stageBackdrop:before{
+ content:"";position:absolute;inset:-25%;opacity:.21;
+ background:repeating-radial-gradient(ellipse at center,transparent 0 4.8vmin,var(--tone) 4.9vmin 5vmin,transparent 5.1vmin 7vmin);
+ transform:rotate(-19deg) scaleY(.76);mask-image:radial-gradient(ellipse,transparent 24%,black 68%)
+}
+.recap{text-align:center;cursor:pointer;user-select:none;max-width:100%}
+.recap-title{color:var(--tone);font-size:clamp(14px,2.6vmin,24px);font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+.recap-score{font-size:clamp(32px,min(12vw,11vh),110px);font-weight:950;line-height:1.12;letter-spacing:-.065em;color:#fff9fb}
+.recap-score b{color:var(--tone)}
+.recap-deck{display:flex;justify-content:center;margin:clamp(22px,6vh,60px) 0}
+.recap-deck>div{--tilt:0deg;width:min(26vw,21vh,186px);height:auto;aspect-ratio:1;border:2px solid color-mix(in srgb,var(--tone) 65%,white);background:linear-gradient(140deg,#473169,#170f2f);border-radius:20%;box-shadow:0 12px 24px #09011c88;transform:rotate(var(--tilt))}
+.recap-deck>div:first-child:not(:only-child){--tilt:-12deg;margin-right:-4%;transform-origin:right bottom}
+.recap-deck>div:last-child:not(:only-child){--tilt:12deg;margin-left:-4%;transform-origin:left bottom}
+.recap-deck>div:nth-child(2){z-index:1;translate:0 -8%}
+.recap-tip{display:block;margin-top:2.6vh;color:var(--tone);font-weight:700;font-size:13px}
+#accountDialog .account-icon svg{display:block}
+@media(prefers-reduced-motion:no-preference){
+ .recap-deck>div{animation:fan .52s cubic-bezier(.2,.95,.3,1.18) backwards}
+ .recap-deck>div:nth-child(2){animation-delay:65ms}
+ .recap-deck>div:last-child{animation-delay:120ms}
+ .recap-score,.recap-tip{animation:lift .42s .05s ease-out backwards}
+ .recap-tip{animation-delay:.32s}
+ #appRoot[data-kind=intro] #stageBackdrop:before{animation:unwind 14s ease-in-out infinite alternate}
+ @keyframes unwind{to{transform:rotate(-6deg) scaleY(.92)}}
+ @keyframes fan{from{opacity:0;transform:translateY(35px) scale(.68) rotate(0)}}
+ @keyframes lift{from{opacity:0;transform:translateY(15px)}}
+}
+
+.shoe-detail{position:absolute;top:50%;left:50%;width:258%;max-width:none;height:auto;transform:translate(-50%,-89%);pointer-events:none}
+.recap-deck>div{position:relative}
+.recap-deck img:not(.shoe-detail){width:80%;height:80%}
+.trait-tile:has(.shoe-detail){background:radial-gradient(ellipse,#474364,#171330);border-radius:11px;clip-path:none}
+.trait-tile:has(.shoe-detail).border-cyan-300{background:radial-gradient(ellipse,#366475,#13192d);box-shadow:inset 0 0 0 1px #6ef0ff}
+
+@media(max-width:767px){
+ #appRoot[data-scene=shoes-lab] .trait-grid{max-height:none}
+ #appRoot[data-scene=shoes-lab] .trait-tile{height:clamp(42px,5.3svh,50px)}
+ #appRoot[data-scene=shoes-lab] .character-lab>div:first-child>div+div{margin-top:6px}
+}

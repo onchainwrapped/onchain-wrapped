@@ -165,4 +165,48 @@ async function validate(width){
    stat.gate[kind]=enabled;await z.check();console.log(width,kind,enabled);results();
  }
 }
-try{for(const width of dims)await validate(width);console.log('Stage OK',where)}finally{await browser.close();serve.close()}
+async function recap(width){
+ const {p,hit,check,context}=await setup(width);
+ await p.emulateMedia({reducedMotion:'no-preference'});
+ const scene=()=>p.locator('#appRoot').getAttribute('data-scene');
+ const initial=await scene();
+ await hit('#btnOpenConnectModal');
+ await p.waitForSelector('#accountDialog[open]');
+ assert.match(await p.innerText('#accountContent'),/Verified/);
+ assert.match(await p.innerText('#accountContent'),/Ink/);
+ assert.equal(await p.innerText('.account-address'),'0x'+'1'.repeat(40));
+ assert.ok(await p.locator('#accountDialog').evaluate(d=>d.scrollWidth<=d.clientWidth));
+ await p.waitForTimeout(280);
+ await p.screenshot({path:dir+'/'+width+'-account.png'});
+ await p.keyboard.press('Escape');
+ assert.equal(await scene(),initial);
+ await hit('#randomTrait');assert.equal(await scene(),initial);
+ await hit('#btnToggleMusic');assert.equal(await scene(),initial);
+ await hit('#btnToggleMusic');
+ await p.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('recap.mp3')));
+ await hit('#btnPrevScreen');
+ await p.waitForSelector('.recap');
+ await p.waitForTimeout(900);
+ await p.screenshot({path:dir+'/'+width+'-recap.png'});
+ await hit('.recap-score');assert.equal(await scene(),initial);
+ await hit('#btnNextScreen');assert.equal(await scene(),'messages-intro');
+ await hit('.recap-title');assert.equal(await scene(),'outfits-lab');
+ await hit('#btnOpenConnectModal');await hit('#accountDisconnect');
+ assert.match(await p.innerText('#accountContent'),/Not connected/);
+ await hit('.account-close');await hit('#switchAccount');await hit('#accountWallet');
+ await hit('.w-pick-btn');await p.waitForSelector('#randomTrait');
+ await check();
+ const z=await setup(width,'low');
+ await z.hit('[aria-label="Shoes"]');await wait3(z.p);
+ await z.p.waitForTimeout(530);
+ await z.p.screenshot({path:dir+'/'+width+'-shoes.png'});
+ assert.equal(await z.p.locator('.shoe-detail').count(),14);
+ for (const id of ['boots','sneakers','icarus']){
+    await z.hit('[data-trait="'+id+'"]');
+    await z.p.waitForFunction(id=>JSON.parse(document.querySelector('#stage3dCanvasHost canvas')?.dataset.equipped||'{}').shoes===id,id);
+ }
+ await z.hit('[aria-label="Summary"]');
+ assert.equal(await z.p.locator(mode).count(),0);
+ await z.check();console.log('Recap OK',width);
+}
+try{for(const width of dims)await (process.argv.includes('--recap')?recap:validate)(width);console.log('Stage OK',where)}finally{await browser.close();serve.close()}
